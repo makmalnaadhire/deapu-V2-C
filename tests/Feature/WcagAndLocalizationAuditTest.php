@@ -1,0 +1,101 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use App\Models\Website;
+use App\Services\PriorityService;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class WcagAndLocalizationAuditTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_seluruh_halaman_utama_memenuhi_aturan_wcag_21_aa_dan_bahasa_indonesia(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $peneliti = User::where('email', 'peneliti@deapu.id')->firstOrFail();
+        $portalUtama = Website::where('disurvei', true)->firstOrFail();
+
+        // Buat 1 snapshot agar /dashboard, /prioritas, /simulasi, /laporan merender grafik & tabel lengkap
+        app(PriorityService::class)->createSnapshot('Snapshot Audit WCAG', $peneliti->id);
+
+        $publicRoutes = [
+            '/',
+            '/login',
+            '/survei/'.$portalUtama->survey_token,
+        ];
+
+        $authenticatedRoutes = [
+            '/dashboard',
+            '/prioritas',
+            '/simulasi',
+            '/situs/'.$portalUtama->id,
+            '/laporan',
+            '/metodologi',
+            '/profile',
+            '/kelola/wilayah',
+            '/kelola/instansi',
+            '/kelola/situs',
+            '/kelola/halaman',
+            '/impor/audit',
+            '/impor/lighthouse',
+            '/impor/survei',
+            '/verifikasi',
+            '/statistik',
+            '/snapshot',
+            '/pengguna',
+        ];
+
+        foreach ($publicRoutes as $route) {
+            $html = (string) $this->get($route)->assertOk()->getContent();
+            $this->assertWcagInvariants($route, $html);
+        }
+
+        foreach ($authenticatedRoutes as $route) {
+            $html = (string) $this->actingAs($peneliti)->get($route)->assertOk()->getContent();
+            $this->assertWcagInvariants($route, $html);
+        }
+
+        // Pastikan setiap <canvas> Chart.js pada /dashboard memiliki tabel data alternatif ber-caption & scope="col"
+        $dashboardHtml = (string) $this->actingAs($peneliti)->get('/dashboard')->assertOk()->getContent();
+        $canvasCount = substr_count($dashboardHtml, '<canvas');
+        $this->assertSame(3, $canvasCount);
+        $this->assertGreaterThanOrEqual(3, substr_count($dashboardHtml, '<caption'));
+        $this->assertGreaterThanOrEqual(3, substr_count($dashboardHtml, 'scope="col"'));
+    }
+
+    private function assertWcagInvariants(string $route, string $html): void
+    {
+        // 1. lang="id"
+        $this->assertStringContainsString('<html lang="id">', $html, "Rute {$route} harus memiliki lang=\"id\".");
+
+        // 2. Skip-to-content link
+        $hasSkipLink = str_contains($html, 'href="#konten-utama"') || str_contains($html, 'href="#konten-survei"');
+        $this->assertTrue($hasSkipLink, "Rute {$route} harus memiliki tautan skip-to-content.");
+
+        // 3. Hindari kelas warna abu-abu kontras rendah (< 4,5:1) pada latar putih
+        $this->assertDoesNotMatchRegularExpression(
+            '/\btext-(?:gray|slate)-[345]00\b/',
+            $html,
+            "Rute {$route} tidak boleh memakai kelas warna kontras rendah."
+        );
+
+        // 4. Struktur heading berurutan (wajib ada h1 dan tidak boleh melompat level seperti h1 -> h3)
+        preg_match_all('/<h([1-6])\b/i', $html, $matches);
+        $levels = array_map('intval', $matches[1]);
+        $this->assertNotEmpty($levels, "Rute {$route} harus memiliki minimal satu heading.");
+        $this->assertSame(1, $levels[0], "Rute {$route} harus memulai struktur heading dari <h1>.");
+
+        for ($i = 1; $i < count($levels); $i++) {
+            $this->assertLessThanOrEqual(
+                $levels[$i - 1] + 1,
+                $levels[$i],
+                "Rute {$route} melompati level heading dari h{$levels[$i - 1]} ke h{$levels[$i]}."
+            );
+        }
+    }
+}

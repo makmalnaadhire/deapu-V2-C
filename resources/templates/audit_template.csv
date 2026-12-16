@@ -1,0 +1,4 @@
+url_halaman,alat,rule_id,kriteria_wcag,level,dampak,selector_elemen,deskripsi,tipe
+https://penajamkab.go.id,axe,image-alt,1.1.1,A,kritis,"main > div.hero > img","Gambar utama tidak memiliki atribut alt",pelanggaran
+https://penajamkab.go.id,wave,contrast,1.4.3,AA,serius,"section.layanan > p.subjudul","Kontras teks di bawah 4.5:1",pelanggaran
+https://penajamkab.go.id,equal_access,aria_review,1.4.3,AA,sedang,"footer > span.catatan","Perlu pemeriksaan manual kontras latar gambar",perlu_tinjau

@@ -1,0 +1,13 @@
+url_halaman,perangkat,percobaan,skor_performa,fcp_s,lcp_s,tbt_ms,cls,versi_lighthouse,tanggal_uji
+https://penajamkab.go.id,seluler,1,55,2.8,4.1,320,0.08,12.2.0,2026-12-01
+https://penajamkab.go.id,seluler,2,60,2.5,3.8,280,0.05,12.2.0,2026-12-01
+https://penajamkab.go.id,seluler,3,65,2.3,3.5,240,0.04,12.2.0,2026-12-01
+https://penajamkab.go.id,komputer,1,78,1.4,2.2,110,0.02,12.2.0,2026-12-01
+https://penajamkab.go.id,komputer,2,80,1.3,2.0,95,0.01,12.2.0,2026-12-01
+https://penajamkab.go.id,komputer,3,82,1.2,1.9,85,0.01,12.2.0,2026-12-01
+https://disdukcapil.penajamkab.go.id,seluler,1,70,2.1,3.1,190,0.03,12.2.0,2026-12-01
+https://disdukcapil.penajamkab.go.id,seluler,2,72,2.0,3.0,175,0.03,12.2.0,2026-12-01
+https://disdukcapil.penajamkab.go.id,seluler,3,74,1.9,2.8,160,0.02,12.2.0,2026-12-01
+https://disdukcapil.penajamkab.go.id,komputer,1,86,1.1,1.7,60,0.01,12.2.0,2026-12-01
+https://disdukcapil.penajamkab.go.id,komputer,2,88,1.0,1.6,50,0.01,12.2.0,2026-12-01
+https://disdukcapil.penajamkab.go.id,komputer,3,90,0.9,1.5,40,0.00,12.2.0,2026-12-01

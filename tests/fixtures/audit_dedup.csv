@@ -1,0 +1,6 @@
+url_halaman,alat,rule_id,kriteria_wcag,level,dampak,selector_elemen,deskripsi,tipe
+https://penajamkab.go.id,axe,image-alt,1.1.1,A,kritis,"HTML > BODY > DIV.hero:nth-child(1) > IMG:first-child","Gambar spanduk utama tanpa atribut alt",pelanggaran
+https://PENAJAMKAB.GO.ID/,wave,alt_missing,1.1.1,A,serius,"html>body>div.hero:nth-of-type(1)>img:last-child","Teks alternatif gambar tidak tersedia",pelanggaran
+https://penajamkab.go.id,equal_access,text_contrast_sufficient,1.4.3,AA,serius,"main > section.layanan > p.subjudul","Rasio kontras teks kurang dari 4.5:1",pelanggaran
+https://penajamkab.go.id,axe,color-contrast-review,1.4.3,AA,sedang,"footer > span.catatan","Perlu pemeriksaan kontras manual di atas gambar latar",perlu_tinjau
+https://penajamkab.go.id,wave,link_purpose_aaa,2.4.9,AAA,minor,"nav > a.selengkapnya","Tautan generik level AAA",pelanggaran
