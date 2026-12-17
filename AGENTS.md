@@ -8,3 +8,7 @@
 6. Patuhi WCAG 2.1 AA: kontras teks >= 4.5:1, semua form berlabel eksplisit, fokus keyboard terlihat, dan setiap grafik Chart.js memiliki tabel data alternatif.
 7. Jangan menyimpan data pribadi responden (nama, email, alamat IP) pada fitur survei.
 8. Setelah setiap fase selesai, ringkas file yang diubah, hasil `php artisan test`, dan hal yang perlu diverifikasi secara manual.
+
+## Design System & UI Rules
+Untuk setiap perubahan tampilan Blade, Tailwind CSS, Alpine.js, atau Chart.js, ikuti ketat aturan visual, token `tailwind.config.js`, dan standar WCAG 2.1 AA di bawah ini. Setiap kali mengubah file frontend (Blade, CSS, atau JS), wajib jalankan `npm run build` dan pastikan kompilasi berhasil tanpa error sebelum menganggap tugas selesai:
+@[Design System](./DESIGN.md)

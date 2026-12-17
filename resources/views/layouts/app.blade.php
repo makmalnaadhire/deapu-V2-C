@@ -7,10 +7,14 @@
 
         <title>{{ isset($title) ? $title.' — ' : '' }}DEAPU — Dasbor Evaluasi Aksesibilitas, Performa, dan Usability</title>
 
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased bg-slate-100 text-slate-900">
-        <a href="#konten-utama" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-blue-800 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-400">
+    <body class="font-sans antialiased bg-canvas text-ink">
+        <a href="#konten-utama" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-paper focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2">
             Langsung ke konten utama
         </a>
 
@@ -18,7 +22,7 @@
             @include('layouts.navigation')
 
             @isset($header)
-                <header class="bg-white border-b border-slate-200 shadow-sm">
+                <header class="bg-paper border-b border-hairline">
                     <div class="max-w-7xl mx-auto py-5 px-4 sm:px-6 lg:px-8">
                         {{ $header }}
                     </div>
@@ -29,8 +33,8 @@
                 {{ $slot }}
             </main>
 
-            <footer class="bg-white border-t border-slate-200 py-4 mt-10">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-sm text-slate-700 flex flex-col sm:flex-row justify-between gap-2">
+            <footer class="bg-paper border-t border-hairline py-4 mt-10">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-sm text-mid-gray flex flex-col sm:flex-row justify-between gap-2">
                     <span>DEAPU — Evaluasi Portal Layanan Publik Kawasan Penyangga IKN</span>
                     <span>Standar Aksesibilitas WCAG 2.1 Level AA</span>
                 </div>
