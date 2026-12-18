@@ -18,12 +18,12 @@
             Langsung ke konten utama
         </a>
 
-        <div x-data="{ sidebarOpen: false }"
-             @keydown.escape.window="sidebarOpen = false"
+        <div x-data="deapuShell"
+             @keydown.escape.window="closeSidebar()"
              class="min-h-screen flex flex-col bg-canvas">
             @include('layouts.navigation')
 
-            <div class="lg:pl-64 flex-1 flex flex-col bg-canvas">
+            <div class="lg:pl-64 flex-1 flex flex-col bg-canvas" :inert="sidebarOpen && ! isDesktop">
                 @isset($header)
                     <header class="bg-paper border-b border-hairline">
                         <div class="max-w-7xl mx-auto py-5 px-4 sm:px-6 lg:px-8">

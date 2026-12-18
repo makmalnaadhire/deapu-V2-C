@@ -75,6 +75,26 @@ class WcagAndLocalizationAuditTest extends TestCase
         $this->assertGreaterThanOrEqual(3, substr_count($dashboardHtml, 'scope="col"'));
     }
 
+    public function test_sidebar_seluler_inert_saat_tertutup_dan_menu_akun_berpola_disclosure(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $peneliti = User::where('email', 'peneliti@deapu.id')->firstOrFail();
+
+        $html = (string) $this->actingAs($peneliti)->get('/metodologi')->assertOk()->getContent();
+
+        // Sidebar off-canvas tidak boleh bisa difokus saat tertutup (WCAG 2.4.3, 2.4.7)
+        $this->assertStringContainsString('x-data="deapuShell"', $html);
+        $this->assertStringContainsString(':inert="sidebarHidden"', $html);
+        $this->assertStringContainsString(':inert="sidebarOpen && ! isDesktop"', $html);
+        $this->assertStringContainsString('x-ref="sidebarToggle"', $html);
+        $this->assertStringContainsString('x-ref="sidebarClose"', $html);
+
+        // Menu akun tanpa navigasi panah tidak boleh mengklaim role="menu" (WCAG 4.1.2)
+        $this->assertStringNotContainsString('role="menu"', $html);
+        $this->assertStringNotContainsString('role="menuitem"', $html);
+        $this->assertStringContainsString('aria-controls="menu-akun-sidebar"', $html);
+    }
+
     private function makeScan(array $overrides = []): PublicScan
     {
         return PublicScan::create(array_merge([

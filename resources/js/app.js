@@ -7,6 +7,38 @@ import * as DeapuIpp from './ipp';
 window.Alpine = Alpine;
 window.DeapuIpp = DeapuIpp;
 
+// Kerangka aplikasi: sidebar off-canvas di bawah lg. Saat tertutup, sidebar dibuat inert agar
+// tautan yang tidak terlihat tidak bisa difokus (berlaku juga saat zoom 200% menurunkan lebar viewport).
+const DESKTOP_QUERY = '(min-width: 1024px)';
+
+Alpine.data('deapuShell', () => ({
+    sidebarOpen: false,
+    isDesktop: window.matchMedia(DESKTOP_QUERY).matches,
+
+    init() {
+        const mq = window.matchMedia(DESKTOP_QUERY);
+        mq.addEventListener('change', (event) => {
+            this.isDesktop = event.matches;
+            if (event.matches) this.sidebarOpen = false;
+        });
+    },
+
+    get sidebarHidden() {
+        return !this.isDesktop && !this.sidebarOpen;
+    },
+
+    openSidebar() {
+        this.sidebarOpen = true;
+        this.$nextTick(() => this.$refs.sidebarClose?.focus());
+    },
+
+    closeSidebar() {
+        if (!this.sidebarOpen) return;
+        this.sidebarOpen = false;
+        this.$nextTick(() => this.$refs.sidebarToggle?.focus());
+    },
+}));
+
 // Komponen Alpine.js untuk halaman Simulasi Bobot (/simulasi)
 Alpine.data('deapuSimulation', (initialSites = []) => ({
     initialSites,

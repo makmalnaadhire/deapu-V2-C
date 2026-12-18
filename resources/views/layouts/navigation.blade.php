@@ -8,7 +8,8 @@
     <div class="flex items-center justify-between h-14 px-4">
         <div class="flex items-center gap-3 min-w-0">
             <button type="button"
-                    @click="sidebarOpen = ! sidebarOpen"
+                    x-ref="sidebarToggle"
+                    @click="sidebarOpen ? closeSidebar() : openSidebar()"
                     :aria-expanded="sidebarOpen.toString()"
                     aria-controls="sidebar-navigasi"
                     aria-label="Buka menu navigasi"
@@ -40,7 +41,7 @@
      x-transition:leave="transition-opacity ease-in duration-150"
      x-transition:leave-start="opacity-100"
      x-transition:leave-end="opacity-0"
-     @click="sidebarOpen = false"
+     @click="closeSidebar()"
      aria-hidden="true"
      class="lg:hidden fixed inset-0 z-40 bg-ink/40">
 </div>
@@ -48,6 +49,7 @@
 <!-- Sidebar Kiri Tetap (Desktop) / Off-Canvas Drawer (Mobile) -->
 <aside id="sidebar-navigasi"
        aria-label="Sidebar navigasi DEAPU"
+       :inert="sidebarHidden"
        :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
        class="fixed inset-y-0 left-0 z-50 w-64 h-full flex flex-col bg-surface-alt border-r border-hairline transform transition-transform duration-200 ease-out -translate-x-full lg:translate-x-0">
     <!-- Header Sidebar -->
@@ -59,7 +61,8 @@
         </a>
 
         <button type="button"
-                @click="sidebarOpen = false"
+                x-ref="sidebarClose"
+                @click="closeSidebar()"
                 aria-label="Tutup menu navigasi"
                 class="lg:hidden inline-flex items-center justify-center p-1.5 rounded-control text-mid-gray hover:text-ink hover:bg-canvas transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
@@ -168,7 +171,7 @@
     <div class="shrink-0 border-t border-hairline p-2.5">
         <div x-data="{ accountOpen: false }"
              @click.outside="accountOpen = false"
-             @keydown.escape.window="accountOpen = false"
+             @keydown.escape.window="if (accountOpen) { accountOpen = false; $refs.accountTrigger.focus(); }"
              class="relative">
             <div id="menu-akun-sidebar"
                  x-cloak
@@ -179,7 +182,6 @@
                  x-transition:leave="transition ease-in duration-100"
                  x-transition:leave-start="opacity-100 translate-y-0"
                  x-transition:leave-end="opacity-0 translate-y-1"
-                 role="menu"
                  aria-label="Menu akun pengguna"
                  class="absolute bottom-full left-0 right-0 mb-2 z-30 bg-paper border border-hairline rounded-card shadow-sm p-1.5">
                 <div class="px-2.5 py-2 border-b border-hairline mb-1">
@@ -191,7 +193,6 @@
                 </div>
 
                 <a href="{{ route('profile.edit') }}"
-                   role="menuitem"
                    @if (request()->routeIs('profile.*')) aria-current="page" @endif
                    class="flex items-center gap-2.5 px-2.5 py-2 text-sm rounded-control transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 {{ request()->routeIs('profile.*') ? 'bg-canvas text-ink font-medium' : 'text-ink hover:bg-canvas' }}">
                     <svg class="w-4 h-4 shrink-0 text-mid-gray" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
@@ -200,10 +201,9 @@
                     <span>Profil Saya</span>
                 </a>
 
-                <form method="POST" action="{{ route('logout') }}" role="none">
+                <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit"
-                            role="menuitem"
                             class="w-full flex items-center gap-2.5 px-2.5 py-2 text-sm text-ink hover:bg-fail-bg hover:text-fail rounded-control transition text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                         <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
@@ -214,8 +214,8 @@
             </div>
 
             <button type="button"
+                    x-ref="accountTrigger"
                     @click="accountOpen = ! accountOpen"
-                    aria-haspopup="menu"
                     :aria-expanded="accountOpen.toString()"
                     aria-controls="menu-akun-sidebar"
                     class="w-full flex items-center justify-between gap-2 p-2 rounded-control hover:bg-canvas transition text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
