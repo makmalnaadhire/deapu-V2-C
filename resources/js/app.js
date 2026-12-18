@@ -91,24 +91,35 @@ Alpine.data('deapuPublicScanner', (scanEndpoint, csrfToken) => ({
     elapsedSeconds: 0,
     timerId: null,
     errorMessage: '',
+    // Teks wilayah status yang selalu ada di DOM. Pengumuman dibatasi tiap 10 detik
+    // agar pembaca layar tidak membacakan penghitung detik setiap detik (WCAG 4.1.3).
+    announcement: '',
+
+    focusUrlInput() {
+        this.$nextTick(() => document.getElementById('scan-url')?.focus());
+    },
 
     async submitScan() {
         this.errorMessage = '';
+        this.announcement = '';
         const cleanedUrl = this.url.trim();
 
         if (!cleanedUrl) {
             this.errorMessage = 'Alamat URL wajib diisi sebelum memulai pemindaian.';
-            const input = document.getElementById('scan-url');
-            if (input) input.focus();
+            this.focusUrlInput();
             return;
         }
 
         this.isScanning = true;
         this.elapsedSeconds = 0;
+        this.announcement = 'Pemindaian dimulai. Proses umumnya memerlukan 15 sampai 40 detik.';
         let redirecting = false;
 
         this.timerId = window.setInterval(() => {
             this.elapsedSeconds += 1;
+            if (this.elapsedSeconds % 10 === 0) {
+                this.announcement = `Pemindaian masih berjalan, ${this.elapsedSeconds} detik.`;
+            }
         }, 1000);
 
         try {
@@ -134,6 +145,12 @@ Alpine.data('deapuPublicScanner', (scanEndpoint, csrfToken) => ({
 
             if (response.ok && payload && payload.redirect_url) {
                 redirecting = true;
+                this.announcement = 'Pemindaian selesai. Membuka halaman hasil.';
+                try {
+                    window.sessionStorage.setItem('deapu-hasil-baru', '1');
+                } catch {
+                    // Penyimpanan sesi tidak tersedia: hasil tetap terbuka, hanya fokus judul yang dilewati.
+                }
                 window.location.assign(payload.redirect_url);
                 return;
             }
@@ -155,6 +172,7 @@ Alpine.data('deapuPublicScanner', (scanEndpoint, csrfToken) => ({
                     this.timerId = null;
                 }
                 this.isScanning = false;
+                if (this.errorMessage) this.focusUrlInput();
             }
         }
     },
@@ -218,6 +236,19 @@ Alpine.data('deapuPublicScanResult', (shareUrl) => ({
             checked: false,
         },
     ],
+
+    init() {
+        // Setelah pemindaian baru, pindahkan fokus ke judul hasil agar pengguna keyboard
+        // dan pembaca layar tahu halaman telah berganti (WCAG 2.4.3).
+        let isFresh = false;
+        try {
+            isFresh = window.sessionStorage.getItem('deapu-hasil-baru') === '1';
+            window.sessionStorage.removeItem('deapu-hasil-baru');
+        } catch {
+            isFresh = false;
+        }
+        if (isFresh) this.$nextTick(() => this.$refs.judulHasil?.focus());
+    },
 
     selectTab(tabId) {
         this.activeTab = tabId;

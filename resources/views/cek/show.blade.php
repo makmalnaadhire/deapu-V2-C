@@ -167,7 +167,10 @@
                         </span>
                     </div>
 
-                    <h1 id="judul-hasil-pindai" class="text-2xl sm:text-3xl font-semibold text-ink tracking-tight">
+                    <h1 id="judul-hasil-pindai"
+                        x-ref="judulHasil"
+                        tabindex="-1"
+                        class="text-2xl sm:text-3xl font-semibold text-ink tracking-tight rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                         Hasil Evaluasi Halaman Publik
                     </h1>
 
@@ -189,14 +192,15 @@
                         <svg class="w-4 h-4 text-mid-gray shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
                         </svg>
-                        <span aria-live="polite" x-text="copied ? 'Tautan Hasil Tersalin' : 'Salin Tautan Hasil'">Salin Tautan Hasil</span>
+                        <span x-text="copied ? 'Tautan Hasil Tersalin' : 'Salin Tautan Hasil'">Salin Tautan Hasil</span>
                     </button>
+                    <p role="status" class="sr-only" x-text="copied ? 'Tautan hasil sudah disalin ke papan klip.' : ''"></p>
                 </div>
             </div>
         </section>
 
         @if (! $scan->isCompleted())
-            <section role="alert" aria-labelledby="judul-pindai-gagal" class="bg-fail-bg border border-fail text-fail rounded-card p-6 space-y-3">
+            <section aria-labelledby="judul-pindai-gagal" class="bg-fail-bg border border-fail text-fail rounded-card p-6 space-y-3">
                 <div class="flex items-start gap-3">
                     <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
@@ -241,11 +245,7 @@
                             <div class="space-y-2.5">
                                 @if ($card['score'] !== null)
                                     <div class="w-full bg-canvas border border-hairline rounded-control h-2 overflow-hidden"
-                                         role="progressbar"
-                                         aria-label="Skor {{ $card['label'] }}"
-                                         aria-valuemin="0"
-                                         aria-valuemax="100"
-                                         aria-valuenow="{{ $card['score'] }}">
+                                         aria-hidden="true">
                                         <div class="{{ $card['meta']['bar_class'] }} h-full" style="width: {{ $card['score'] }}%"></div>
                                     </div>
                                 @endif
@@ -257,11 +257,11 @@
                                         </svg>
                                     @elseif ($card['meta']['icon'] === 'warning')
                                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                                         </svg>
                                     @elseif ($card['meta']['icon'] === 'fail')
                                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                                         </svg>
                                     @endif
                                     <span>{{ $card['meta']['label'] }}</span>
@@ -362,9 +362,10 @@
 
                 <div id="panel-performa"
                      role="tabpanel"
+                     tabindex="0"
                      aria-labelledby="tab-btn-performa"
                      x-show="activeTab === 'performa'"
-                     class="p-5 sm:p-6 space-y-6">
+                     class="p-5 sm:p-6 space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink">
                     <div class="space-y-3">
                         <h3 class="text-base font-semibold text-ink tracking-tight">
                             Metrik Core Web Vitals dan Kecepatan Muat
@@ -451,10 +452,11 @@
 
                 <div id="panel-aksesibilitas"
                      role="tabpanel"
+                     tabindex="0"
                      aria-labelledby="tab-btn-aksesibilitas"
                      x-show="activeTab === 'aksesibilitas'"
                      x-cloak
-                     class="p-5 sm:p-6 space-y-5">
+                     class="p-5 sm:p-6 space-y-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink">
                     <div class="bg-surface-alt border border-hairline rounded-card p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div class="space-y-1">
                             <p class="text-sm font-semibold text-ink">
@@ -529,10 +531,11 @@
 
                 <div id="panel-usability"
                      role="tabpanel"
+                     tabindex="0"
                      aria-labelledby="tab-btn-usability"
                      x-show="activeTab === 'usability'"
                      x-cloak
-                     class="p-5 sm:p-6 space-y-6">
+                     class="p-5 sm:p-6 space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink">
                     <div class="bg-surface-alt border border-hairline rounded-card p-5 space-y-2.5">
                         <h3 class="text-base font-semibold text-ink tracking-tight">
                             Mengapa Usability Tidak Dapat Dinilai Otomatis Hanya dari URL?
@@ -552,7 +555,7 @@
                                     Daftar Periksa Mandiri Cepat (Inspeksi Awal Mahasiswa)
                                 </h3>
                                 <p class="mt-0.5 text-xs text-mid-gray">
-                                    Alat bantu pengamatan di peramban Anda (berjalan di peramban, tidak disimpan ke server dan bukan pengganti skor SUS responden).
+                                    Alat bantu pengamatan yang berjalan di peramban Anda. Isian tidak disimpan ke server dan bukan pengganti skor SUS responden.
                                 </p>
                             </div>
 

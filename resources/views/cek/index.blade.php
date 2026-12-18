@@ -13,17 +13,20 @@
                     </p>
                 </div>
 
+                {{-- Wilayah alert dan status selalu ada di DOM agar isinya dibacakan saat berubah --}}
+                <p role="status" class="sr-only" x-text="announcement"></p>
+                <div role="alert">
                 <div x-show="errorMessage !== ''"
                      x-cloak
-                     role="alert"
                      class="bg-fail-bg border border-fail text-fail rounded-control p-4 flex items-start gap-3">
                     <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                     </svg>
                     <div class="min-w-0 space-y-1">
                         <p class="text-sm font-semibold">Pemindaian Tidak Dapat Dilanjutkan</p>
-                        <p class="text-sm leading-relaxed" x-text="errorMessage"></p>
+                        <p id="galat-url-publik" class="text-sm leading-relaxed" x-text="errorMessage"></p>
                     </div>
+                </div>
                 </div>
 
                 <form @submit.prevent="submitScan"
@@ -42,7 +45,8 @@
                                required
                                autocomplete="url"
                                placeholder="https://balikpapan.go.id"
-                               aria-describedby="bantuan-url-publik"
+                               :aria-invalid="errorMessage !== '' ? 'true' : null"
+                               :aria-describedby="errorMessage !== '' ? 'bantuan-url-publik galat-url-publik' : 'bantuan-url-publik'"
                                class="mt-1.5 block w-full min-h-[44px] bg-paper text-ink placeholder:text-mid-gray border border-control rounded-control px-3.5 py-2.5 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:bg-canvas disabled:text-mid-gray">
                         <p id="bantuan-url-publik" class="mt-1.5 text-xs text-mid-gray">
                             Masukkan alamat lengkap berawalan <code class="font-mono text-ink">https://</code> atau <code class="font-mono text-ink">http://</code>. Alamat lokal dan jaringan privat ditolak otomatis demi keamanan.
@@ -120,8 +124,6 @@
 
                 <div x-show="isScanning"
                      x-cloak
-                     role="status"
-                     aria-live="polite"
                      class="bg-surface-alt border border-hairline rounded-card p-4 space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
                         <p class="text-sm font-semibold text-ink">

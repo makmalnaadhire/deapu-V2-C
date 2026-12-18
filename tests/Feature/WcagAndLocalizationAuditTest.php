@@ -148,6 +148,30 @@ class WcagAndLocalizationAuditTest extends TestCase
         $this->assertStringContainsString('id="galat-nielsen-1"', $html);
     }
 
+    public function test_pemindai_publik_mengumumkan_status_dan_hasil_dapat_difokus(): void
+    {
+        $html = (string) $this->get('/cek')->assertOk()->getContent();
+
+        // Wilayah status persisten; penghitung detik tidak lagi berada dalam aria-live (WCAG 4.1.3)
+        $this->assertStringContainsString('<p role="status" class="sr-only" x-text="announcement"></p>', $html);
+        $this->assertStringNotContainsString('aria-live="polite"', $html);
+        $this->assertStringContainsString(':aria-invalid="errorMessage !== \'\' ? \'true\' : null"', $html);
+        $this->assertStringContainsString('id="galat-url-publik"', $html);
+
+        $scan = $this->makeScan();
+        $html = (string) $this->get('/cek/'.$scan->uuid)->assertOk()->getContent();
+
+        // Judul hasil dapat menerima fokus terprogram (WCAG 2.4.3)
+        $this->assertMatchesRegularExpression('/<h1 id="judul-hasil-pindai"\s+x-ref="judulHasil"\s+tabindex="-1"/', $html);
+        // Bilah skor statis disembunyikan; angka skor sudah tertulis
+        $this->assertStringNotContainsString('role="progressbar"', $html);
+        // Pengumuman salin berada di luar tombol
+        $this->assertStringNotContainsString('<span aria-live="polite" x-text="copied', $html);
+        $this->assertStringContainsString('<p role="status" class="sr-only" x-text="copied', $html);
+        // Panel tab dapat dijangkau keyboard
+        $this->assertSame(3, preg_match_all('/role="tabpanel"\s+tabindex="0"/', $html));
+    }
+
     private function makeScan(array $overrides = []): PublicScan
     {
         return PublicScan::create(array_merge([
