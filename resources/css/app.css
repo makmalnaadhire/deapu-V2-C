@@ -73,6 +73,12 @@ html.kurangi-gerak *::after {
     scroll-behavior: auto !important;
 }
 
+/* Survei publik: bilah penghitung menempel di bawah layar. Ruang gulir bawah menjaga kolom yang
+   difokus tidak tertutup bilah saat pengguna berpindah dengan Tab (WCAG 2.4.11). */
+html:has([data-bilah-survei]) {
+    scroll-padding-bottom: 6rem;
+}
+
 [x-cloak] {
     display: none !important;
 }

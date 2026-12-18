@@ -189,6 +189,59 @@ Alpine.data('deapuSimulation', (initialSites = []) => ({
     },
 }));
 
+// Survei publik (/survei/{token}): penghitung butir dan validasi butir kosong di sisi klien.
+// Validasi server tetap berjalan; ini hanya mencegah pengiriman yang pasti ditolak.
+Alpine.data('deapuSurvei', (usiaAwal = '', berkepentinganAwal = '', butir = []) => ({
+    usia: usiaAwal,
+    berkepentingan: berkepentinganAwal,
+    butir,
+    terjawab: 0,
+    kosong: [],
+    sudahMencoba: false,
+
+    init() {
+        this.hitungUlang();
+    },
+
+    get tidakMemenuhi() {
+        return this.usia === 'tidak' || this.berkepentingan === 'tidak';
+    },
+
+    sudahDijawab(item) {
+        return this.$root.querySelector(`input[type="radio"][name="${item.nama}"]:checked`) !== null;
+    },
+
+    // Penghitung hanya teks terlihat biasa, tidak diumumkan setiap jawaban berubah.
+    hitungUlang() {
+        this.terjawab = this.butir.filter((item) => this.sudahDijawab(item)).length;
+        if (this.sudahMencoba) {
+            this.kosong = this.butir.filter((item) => !this.sudahDijawab(item));
+        }
+    },
+
+    tandai(kunci) {
+        return this.kosong.some((item) => item.kunci === kunci);
+    },
+
+    kirim(event) {
+        if (this.tidakMemenuhi) return;
+
+        this.sudahMencoba = true;
+        this.hitungUlang();
+        if (this.kosong.length === 0) return;
+
+        event.preventDefault();
+        this.$nextTick(() => this.$refs.ringkasanKosong?.focus());
+    },
+
+    fokusButir(item) {
+        const pilihan = document.getElementById(item.id);
+        if (!pilihan) return;
+        pilihan.focus();
+        pilihan.closest('fieldset')?.scrollIntoView({ block: 'center' });
+    },
+}));
+
 Alpine.data('deapuPublicScanner', (scanEndpoint, csrfToken) => ({
     url: '',
     strategy: 'mobile',

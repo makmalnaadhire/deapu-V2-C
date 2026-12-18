@@ -117,4 +117,51 @@ class UxBetaTest extends TestCase
             $this->assertGreaterThanOrEqual(1, substr_count($html, '<th scope="col" class="'.$judul));
         }
     }
+    public function test_survei_menampilkan_penghitung_butir_dan_ringkasan_galat_klien(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $portal = Website::where('disurvei', true)->firstOrFail();
+        $html = (string) $this->get('/survei/'.$portal->survey_token)->assertOk()->getContent();
+
+        // Bilah penghitung menempel di bawah, teks biasa tanpa wilayah live
+        $this->assertMatchesRegularExpression('/<div data-bilah-survei class="sticky bottom-0[^"]*">/', $html);
+        $this->assertMatchesRegularExpression('/<span x-text="terjawab">0<\/span> dari 28 butir terjawab/', $html);
+        $bilah = substr($html, strpos($html, 'data-bilah-survei'), 1200);
+        $this->assertStringNotContainsString('aria-live', $bilah);
+        $this->assertStringNotContainsString('role="status"', $bilah);
+        $this->assertMatchesRegularExpression('/<button type="submit"\s+class="[^"]*min-h-\[44px\][^"]*focus-visible:ring-2[^"]*">\s*Kirim Jawaban\s*<\/button>/', $bilah);
+
+        // Ringkasan galat klien: dapat difokus, berisi tautan "<kode> belum dijawab"
+        $this->assertMatchesRegularExpression('/<div x-show="kosong.length > 0"\s+x-cloak\s+id="ringkasan-butir-kosong"\s+x-ref="ringkasanKosong"\s+tabindex="-1"\s+aria-labelledby="ringkasan-butir-kosong-judul"/', $html);
+        $this->assertStringContainsString("x-text=\"item.kode + ' belum dijawab'\"", $html);
+        $this->assertStringContainsString('@click.prevent="fokusButir(item)"', $html);
+        $this->assertStringContainsString('@submit="kirim($event)"', $html);
+        $this->assertStringContainsString('novalidate', $html);
+
+        // Setiap butir (18 Nielsen + 10 SUS) punya penanda aria-invalid dan teks "Belum dijawab"
+        $this->assertSame(18, substr_count($html, ":aria-invalid=\"tandai('nielsen-"));
+        $this->assertSame(10, substr_count($html, ":aria-invalid=\"tandai('sus-"));
+        $this->assertSame(28, substr_count($html, 'class="text-sm font-medium text-fail">Belum dijawab</p>'));
+        $this->assertStringContainsString('id="belum-nielsen-7"', $html);
+
+        // Redaksi butir, nama field, dan kode legenda tidak berubah
+        foreach (config('survey.nielsen') as $nomor => $pernyataan) {
+            $this->assertStringContainsString('N'.$nomor.'.</span> '.e($pernyataan), $html);
+            $this->assertStringContainsString('name="nielsen['.$nomor.']"', $html);
+        }
+        foreach (config('survey.sus') as $nomor => $pernyataan) {
+            $this->assertStringContainsString('SUS'.$nomor.'.</span> '.e($pernyataan), $html);
+            $this->assertStringContainsString('name="sus['.$nomor.']"', $html);
+        }
+
+        // Validasi server tetap berlaku bila klien dilewati
+        $this->post('/survei/'.$portal->survey_token, [
+            'persetujuan' => '1',
+            'usia_minimal_17' => 'ya',
+            'berkepentingan' => 'ya',
+        ])->assertSessionHasErrors(['nielsen.1', 'sus.10']);
+
+        $js = file_get_contents(resource_path('js/app.js'));
+        $this->assertStringContainsString("this.\$nextTick(() => this.\$refs.ringkasanKosong?.focus());", $js);
+    }
 }

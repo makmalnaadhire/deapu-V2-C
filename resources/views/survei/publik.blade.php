@@ -41,19 +41,50 @@
                 foreach (array_keys($butirSus) as $n) {
                     $targetGalat["sus.{$n}"] = "sus_{$n}_1";
                 }
+
+                // Daftar 28 butir untuk penghitung dan validasi klien. Kode mengikuti label legenda (N7, SUS1).
+                $daftarButir = [];
+                foreach (array_keys($butirNielsen) as $n) {
+                    $daftarButir[] = ['kode' => "N{$n}", 'nama' => "nielsen[{$n}]", 'id' => "nielsen_{$n}_1", 'kunci' => "nielsen-{$n}"];
+                }
+                foreach (array_keys($butirSus) as $n) {
+                    $daftarButir[] = ['kode' => "SUS{$n}", 'nama' => "sus[{$n}]", 'id' => "sus_{$n}_1", 'kunci' => "sus-{$n}"];
+                }
             @endphp
             <x-ringkasan-galat :targets="$targetGalat" title="Mohon periksa kembali isian berikut" />
 
             <form method="POST"
                   action="{{ route('survei.publik.store', ['token' => $website->survey_token]) }}"
-                  x-data="{
-                      usia: @js(old('usia_minimal_17', '')),
-                      berkepentingan: @js(old('berkepentingan', '')),
-                      get tidakMemenuhi() { return this.usia === 'tidak' || this.berkepentingan === 'tidak'; }
-                  }"
+                  x-data="deapuSurvei(@js(old('usia_minimal_17', '')), @js(old('berkepentingan', '')), @js($daftarButir))"
+                  @change="hitungUlang()"
+                  @submit="kirim($event)"
                   class="space-y-5"
                   novalidate>
                 @csrf
+
+                <!-- Ringkasan butir kosong dari validasi klien (WCAG 3.3.1, 2.4.3) -->
+                <div x-show="kosong.length > 0"
+                     x-cloak
+                     id="ringkasan-butir-kosong"
+                     x-ref="ringkasanKosong"
+                     tabindex="-1"
+                     aria-labelledby="ringkasan-butir-kosong-judul"
+                     class="rounded-card border border-fail bg-fail-bg p-4 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                    <h2 id="ringkasan-butir-kosong-judul" class="text-sm font-semibold text-fail">
+                        <span x-text="kosong.length"></span> butir belum dijawab
+                    </h2>
+                    <p class="mt-1 text-ink">Pilih satu nilai pada setiap butir berikut, lalu kirim kembali.</p>
+                    <ul class="mt-2 grid grid-cols-2 gap-x-4 sm:grid-cols-3">
+                        <template x-for="item in kosong" :key="item.kunci">
+                            <li>
+                                <a :href="'#' + item.id"
+                                   @click.prevent="fokusButir(item)"
+                                   class="inline-flex min-h-[44px] items-center text-ink underline underline-offset-4 rounded-control hover:text-fail focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+                                   x-text="item.kode + ' belum dijawab'"></a>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
 
                 <!-- Tahap 1: Lembar Persetujuan -->
                 <section aria-labelledby="judul-persetujuan" class="bg-white border border-slate-200 rounded-lg p-4 sm:p-5 shadow-sm space-y-3">
@@ -184,7 +215,9 @@
                         </div>
 
                         @foreach ($butirNielsen as $nomor => $pernyataan)
-                            <fieldset class="pt-3 border-t border-slate-200 space-y-2">
+                            <fieldset class="pt-3 border-t border-slate-200 space-y-2"
+                                      :aria-invalid="tandai('nielsen-{{ $nomor }}') ? 'true' : false"
+                                      :aria-describedby="tandai('nielsen-{{ $nomor }}') ? 'belum-nielsen-{{ $nomor }}' : false">
                                 <legend class="text-sm font-medium text-slate-900 leading-snug">
                                     <span class="font-bold text-blue-900">N{{ $nomor }}.</span> {{ $pernyataan }}
                                 </legend>
@@ -204,6 +237,7 @@
                                         </label>
                                     @endforeach
                                 </div>
+                                <p x-show="tandai('nielsen-{{ $nomor }}')" x-cloak id="belum-nielsen-{{ $nomor }}" class="text-sm font-medium text-fail">Belum dijawab</p>
                                 @error("nielsen.{$nomor}")
                                     <p id="galat-nielsen-{{ $nomor }}" class="text-sm font-medium text-fail">{{ $message }}</p>
                                 @enderror
@@ -221,7 +255,9 @@
                         </div>
 
                         @foreach ($butirSus as $nomor => $pernyataan)
-                            <fieldset class="pt-3 border-t border-slate-200 space-y-2">
+                            <fieldset class="pt-3 border-t border-slate-200 space-y-2"
+                                      :aria-invalid="tandai('sus-{{ $nomor }}') ? 'true' : false"
+                                      :aria-describedby="tandai('sus-{{ $nomor }}') ? 'belum-sus-{{ $nomor }}' : false">
                                 <legend class="text-sm font-medium text-slate-900 leading-snug">
                                     <span class="font-bold text-blue-900">SUS{{ $nomor }}.</span> {{ $pernyataan }}
                                 </legend>
@@ -241,18 +277,34 @@
                                         </label>
                                     @endforeach
                                 </div>
+                                <p x-show="tandai('sus-{{ $nomor }}')" x-cloak id="belum-sus-{{ $nomor }}" class="text-sm font-medium text-fail">Belum dijawab</p>
                                 @error("sus.{$nomor}")
                                     <p id="galat-sus-{{ $nomor }}" class="text-sm font-medium text-fail">{{ $message }}</p>
                                 @enderror
                             </fieldset>
                         @endforeach
                     </section>
+
+                    <!-- Bilah penghitung yang menempel di bawah layar selama bagian kuesioner tampil.
+                         Teks biasa tanpa wilayah live agar pembaca layar tidak membacakan setiap perubahan. -->
+                    <div data-bilah-survei class="sticky bottom-0 z-20 -mx-3 border-t border-hairline bg-paper px-3 py-3 sm:mx-0 sm:rounded-card sm:border">
+                        <div class="flex items-center justify-between gap-3">
+                            <p class="text-sm font-medium text-ink tabular-nums">
+                                <span x-text="terjawab">0</span> dari {{ count($daftarButir) }} butir terjawab
+                            </p>
+                            <button type="submit"
+                                    class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-control bg-ink px-4 py-2 text-sm font-semibold text-paper hover:bg-ink-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                Kirim Jawaban
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="pt-2">
+                <!-- Bila tidak memenuhi kriteria, kuesioner disembunyikan dan jawaban verifikasi tetap dapat dikirim. -->
+                <div x-show="tidakMemenuhi" x-cloak class="pt-2">
                     <button type="submit"
-                            class="w-full py-3 px-5 rounded-lg bg-blue-800 text-white text-sm sm:text-base font-bold hover:bg-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 transition">
-                        Kirim Jawaban Survei
+                            class="w-full min-h-[44px] py-3 px-5 rounded-control bg-ink text-paper text-sm sm:text-base font-semibold hover:bg-ink-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                        Kirim Jawaban
                     </button>
                 </div>
             </form>
