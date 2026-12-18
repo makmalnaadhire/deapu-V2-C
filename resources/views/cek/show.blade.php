@@ -2,7 +2,7 @@
     $parsedHost = parse_url($scan->url, PHP_URL_HOST) ?: $scan->url;
     $safeTargetHref = preg_match('#^https?://#i', (string) $scan->url) === 1 ? $scan->url : '#';
     $shareUrl = route('cek.show', ['uuid' => $scan->uuid]);
-    $strategyLabel = $scan->strategy === 'desktop' ? 'Desktop (Komputer)' : 'Mobile (Seluler)';
+    $strategyLabel = $scan->strategy === 'desktop' ? 'Komputer' : 'Seluler';
 
     $describeScore = static function (?int $score): array {
         if ($score === null) {
@@ -552,7 +552,7 @@
                                     Daftar Periksa Mandiri Cepat (Inspeksi Awal Mahasiswa)
                                 </h3>
                                 <p class="mt-0.5 text-xs text-mid-gray">
-                                    Alat bantu pengamatan di peramban Anda (client-side, tidak disimpan ke server dan bukan pengganti skor SUS responden).
+                                    Alat bantu pengamatan di peramban Anda (berjalan di peramban, tidak disimpan ke server dan bukan pengganti skor SUS responden).
                                 </p>
                             </div>
 

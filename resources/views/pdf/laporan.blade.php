@@ -6,7 +6,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Laporan Evaluasi DEAPU — {{ $snapshot->nama }}</title>
+    <title>Laporan Evaluasi DEAPU: {{ $snapshot->nama }}</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #0f172a; line-height: 1.4; }
         h1 { font-size: 16px; margin: 0 0 4px 0; color: #1e3a8a; }
@@ -23,7 +23,7 @@
     </style>
 </head>
 <body>
-    <h1>Laporan Evaluasi Portal Layanan Publik — DEAPU</h1>
+    <h1>Laporan Evaluasi Portal Layanan Publik DEAPU</h1>
     <p><strong>Snapshot:</strong> {{ $snapshot->nama }} | <strong>Tanggal:</strong> {{ $snapshot->created_at->format('d/m/Y H:i') }} | <strong>Dibuat Oleh:</strong> {{ $snapshot->pembuat->name }}</p>
 
     <div class="summary-box">
@@ -38,7 +38,7 @@
         Tingkatan 3 (Pemeliharaan) = <strong>{{ $tier_distribution[3] }}</strong>.
     </div>
 
-    <h2>2A. Peringkat Kelompok A: Portal Utama (IPP Penuh — 3 Dimensi)</h2>
+    <h2>2A. Peringkat Kelompok A: Portal Utama (IPP Penuh, 3 Dimensi)</h2>
     <table>
         <thead>
             <tr>
@@ -64,7 +64,7 @@
                     <td class="num">{{ NumberFormatter::format($sc->ip) }}</td>
                     <td class="num">{{ NumberFormatter::format($sc->iu) }}</td>
                     <td class="num"><strong>{{ NumberFormatter::format($sc->ipp) }}</strong></td>
-                    <td>T{{ $sc->tingkatan }} — {{ PriorityService::tierLabel($sc->tingkatan) }}</td>
+                    <td>T{{ $sc->tingkatan }}: {{ PriorityService::tierLabel($sc->tingkatan) }}</td>
                 </tr>
             @empty
                 <tr><td colspan="9" class="center">Tidak ada data Portal Utama.</td></tr>
@@ -72,7 +72,7 @@
         </tbody>
     </table>
 
-    <h2>2B. Peringkat Kelompok B: Perangkat Daerah (IPP Teknis — 2 Dimensi)</h2>
+    <h2>2B. Peringkat Kelompok B: Perangkat Daerah (IPP Teknis, 2 Dimensi)</h2>
     <table>
         <thead>
             <tr>
@@ -96,7 +96,7 @@
                     <td class="num">{{ NumberFormatter::format($sc->ia) }}</td>
                     <td class="num">{{ NumberFormatter::format($sc->ip) }}</td>
                     <td class="num"><strong>{{ NumberFormatter::format($sc->ipp) }}</strong></td>
-                    <td>T{{ $sc->tingkatan }} — {{ PriorityService::tierLabel($sc->tingkatan) }}</td>
+                    <td>T{{ $sc->tingkatan }}: {{ PriorityService::tierLabel($sc->tingkatan) }}</td>
                 </tr>
             @empty
                 <tr><td colspan="8" class="center">Tidak ada data Perangkat Daerah.</td></tr>
@@ -184,7 +184,7 @@
                         <td>[{{ $row['wilayah'] }}] {{ $row['instansi'] }}</td>
                         <td class="num">{{ NumberFormatter::format($row['ipp_awal']) }}</td>
                         <td class="num"><strong>{{ NumberFormatter::format($row['ipp']) }}</strong></td>
-                        <td>T{{ $row['tingkatan'] }} — {{ $row['label_tingkatan'] }}</td>
+                        <td>T{{ $row['tingkatan'] }}: {{ $row['label_tingkatan'] }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="7" class="center">Belum ada Portal Utama untuk disimulasikan.</td></tr>

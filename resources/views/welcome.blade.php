@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>DEAPU — Dasbor Evaluasi Aksesibilitas, Performa, dan Usability</title>
+        <title>DEAPU: Dasbor Evaluasi Aksesibilitas, Performa, dan Usability</title>
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +22,7 @@
                     Kawasan Penyangga IKN
                 </p>
                 <h1 class="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
-                    DEAPU — Dasbor Evaluasi Aksesibilitas, Performa, dan Usability
+                    DEAPU: Dasbor Evaluasi Aksesibilitas, Performa, dan Usability
                 </h1>
                 <p class="mt-4 text-sm sm:text-base text-mid-gray leading-relaxed">
                     Sistem evaluasi terpadu portal layanan publik Kabupaten Penajam Paser Utara, Kabupaten Kutai Kartanegara, Kota Balikpapan, dan Kota Samarinda berdasarkan standar WCAG 2.1 AA, metrik performa Lighthouse, serta survei usability SUS dan Heuristik Nielsen.

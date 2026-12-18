@@ -34,7 +34,7 @@
                         <select id="region_id" name="region_id" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
                             <option value="">Semua Wilayah</option>
                             @foreach ($regions as $region)
-                                <option value="{{ $region->id }}" @selected((string) request('region_id') === (string) $region->id)>{{ $region->kode }} — {{ $region->nama }}</option>
+                                <option value="{{ $region->id }}" @selected((string) request('region_id') === (string) $region->id)>{{ $region->kode }}: {{ $region->nama }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -48,7 +48,7 @@
                     </div>
                     <div class="flex gap-2">
                         <button type="submit" class="px-4 py-2 bg-slate-800 text-white text-sm font-semibold rounded-md hover:bg-slate-900">Terapkan</button>
-                        <a href="{{ route('kelola.instansi.index') }}" class="px-4 py-2 border border-slate-400 text-slate-800 text-sm font-semibold rounded-md hover:bg-slate-50">Reset</a>
+                        <a href="{{ route('kelola.instansi.index') }}" class="px-4 py-2 border border-slate-400 text-slate-800 text-sm font-semibold rounded-md hover:bg-slate-50">Atur Ulang</a>
                     </div>
                 </form>
             </section>

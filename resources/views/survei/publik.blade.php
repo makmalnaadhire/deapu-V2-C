@@ -1,4 +1,4 @@
-<x-public-survey-layout :title="'Survei Usability — '.$website->institution->nama">
+<x-public-survey-layout :title="'Survei Usability '.$website->institution->nama.' | DEAPU'">
     <div class="space-y-5">
         <section aria-label="Informasi portal yang dinilai" class="bg-white border border-slate-200 rounded-lg p-4 sm:p-5 shadow-sm">
             <p class="text-xs font-semibold uppercase text-blue-900">{{ $website->institution->region->nama }}</p>
@@ -49,7 +49,7 @@
                     <h2 id="judul-persetujuan" class="text-base font-bold text-slate-900">1. Lembar Persetujuan (Informed Consent)</h2>
                     <p class="text-sm text-slate-800 leading-relaxed">
                         Partisipasi Anda bersifat sukarela untuk kepentingan penelitian akademik evaluasi aksesibilitas, performa, dan usability portal layanan publik kawasan penyangga IKN.
-                        <strong>Survei ini sepenuhnya anonim</strong> — kami tidak meminta atau menyimpan nama, alamat email, nomor telepon, maupun alamat IP Anda.
+                        <strong>Survei ini sepenuhnya anonim</strong>: kami tidak meminta atau menyimpan nama, alamat email, nomor telepon, maupun alamat IP Anda.
                     </p>
                     <div class="pt-1">
                         <label for="persetujuan" class="inline-flex items-start gap-3 cursor-pointer">

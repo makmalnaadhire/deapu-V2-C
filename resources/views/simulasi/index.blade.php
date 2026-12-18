@@ -157,7 +157,7 @@
                                             </td>
                                             <td class="px-4 py-3">
                                                 <a :href="row.detail_url" class="font-semibold text-blue-800 underline hover:text-blue-950" x-text="row.nama"></a>
-                                                <div class="text-xs text-slate-700" x-text="row.wilayah + ' — ' + row.url"></div>
+                                                <div class="text-xs text-slate-700" x-text="row.wilayah + ', ' + row.url"></div>
                                             </td>
                                             <td class="px-4 py-3 text-right text-slate-800" x-text="format(row.ia)"></td>
                                             <td class="px-4 py-3 text-right text-slate-800" x-text="format(row.ip)"></td>
@@ -167,7 +167,7 @@
                                             <td class="px-4 py-3">
                                                 <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold"
                                                       :class="tierClass(row.tingkatan_simulasi)"
-                                                      x-text="'Tingkatan ' + row.tingkatan_simulasi + ' — ' + row.label_tingkatan_simulasi">
+                                                      x-text="'Tingkatan ' + row.tingkatan_simulasi + ': ' + row.label_tingkatan_simulasi">
                                                 </span>
                                             </td>
                                         </tr>

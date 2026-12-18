@@ -46,7 +46,7 @@
                         <select id="region_id" name="region_id" class="mt-1.5 block w-full bg-paper text-ink border border-hairline rounded-control px-3 py-2 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                             <option value="">Semua 4 Wilayah</option>
                             @foreach ($regions as $region)
-                                <option value="{{ $region->id }}" @selected($filterRegionId === $region->id)>{{ $region->kode }} — {{ $region->nama }}</option>
+                                <option value="{{ $region->id }}" @selected($filterRegionId === $region->id)>{{ $region->kode }}: {{ $region->nama }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -62,9 +62,9 @@
                         <label for="tingkatan" class="block text-sm font-medium text-ink">Tingkatan Prioritas</label>
                         <select id="tingkatan" name="tingkatan" class="mt-1.5 block w-full bg-paper text-ink border border-hairline rounded-control px-3 py-2 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                             <option value="">Semua Tingkatan</option>
-                            <option value="1" @selected($filterTingkatan === 1)>Tingkatan 1 — Sangat Mendesak</option>
-                            <option value="2" @selected($filterTingkatan === 2)>Tingkatan 2 — Menengah</option>
-                            <option value="3" @selected($filterTingkatan === 3)>Tingkatan 3 — Pemeliharaan</option>
+                            <option value="1" @selected($filterTingkatan === 1)>Tingkatan 1: Sangat Mendesak</option>
+                            <option value="2" @selected($filterTingkatan === 2)>Tingkatan 2: Menengah</option>
+                            <option value="3" @selected($filterTingkatan === 3)>Tingkatan 3: Pemeliharaan</option>
                         </select>
                     </div>
                     <div class="flex gap-2">
@@ -72,7 +72,7 @@
                             Terapkan
                         </button>
                         <a href="{{ route('dashboard') }}" class="inline-flex items-center justify-center px-4 py-2 bg-paper text-ink border border-hairline hover:bg-canvas rounded-control text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
-                            Reset
+                            Atur Ulang
                         </a>
                     </div>
                 </form>
@@ -116,19 +116,19 @@
                 <div class="bg-paper border border-hairline rounded-card p-5">
                     <p class="text-xs font-medium uppercase tracking-wider text-mid-gray">Distribusi Tingkatan</p>
                     <div class="mt-2 flex flex-wrap gap-1.5 text-xs font-medium tabular-nums">
-                        <span class="inline-flex items-center gap-1 rounded-control border border-fail bg-fail-bg text-fail px-2 py-0.5" title="Tingkatan 1 — Sangat Mendesak">
+                        <span class="inline-flex items-center gap-1 rounded-control border border-fail bg-fail-bg text-fail px-2 py-0.5" title="Tingkatan 1: Sangat Mendesak">
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                             </svg>
                             <span>T1: {{ $tierDistribution[1] }}</span>
                         </span>
-                        <span class="inline-flex items-center gap-1 rounded-control border border-warning bg-warning-bg text-warning px-2 py-0.5" title="Tingkatan 2 — Menengah">
+                        <span class="inline-flex items-center gap-1 rounded-control border border-warning bg-warning-bg text-warning px-2 py-0.5" title="Tingkatan 2: Menengah">
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                             </svg>
                             <span>T2: {{ $tierDistribution[2] }}</span>
                         </span>
-                        <span class="inline-flex items-center gap-1 rounded-control border border-pass bg-pass-bg text-pass px-2 py-0.5" title="Tingkatan 3 — Pemeliharaan">
+                        <span class="inline-flex items-center gap-1 rounded-control border border-pass bg-pass-bg text-pass px-2 py-0.5" title="Tingkatan 3: Pemeliharaan">
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
@@ -216,7 +216,7 @@
                             <tbody class="divide-y divide-hairline bg-paper text-ink">
                                 @foreach ($regionComparisonRows as $rRow)
                                     <tr class="hover:bg-surface-alt transition">
-                                        <td class="px-3 py-2.5 font-medium text-ink">{{ $rRow['kode'] }} — {{ $rRow['nama'] }}</td>
+                                        <td class="px-3 py-2.5 font-medium text-ink">{{ $rRow['kode'] }}: {{ $rRow['nama'] }}</td>
                                         <td class="px-3 py-2.5 text-right text-mid-gray tabular-nums">{{ $rRow['jumlah_situs'] }}</td>
                                         <td class="px-3 py-2.5 text-right text-ink tabular-nums">{{ $rRow['ia_formatted'] }}</td>
                                         <td class="px-3 py-2.5 text-right text-ink tabular-nums">{{ $rRow['ip_formatted'] }}</td>
@@ -276,7 +276,7 @@
                             @foreach ($failedWebsites as $failed)
                                 <li>
                                     <a href="{{ route('situs.show', $failed) }}" class="font-medium text-ink underline underline-offset-4 decoration-mid-gray hover:decoration-ink rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">{{ $failed->url }}</a>
-                                    <span class="text-mid-gray">({{ $failed->institution->region->kode }} — {{ $failed->institution->nama }}):</span>
+                                    <span class="text-mid-gray">({{ $failed->institution->region->kode }}: {{ $failed->institution->nama }}):</span>
                                     <span class="font-medium text-fail">{{ $failed->alasan_status ?? 'Tidak dapat diakses saat pengujian.' }}</span>
                                 </li>
                             @endforeach

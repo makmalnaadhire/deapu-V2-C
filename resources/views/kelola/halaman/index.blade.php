@@ -37,7 +37,7 @@
                     </div>
                     <div class="flex gap-2">
                         <button type="submit" class="px-4 py-2 bg-slate-800 text-white text-sm font-semibold rounded-md hover:bg-slate-900">Tampilkan</button>
-                        <a href="{{ route('kelola.halaman.index') }}" class="px-4 py-2 border border-slate-400 text-slate-800 text-sm font-semibold rounded-md hover:bg-slate-50">Reset</a>
+                        <a href="{{ route('kelola.halaman.index') }}" class="px-4 py-2 border border-slate-400 text-slate-800 text-sm font-semibold rounded-md hover:bg-slate-50">Atur Ulang</a>
                     </div>
                 </form>
 
@@ -47,7 +47,7 @@
                     @endphp
                     <div class="mt-4 rounded-md border px-4 py-3 text-sm {{ $lengkap ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-amber-300 bg-amber-50 text-amber-900' }}">
                         <strong>Kelengkapan {{ $selectedWebsite->url }}:</strong>
-                        {{ $selectedWebsite->pages_count }}/5 halaman ({{ $selectedWebsite->beranda_count }} beranda, {{ $selectedWebsite->layanan_count }} layanan) —
+                        {{ $selectedWebsite->pages_count }}/5 halaman ({{ $selectedWebsite->beranda_count }} beranda, {{ $selectedWebsite->layanan_count }} layanan).
                         {{ $lengkap ? 'Standar 5 halaman terpenuhi.' : 'Belum mencapai 5 halaman; peringatan akan tampil di halaman Snapshot hingga dilengkapi.' }}
                     </div>
                 @endif

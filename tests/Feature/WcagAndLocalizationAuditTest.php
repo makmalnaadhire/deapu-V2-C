@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\PublicScan;
 use App\Models\User;
 use App\Models\Website;
 use App\Services\PriorityService;
@@ -23,10 +24,16 @@ class WcagAndLocalizationAuditTest extends TestCase
         // Buat 1 snapshot agar /dashboard, /prioritas, /simulasi, /laporan merender grafik & tabel lengkap
         app(PriorityService::class)->createSnapshot('Snapshot Audit WCAG', $peneliti->id);
 
+        $completedScan = $this->makeScan();
+        $failedScan = $this->makeScan(['status' => PublicScan::STATUS_FAILED, 'error_message' => 'Situs tidak merespons.']);
+
         $publicRoutes = [
             '/',
             '/login',
             '/survei/'.$portalUtama->survey_token,
+            '/cek',
+            '/cek/'.$completedScan->uuid,
+            '/cek/'.$failedScan->uuid,
         ];
 
         $authenticatedRoutes = [
@@ -68,6 +75,24 @@ class WcagAndLocalizationAuditTest extends TestCase
         $this->assertGreaterThanOrEqual(3, substr_count($dashboardHtml, 'scope="col"'));
     }
 
+    private function makeScan(array $overrides = []): PublicScan
+    {
+        return PublicScan::create(array_merge([
+            'url' => 'https://contoh-portal.go.id',
+            'strategy' => PublicScan::STRATEGY_MOBILE,
+            'status' => PublicScan::STATUS_COMPLETED,
+            'performance_score' => 45,
+            'accessibility_score' => 72,
+            'best_practices_score' => 92,
+            'seo_score' => 100,
+            'metrics_json' => [],
+            'audits_json' => [
+                'performance' => [['id' => 'render-blocking-resources', 'title' => 'Hapus sumber daya pemblokir render', 'impact' => 'Serius', 'description' => 'Uji', 'display_value' => '1,2 dtk']],
+                'accessibility' => [['id' => 'color-contrast', 'title' => 'Kontras warna kurang', 'impact' => 'Sedang', 'description' => 'Uji', 'items_count' => 3]],
+            ],
+        ], $overrides));
+    }
+
     private function assertWcagInvariants(string $route, string $html): void
     {
         // 1. lang="id"
@@ -84,7 +109,10 @@ class WcagAndLocalizationAuditTest extends TestCase
             "Rute {$route} tidak boleh memakai kelas warna kontras rendah."
         );
 
-        // 4. Struktur heading berurutan (wajib ada h1 dan tidak boleh melompat level seperti h1 -> h3)
+        // 4. Tidak ada karakter em dash pada teks antarmuka maupun <title> (antislop R-02)
+        $this->assertStringNotContainsString('—', $html, "Rute {$route} tidak boleh memuat karakter em dash.");
+
+        // 5. Struktur heading berurutan (wajib ada h1 dan tidak boleh melompat level seperti h1 -> h3)
         preg_match_all('/<h([1-6])\b/i', $html, $matches);
         $levels = array_map('intval', $matches[1]);
         $this->assertNotEmpty($levels, "Rute {$route} harus memiliki minimal satu heading.");

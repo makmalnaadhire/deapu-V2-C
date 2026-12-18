@@ -15,11 +15,11 @@
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('statistik.ekspor-spss', array_filter(['jenis' => 'situs', 'snapshot_id' => $activeSnapshot?->id])) }}"
                    class="inline-flex items-center px-3.5 py-2 rounded-md bg-blue-800 text-xs sm:text-sm font-semibold text-white hover:bg-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">
-                    Ekspor Dataset Siap SPSS/JASP (CSV) — Situs
+                    Ekspor Dataset Siap SPSS/JASP (CSV): Situs
                 </a>
                 <a href="{{ route('statistik.ekspor-spss', ['jenis' => 'survei']) }}"
                    class="inline-flex items-center px-3.5 py-2 rounded-md border border-blue-800 bg-white text-xs sm:text-sm font-semibold text-blue-900 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">
-                    Ekspor Dataset SPSS/JASP — Butir Survei
+                    Ekspor Dataset SPSS/JASP: Butir Survei
                 </a>
             </div>
         </div>

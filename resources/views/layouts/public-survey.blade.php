@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>{{ $title ?? 'Survei Usability Portal Layanan Publik — DEAPU' }}</title>
+        <title>{{ $title ?? 'Survei Usability Portal Layanan Publik | DEAPU' }}</title>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased bg-slate-100 text-slate-900 overflow-x-hidden">
@@ -14,7 +14,7 @@
 
         <header class="bg-blue-900 text-white py-5 px-3 sm:px-6 shadow-sm">
             <div class="max-w-2xl mx-auto">
-                <p class="text-xs font-semibold uppercase tracking-wider text-blue-100">Survei Penelitian Anonim — DEAPU</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-blue-100">Survei Penelitian Anonim DEAPU</p>
                 <h1 class="mt-1 text-lg sm:text-xl font-bold leading-snug">
                     Evaluasi Usability Portal Layanan Publik
                 </h1>

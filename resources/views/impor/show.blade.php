@@ -205,7 +205,7 @@
                                                     <td class="px-3 py-2 text-slate-900 font-medium">{{ $row['alat'] }}</td>
                                                     <td class="px-3 py-2 text-slate-800">{{ $row['kriteria_wcag'] ?? '-' }} ({{ $row['level'] }})</td>
                                                     <td class="px-3 py-2 text-slate-800">
-                                                        {{ $row['tipe'] }} —
+                                                        {{ $row['tipe'] }},
                                                         <span class="font-semibold {{ $row['is_counted'] ? 'text-emerald-800' : 'text-amber-900' }}">
                                                             {{ $row['is_counted'] ? 'Dihitung IA' : 'Tidak Dihitung' }}
                                                         </span>

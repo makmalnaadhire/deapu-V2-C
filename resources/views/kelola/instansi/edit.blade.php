@@ -16,7 +16,7 @@
                         <label for="region_id" class="block text-sm font-semibold text-slate-800">Wilayah</label>
                         <select id="region_id" name="region_id" required class="mt-1 block w-full rounded-md border-slate-400 text-slate-900">
                             @foreach ($regions as $region)
-                                <option value="{{ $region->id }}" @selected((string) old('region_id', $institution->region_id) === (string) $region->id)>{{ $region->kode }} — {{ $region->nama }}</option>
+                                <option value="{{ $region->id }}" @selected((string) old('region_id', $institution->region_id) === (string) $region->id)>{{ $region->kode }}: {{ $region->nama }}</option>
                             @endforeach
                         </select>
                         @error('region_id')

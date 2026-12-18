@@ -206,7 +206,7 @@
                     </div>
                     <div class="flex gap-2">
                         <button type="submit" class="px-4 py-2 bg-slate-800 text-white text-sm font-semibold rounded-md hover:bg-slate-900">Terapkan</button>
-                        <a href="{{ route('verifikasi.index') }}" class="px-4 py-2 border border-slate-400 text-slate-800 text-sm font-semibold rounded-md hover:bg-slate-50">Reset</a>
+                        <a href="{{ route('verifikasi.index') }}" class="px-4 py-2 border border-slate-400 text-slate-800 text-sm font-semibold rounded-md hover:bg-slate-50">Atur Ulang</a>
                     </div>
                 </form>
             </section>
@@ -236,7 +236,7 @@
                                     <td class="px-4 py-3">
                                         <div class="font-medium text-slate-900 break-all">{{ $ver->uniqueIssue->page->url }}</div>
                                         <div class="text-xs text-slate-700 mt-0.5">
-                                            {{ $ver->uniqueIssue->page->website->institution->region->kode }} — {{ $ver->uniqueIssue->page->website->institution->nama }}
+                                            {{ $ver->uniqueIssue->page->website->institution->region->kode }}: {{ $ver->uniqueIssue->page->website->institution->nama }}
                                         </div>
                                         <code class="mt-1.5 inline-block rounded bg-slate-100 border border-slate-300 px-2 py-1 text-xs font-mono text-slate-900 break-all">
                                             {{ $ver->uniqueIssue->selector_norm }}

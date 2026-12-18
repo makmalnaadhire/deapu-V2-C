@@ -6,7 +6,7 @@
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-                <p class="text-xs font-semibold uppercase text-blue-900">{{ $website->institution->region->kode }} — {{ $website->institution->region->nama }}</p>
+                <p class="text-xs font-semibold uppercase text-blue-900">{{ $website->institution->region->kode }}: {{ $website->institution->region->nama }}</p>
                 <h1 class="font-bold text-xl text-slate-900 leading-tight">{{ $website->institution->nama }}</h1>
                 <p class="mt-0.5 text-sm text-slate-700 break-all">
                     <a href="{{ $website->url }}" target="_blank" rel="noopener noreferrer" class="text-blue-800 underline hover:text-blue-950">{{ $website->url }}</a>
@@ -160,7 +160,7 @@
                     <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
                         <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <h3 class="text-sm font-bold text-slate-900">Halaman {{ $page->urutan }} ({{ ucfirst($page->tipe) }}) — {{ $page->url }}</h3>
+                                <h3 class="text-sm font-bold text-slate-900">Halaman {{ $page->urutan }} ({{ ucfirst($page->tipe) }}): {{ $page->url }}</h3>
                             </div>
                             <div class="flex flex-wrap gap-2 text-xs font-semibold">
                                 <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-900">

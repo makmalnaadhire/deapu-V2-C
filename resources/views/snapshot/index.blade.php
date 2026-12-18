@@ -49,7 +49,7 @@
                     <ul class="list-disc list-inside space-y-1">
                         @foreach ($incompleteWebsites as $site)
                             <li>
-                                <strong>{{ $site->url }}</strong> ({{ $site->institution->region->kode }}) — baru {{ $site->pages_count }}/5 halaman.
+                                <strong>{{ $site->url }}</strong> ({{ $site->institution->region->kode }}), baru {{ $site->pages_count }}/5 halaman.
                                 <a href="{{ route('kelola.halaman.index', ['website_id' => $site->id]) }}" class="underline font-semibold text-blue-900">Lengkapi</a>
                             </li>
                         @endforeach

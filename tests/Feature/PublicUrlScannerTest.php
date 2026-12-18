@@ -63,8 +63,8 @@ class PublicUrlScannerTest extends TestCase
         $cekResponse = $this->get('/cek');
         $cekResponse->assertOk();
         $cekResponse->assertSee('Pindai URL Otomatis');
-        $cekResponse->assertSee('Mobile (Seluler)');
-        $cekResponse->assertSee('Desktop (Komputer)');
+        $cekResponse->assertSee('Seluler');
+        $cekResponse->assertSee('Komputer');
         $cekResponse->assertSee('15 sampai 40 detik');
         $cekResponse->assertSee('<html lang="id">', false);
         $cekResponse->assertSee('href="#konten-utama"', false);

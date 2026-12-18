@@ -16,7 +16,7 @@
                         <select id="region_id" name="region_id" required class="mt-1 block w-full rounded-md border-slate-400 text-slate-900">
                             <option value="">-- Pilih Wilayah --</option>
                             @foreach ($regions as $region)
-                                <option value="{{ $region->id }}" @selected((string) old('region_id') === (string) $region->id)>{{ $region->kode }} — {{ $region->nama }}</option>
+                                <option value="{{ $region->id }}" @selected((string) old('region_id') === (string) $region->id)>{{ $region->kode }}: {{ $region->nama }}</option>
                             @endforeach
                         </select>
                         @error('region_id')

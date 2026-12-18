@@ -20,7 +20,7 @@
 
             <!-- Rumus 2.1 -->
             <section aria-labelledby="rumus-2-1" class="bg-white border border-slate-200 rounded-lg shadow-sm p-6 space-y-3">
-                <h2 id="rumus-2-1" class="text-lg font-bold text-slate-900">Rumus 2.1 — Indeks Aksesibilitas (IA)</h2>
+                <h2 id="rumus-2-1" class="text-lg font-bold text-slate-900">Rumus 2.1: Indeks Aksesibilitas (IA)</h2>
                 <p class="text-sm text-slate-800 leading-relaxed">
                     Setiap halaman diuji menggunakan 3 alat otomatis (<strong>axe</strong>, <strong>WAVE</strong>, dan <strong>IBM Equal Access</strong>) lalu dideduplikasi menjadi himpunan gabungan (<em>union set</em>) <code>unique_issues</code> khusus untuk temuan bertipe <code>pelanggaran</code> pada <strong>WCAG 2.1 Level A dan AA</strong>. Temuan berstatus <code>perlu_tinjau</code> (<em>Needs Review</em>) dan Level AAA dicatat dengan <code>is_counted = false</code> serta tidak memengaruhi IA.
                 </p>
@@ -36,7 +36,7 @@
 
             <!-- Rumus 2.2 -->
             <section aria-labelledby="rumus-2-2" class="bg-white border border-slate-200 rounded-lg shadow-sm p-6 space-y-3">
-                <h2 id="rumus-2-2" class="text-lg font-bold text-slate-900">Rumus 2.2 — Indeks Performa (IP)</h2>
+                <h2 id="rumus-2-2" class="text-lg font-bold text-slate-900">Rumus 2.2: Indeks Performa (IP)</h2>
                 <p class="text-sm text-slate-800 leading-relaxed">
                     Pengujian Google Lighthouse dijalankan 3 kali percobaan per halaman pada perangkat <strong>seluler</strong> dan <strong>komputer</strong>. Untuk setiap halaman dan perangkat dihitung nilai <strong>median</strong> skor percobaan (bila percobaan &lt; 3, peringatan ditampilkan dan median dihitung dari percobaan yang tersedia).
                 </p>
@@ -50,7 +50,7 @@
 
             <!-- Rumus 2.3 -->
             <section aria-labelledby="rumus-2-3" class="bg-white border border-slate-200 rounded-lg shadow-sm p-6 space-y-3">
-                <h2 id="rumus-2-3" class="text-lg font-bold text-slate-900">Rumus 2.3 — Indeks Usability (IU)</h2>
+                <h2 id="rumus-2-3" class="text-lg font-bold text-slate-900">Rumus 2.3: Indeks Usability (IU)</h2>
                 <p class="text-sm text-slate-800 leading-relaxed">
                     Hanya diterapkan pada kelompok <strong>Portal Utama</strong> (<code>disurvei = true</code>) melalui kuesioner anonim (tanpa nama, email, maupun IP) dengan 28 butir lengkap bernilai bilangan bulat 1–5 (18 butir Heuristik Nielsen dan 10 butir <em>System Usability Scale</em> / SUS). Baris survei tidak lengkap ditandai <code>is_valid = false</code> dan dikecualikan dari kalkulasi.
                 </p>
@@ -66,7 +66,7 @@
 
             <!-- Rumus 2.4 -->
             <section aria-labelledby="rumus-2-4" class="bg-white border border-slate-200 rounded-lg shadow-sm p-6 space-y-3">
-                <h2 id="rumus-2-4" class="text-lg font-bold text-slate-900">Rumus 2.4 — Indeks Prioritas Perbaikan (IPP &amp; IPP Teknis)</h2>
+                <h2 id="rumus-2-4" class="text-lg font-bold text-slate-900">Rumus 2.4: Indeks Prioritas Perbaikan (IPP &amp; IPP Teknis)</h2>
                 <p class="text-sm text-slate-800 leading-relaxed">
                     IPP mengukur tingkat urgensi perbaikan berdasarkan jarak skor terhadap nilai ideal 100 (semakin tinggi IPP, semakin mendesak perbaikan). Bobot setara default menggunakan pecahan eksak <code>1/3</code> (bukan <code>0,33</code>).
                 </p>
@@ -94,7 +94,7 @@
             <section aria-labelledby="met-tertil" class="bg-white border border-slate-200 rounded-lg shadow-sm p-6 space-y-3">
                 <h2 id="met-tertil" class="text-lg font-bold text-slate-900">Klasifikasi Tingkatan Prioritas (Metode Tertil)</h2>
                 <p class="text-sm text-slate-800 leading-relaxed">
-                    Daftar peringkat <strong>wajib dipisah</strong> ke dalam dua kelompok independen: <strong>Kelompok A (Portal Utama — IPP Penuh)</strong> dan <strong>Kelompok B (Perangkat Daerah — IPP Teknis)</strong>. Masing-masing kelompok diurutkan menurun berdasarkan IPP, lalu dibagi menjadi 3 tingkatan menggunakan metode Tertil:
+                    Daftar peringkat <strong>wajib dipisah</strong> ke dalam dua kelompok independen: <strong>Kelompok A (Portal Utama, IPP Penuh)</strong> dan <strong>Kelompok B (Perangkat Daerah, IPP Teknis)</strong>. Masing-masing kelompok diurutkan menurun berdasarkan IPP, lalu dibagi menjadi 3 tingkatan menggunakan metode Tertil:
                 </p>
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-slate-200 text-sm border border-slate-200">

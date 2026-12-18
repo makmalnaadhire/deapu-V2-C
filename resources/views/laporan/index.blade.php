@@ -81,7 +81,7 @@
                 <section aria-label="Pratinjau isi laporan aktif" class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
                     <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap justify-between gap-2">
                         <div>
-                            <h2 class="text-base font-bold text-slate-900">Pratinjau Data Terolah — {{ $activeSnapshot->nama }}</h2>
+                            <h2 class="text-base font-bold text-slate-900">Pratinjau Data Terolah: {{ $activeSnapshot->nama }}</h2>
                             <p class="text-xs text-slate-700">
                                 Situs Aktif: {{ $payload['active_count'] }} |
                                 Gagal Dimuat (Dikecualikan): {{ $payload['failed_websites']->count() }} |
@@ -114,7 +114,7 @@
                                         <td class="px-3 py-2.5 text-center font-bold text-slate-900">#{{ $detail['peringkat'] }}</td>
                                         <td class="px-4 py-2.5">
                                             <div class="font-medium text-slate-900">{{ $detail['instansi'] }}</div>
-                                            <div class="text-xs text-slate-700">{{ $detail['wilayah_kode'] }} — {{ $detail['url'] }}</div>
+                                            <div class="text-xs text-slate-700">{{ $detail['wilayah_kode'] }}, {{ $detail['url'] }}</div>
                                         </td>
                                         <td class="px-3 py-2.5 text-right text-slate-900">{{ NumberFormatter::format($detail['ia']) }}</td>
                                         <td class="px-3 py-2.5 text-right text-slate-900">{{ NumberFormatter::format($detail['ip']) }}</td>

@@ -66,7 +66,7 @@
                     </div>
                     <div class="flex gap-2">
                         <button type="submit" class="px-4 py-2 bg-slate-800 text-white text-sm font-semibold rounded-md hover:bg-slate-900">Terapkan</button>
-                        <a href="{{ route('kelola.situs.index') }}" class="px-4 py-2 border border-slate-400 text-slate-800 text-sm font-semibold rounded-md hover:bg-slate-50">Reset</a>
+                        <a href="{{ route('kelola.situs.index') }}" class="px-4 py-2 border border-slate-400 text-slate-800 text-sm font-semibold rounded-md hover:bg-slate-50">Atur Ulang</a>
                     </div>
                 </form>
             </section>
@@ -94,7 +94,7 @@
                                     <td class="px-4 py-3">
                                         <div class="font-semibold text-slate-900 break-all">{{ $website->url }}</div>
                                         <div class="text-xs text-slate-700 mt-0.5">
-                                            {{ $website->institution->region->kode }} — {{ $website->institution->nama }}
+                                            {{ $website->institution->region->kode }}: {{ $website->institution->nama }}
                                         </div>
                                     </td>
                                     <td class="px-4 py-3">

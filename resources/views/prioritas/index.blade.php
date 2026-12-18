@@ -39,7 +39,7 @@
                         <select id="region_id" name="region_id" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
                             <option value="">Semua Wilayah</option>
                             @foreach ($regions as $region)
-                                <option value="{{ $region->id }}" @selected($filterRegionId === $region->id)>{{ $region->kode }} — {{ $region->nama }}</option>
+                                <option value="{{ $region->id }}" @selected($filterRegionId === $region->id)>{{ $region->kode }}: {{ $region->nama }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -47,14 +47,14 @@
                         <label for="tingkatan" class="block text-sm font-semibold text-slate-800">Tingkatan</label>
                         <select id="tingkatan" name="tingkatan" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
                             <option value="">Semua Tingkatan</option>
-                            <option value="1" @selected($filterTingkatan === 1)>Tingkatan 1 — Sangat Mendesak</option>
-                            <option value="2" @selected($filterTingkatan === 2)>Tingkatan 2 — Menengah</option>
-                            <option value="3" @selected($filterTingkatan === 3)>Tingkatan 3 — Pemeliharaan</option>
+                            <option value="1" @selected($filterTingkatan === 1)>Tingkatan 1: Sangat Mendesak</option>
+                            <option value="2" @selected($filterTingkatan === 2)>Tingkatan 2: Menengah</option>
+                            <option value="3" @selected($filterTingkatan === 3)>Tingkatan 3: Pemeliharaan</option>
                         </select>
                     </div>
                     <div class="flex gap-2">
                         <button type="submit" class="px-4 py-2 bg-slate-800 text-white text-sm font-semibold rounded-md hover:bg-slate-900">Terapkan</button>
-                        <a href="{{ route('prioritas.index') }}" class="px-4 py-2 border border-slate-400 text-slate-800 text-sm font-semibold rounded-md hover:bg-slate-50">Reset</a>
+                        <a href="{{ route('prioritas.index') }}" class="px-4 py-2 border border-slate-400 text-slate-800 text-sm font-semibold rounded-md hover:bg-slate-50">Atur Ulang</a>
                     </div>
                 </form>
             </section>
@@ -70,7 +70,7 @@
                             @click="tab = 'portal_utama'"
                             :class="tab === 'portal_utama' ? 'bg-blue-800 text-white' : 'text-slate-800 hover:bg-slate-100'"
                             class="px-4 py-2 rounded-md text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
-                        Kelompok A: Portal Utama — IPP Penuh ({{ $portalUtamaScores->count() }})
+                        Kelompok A: Portal Utama, IPP Penuh ({{ $portalUtamaScores->count() }})
                     </button>
                     <button type="button"
                             role="tab"
@@ -80,7 +80,7 @@
                             @click="tab = 'perangkat_daerah'"
                             :class="tab === 'perangkat_daerah' ? 'bg-blue-800 text-white' : 'text-slate-800 hover:bg-slate-100'"
                             class="px-4 py-2 rounded-md text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
-                        Kelompok B: Perangkat Daerah — IPP Teknis ({{ $perangkatDaerahScores->count() }})
+                        Kelompok B: Perangkat Daerah, IPP Teknis ({{ $perangkatDaerahScores->count() }})
                     </button>
                 </div>
 
@@ -91,7 +91,7 @@
                          x-show="tab === 'portal_utama'"
                          class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
                     <div class="px-5 py-4 border-b border-slate-200">
-                        <h2 class="text-base font-bold text-slate-900">Kelompok A: Portal Utama (IPP Penuh — 3 Dimensi: IA, IP, IU)</h2>
+                        <h2 class="text-base font-bold text-slate-900">Kelompok A: Portal Utama (IPP Penuh, 3 Dimensi: IA, IP, IU)</h2>
                         <p class="text-xs text-slate-700 mt-0.5">Bobot baku setara pecahan eksak 1/3 : 1/3 : 1/3. Diurutkan menurun berdasarkan IPP.</p>
                     </div>
                     <div class="overflow-x-auto">
@@ -117,7 +117,7 @@
                                             <a href="{{ route('situs.show', ['website' => $score->website_id, 'snapshot_id' => $activeSnapshot?->id]) }}" class="font-semibold text-blue-800 underline hover:text-blue-950">
                                                 {{ $score->website->institution->nama }}
                                             </a>
-                                            <div class="text-xs text-slate-700">{{ $score->website->institution->region->kode }} — {{ $score->website->url }}</div>
+                                            <div class="text-xs text-slate-700">{{ $score->website->institution->region->kode }}, {{ $score->website->url }}</div>
                                         </td>
                                         <td class="px-4 py-3 text-right text-slate-800">{{ NumberFormatter::format($score->nilai_akses_mentah) }}</td>
                                         <td class="px-4 py-3 text-right text-slate-900">{{ NumberFormatter::format($score->ia) }}</td>
@@ -144,7 +144,7 @@
                          x-cloak
                          class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
                     <div class="px-5 py-4 border-b border-slate-200">
-                        <h2 class="text-base font-bold text-slate-900">Kelompok B: Perangkat Daerah (IPP Teknis — 2 Dimensi: IA &amp; IP)</h2>
+                        <h2 class="text-base font-bold text-slate-900">Kelompok B: Perangkat Daerah (IPP Teknis, 2 Dimensi: IA &amp; IP)</h2>
                         <p class="text-xs text-slate-700 mt-0.5">Menggunakan rumus IPP Teknis = 0,5 × (100 − IA) + 0,5 × (100 − IP) untuk situs tidak disurvei.</p>
                     </div>
                     <div class="overflow-x-auto">
@@ -169,7 +169,7 @@
                                             <a href="{{ route('situs.show', ['website' => $score->website_id, 'snapshot_id' => $activeSnapshot?->id]) }}" class="font-semibold text-blue-800 underline hover:text-blue-950">
                                                 {{ $score->website->institution->nama }}
                                             </a>
-                                            <div class="text-xs text-slate-700">{{ $score->website->institution->region->kode }} — {{ $score->website->url }}</div>
+                                            <div class="text-xs text-slate-700">{{ $score->website->institution->region->kode }}, {{ $score->website->url }}</div>
                                         </td>
                                         <td class="px-4 py-3 text-right text-slate-800">{{ NumberFormatter::format($score->nilai_akses_mentah) }}</td>
                                         <td class="px-4 py-3 text-right text-slate-900">{{ NumberFormatter::format($score->ia) }}</td>
@@ -191,7 +191,7 @@
             @if ($failedWebsites->isNotEmpty())
                 <section aria-label="Daftar situs gagal dimuat" class="bg-white border border-red-200 rounded-lg shadow-sm overflow-hidden">
                     <div class="px-5 py-3 bg-red-50 border-b border-red-200">
-                        <h2 class="text-sm font-bold text-red-900">Situs Gagal Dimuat ({{ $failedWebsites->count() }}) — Dikecualikan dari Peringkat</h2>
+                        <h2 class="text-sm font-bold text-red-900">Situs Gagal Dimuat ({{ $failedWebsites->count() }}): Dikecualikan dari Peringkat</h2>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-slate-200 text-sm">
@@ -207,7 +207,7 @@
                             <tbody class="divide-y divide-slate-200 bg-white">
                                 @foreach ($failedWebsites as $failed)
                                     <tr>
-                                        <td class="px-4 py-2 font-medium text-slate-900">{{ $failed->institution->region->kode }} — {{ $failed->institution->nama }}</td>
+                                        <td class="px-4 py-2 font-medium text-slate-900">{{ $failed->institution->region->kode }}: {{ $failed->institution->nama }}</td>
                                         <td class="px-4 py-2"><a href="{{ route('situs.show', $failed) }}" class="text-blue-800 underline">{{ $failed->url }}</a></td>
                                         <td class="px-4 py-2 text-red-800">{{ $failed->alasan_status ?? '-' }}</td>
                                         <td class="px-4 py-2 text-slate-800">{{ optional($failed->tanggal_cek)->format('d/m/Y') ?? '-' }}</td>
