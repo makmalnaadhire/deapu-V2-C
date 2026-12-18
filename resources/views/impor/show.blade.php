@@ -55,19 +55,11 @@
                 </div>
             @endif
 
-            @if ($errors->any())
-                <div role="alert" class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900">
-                    <ul class="list-disc list-inside space-y-1">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+            <x-ringkasan-galat fallback="berkas_csv" title="Berkas belum dapat diproses" />
 
             <section aria-label="Formulir unggah berkas CSV" class="bg-white border border-slate-200 rounded-lg shadow-sm p-6">
                 <h2 class="text-base font-bold text-slate-900">Tahap 1: Unggah Berkas CSV untuk Pratinjau</h2>
-                <p class="mt-1 text-xs text-slate-700 break-words">
+                <p id="bantuan-berkas-csv" class="mt-1 text-xs text-slate-700 break-words">
                     Header wajib: <code class="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-900">{{ implode(',', $meta['header']) }}</code>
                 </p>
 
@@ -80,7 +72,12 @@
                                type="file"
                                accept=".csv,text/csv"
                                required
+                               aria-describedby="bantuan-berkas-csv @error('berkas_csv') berkas_csv-error @enderror"
+                               @error('berkas_csv') aria-invalid="true" @enderror
                                class="mt-1 block w-full text-sm text-slate-900 file:me-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-900 hover:file:bg-blue-100 border border-control rounded-md p-1.5">
+                        @error('berkas_csv')
+                            <p id="berkas_csv-error" class="mt-1 text-sm font-medium text-fail">{{ $message }}</p>
+                        @enderror
                     </div>
                     <button type="submit" class="px-5 py-2.5 bg-blue-800 text-white text-sm font-semibold rounded-md hover:bg-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">
                         Periksa &amp; Pratinjau
@@ -89,10 +86,14 @@
             </section>
 
             @if ($preview)
-                <section aria-label="Hasil pratinjau sebelum simpan" class="bg-white border-2 border-blue-700 rounded-lg shadow-sm p-6 space-y-5">
+                <section aria-labelledby="judul-pratinjau" class="bg-white border-2 border-blue-700 rounded-lg shadow-sm p-6 space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-4">
                         <div>
-                            <h2 class="text-lg font-bold text-slate-900">Tahap 2: Pratinjau Sebelum Simpan</h2>
+                            {{-- Pratinjau baru: fokus dipindah ke judul agar pengguna keyboard dan pembaca layar langsung tiba di hasil (WCAG 2.4.3) --}}
+                            <h2 id="judul-pratinjau"
+                                tabindex="-1"
+                                @if (session('preview_ready') && ! $errors->any()) x-data x-init="$nextTick(() => $el.focus())" @endif
+                                class="text-lg font-bold text-slate-900 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">Tahap 2: Pratinjau Sebelum Simpan</h2>
                             <p class="text-sm text-slate-700">Berkas: <strong class="text-slate-900">{{ $preview['nama_berkas'] }}</strong></p>
                         </div>
 

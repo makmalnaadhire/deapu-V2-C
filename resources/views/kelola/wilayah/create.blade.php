@@ -9,6 +9,7 @@
     <div class="py-8">
         <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white border border-slate-200 rounded-lg shadow-sm p-6">
+                <x-ringkasan-galat class="mb-5" />
                 <form method="POST" action="{{ route('kelola.wilayah.store') }}" class="space-y-5" novalidate>
                     @csrf
                     <div>
@@ -17,7 +18,7 @@
                                @error('kode') aria-invalid="true" aria-describedby="kode-error" @enderror
                                class="mt-1 block w-full rounded-md border-control text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
                         @error('kode')
-                            <p id="kode-error" class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
+                            <p id="kode-error" class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p>
                         @enderror
                     </div>
                     <div>
@@ -26,7 +27,7 @@
                                @error('nama') aria-invalid="true" aria-describedby="nama-error" @enderror
                                class="mt-1 block w-full rounded-md border-control text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
                         @error('nama')
-                            <p id="nama-error" class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
+                            <p id="nama-error" class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p>
                         @enderror
                     </div>
                     <div class="flex justify-end gap-3 pt-4 border-t border-slate-200">

@@ -128,20 +128,23 @@
                                         <div class="mt-2">
                                             @if ($website->status === 'aktif')
                                                 <button type="button"
-                                                        @click="openGagal = !openGagal"
+                                                        x-ref="pemicuGagal"
+                                                        @click="openGagal = !openGagal; if (openGagal) $nextTick(() => $refs.alasanGagal.focus())"
+                                                        :aria-expanded="openGagal.toString()"
+                                                        aria-controls="form-gagal-{{ $website->id }}"
                                                         class="text-xs font-semibold text-amber-900 underline hover:text-amber-950">
                                                     Tandai Gagal Dimuat
                                                 </button>
-                                                <form x-show="openGagal" x-cloak method="POST" action="{{ route('kelola.situs.toggle-status', $website) }}" class="mt-2 p-2.5 rounded-md border border-amber-300 bg-amber-50 space-y-2 max-w-xs">
+                                                <form id="form-gagal-{{ $website->id }}" x-show="openGagal" x-cloak @keydown.escape.stop="openGagal = false; $refs.pemicuGagal.focus()" method="POST" action="{{ route('kelola.situs.toggle-status', $website) }}" class="mt-2 p-2.5 rounded-md border border-amber-300 bg-amber-50 space-y-2 max-w-xs">
                                                     @csrf
                                                     @method('PATCH')
                                                     <input type="hidden" name="status" value="gagal_dimuat">
                                                     <label for="alasan-{{ $website->id }}" class="block text-xs font-semibold text-slate-900">Alasan Gagal Dimuat</label>
-                                                    <textarea id="alasan-{{ $website->id }}" name="alasan_status" rows="2" required placeholder="Contoh: HTTP 503 / timeout"
+                                                    <textarea id="alasan-{{ $website->id }}" x-ref="alasanGagal" name="alasan_status" rows="2" required placeholder="Contoh: HTTP 503 / timeout"
                                                               class="block w-full rounded-md border-control text-xs text-slate-900"></textarea>
                                                     <div class="flex gap-2">
                                                         <button type="submit" class="px-2.5 py-1 rounded bg-red-700 text-white text-xs font-semibold hover:bg-red-800">Simpan Status</button>
-                                                        <button type="button" @click="openGagal = false" class="px-2.5 py-1 rounded border border-slate-400 bg-white text-xs font-semibold text-slate-800">Batal</button>
+                                                        <button type="button" @click="openGagal = false; $refs.pemicuGagal.focus()" class="px-2.5 py-1 rounded border border-slate-400 bg-white text-xs font-semibold text-slate-800">Batal</button>
                                                     </div>
                                                 </form>
                                             @else

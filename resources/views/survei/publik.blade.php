@@ -22,16 +22,27 @@
                 <p class="text-sm leading-relaxed">{{ session('ineligible_message') }}</p>
             </section>
         @else
-            @if ($errors->any())
-                <div role="alert" class="rounded-lg border border-red-400 bg-red-50 p-4 text-sm text-red-900">
-                    <p class="font-bold">Mohon periksa kembali isian berikut:</p>
-                    <ul class="mt-2 list-disc list-inside space-y-1">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+            @php
+                // Tautan ringkasan galat menuju opsi pertama setiap kelompok jawaban.
+                $targetGalat = [
+                    'persetujuan' => 'persetujuan',
+                    'usia_minimal_17' => 'usia_ya',
+                    'berkepentingan' => 'berkepentingan_ya',
+                    'perangkat' => 'perangkat_seluler',
+                    'nielsen' => 'nielsen_1_1',
+                    'sus' => 'sus_1_1',
+                ];
+                foreach (array_keys($skenarioTugas) as $kunciTugas) {
+                    $targetGalat[$kunciTugas] = $kunciTugas.'_ya';
+                }
+                foreach (array_keys($butirNielsen) as $n) {
+                    $targetGalat["nielsen.{$n}"] = "nielsen_{$n}_1";
+                }
+                foreach (array_keys($butirSus) as $n) {
+                    $targetGalat["sus.{$n}"] = "sus_{$n}_1";
+                }
+            @endphp
+            <x-ringkasan-galat :targets="$targetGalat" title="Mohon periksa kembali isian berikut" />
 
             <form method="POST"
                   action="{{ route('survei.publik.store', ['token' => $website->survey_token]) }}"
@@ -58,6 +69,7 @@
                                    type="checkbox"
                                    value="1"
                                    @checked(old('persetujuan'))
+                                   @error('persetujuan') aria-invalid="true" aria-describedby="galat-persetujuan" @enderror
                                    required
                                    class="mt-1 h-5 w-5 rounded border-control text-blue-800 focus:ring-2 focus:ring-blue-700">
                             <span class="text-sm font-semibold text-slate-900">
@@ -65,7 +77,7 @@
                             </span>
                         </label>
                         @error('persetujuan')
-                            <p class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
+                            <p id="galat-persetujuan" class="mt-1 text-sm font-medium text-fail">{{ $message }}</p>
                         @enderror
                     </div>
                 </section>
@@ -80,14 +92,17 @@
                         </legend>
                         <div class="grid grid-cols-2 gap-3 pt-1">
                             <label for="usia_ya" class="flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2.5 cursor-pointer hover:bg-slate-50">
-                                <input id="usia_ya" type="radio" name="usia_minimal_17" value="ya" x-model="usia" @checked(old('usia_minimal_17') === 'ya') required class="h-4 w-4 text-blue-800 focus:ring-blue-700">
+                                <input id="usia_ya" type="radio" @error('usia_minimal_17') aria-invalid="true" aria-describedby="galat-usia_minimal_17" @enderror name="usia_minimal_17" value="ya" x-model="usia" @checked(old('usia_minimal_17') === 'ya') required class="h-4 w-4 text-blue-800 focus:ring-blue-700">
                                 <span class="text-sm font-medium text-slate-900">Ya (≥ 17 tahun)</span>
                             </label>
                             <label for="usia_tidak" class="flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2.5 cursor-pointer hover:bg-slate-50">
-                                <input id="usia_tidak" type="radio" name="usia_minimal_17" value="tidak" x-model="usia" @checked(old('usia_minimal_17') === 'tidak') class="h-4 w-4 text-blue-800 focus:ring-blue-700">
+                                <input id="usia_tidak" type="radio" @error('usia_minimal_17') aria-invalid="true" aria-describedby="galat-usia_minimal_17" @enderror name="usia_minimal_17" value="tidak" x-model="usia" @checked(old('usia_minimal_17') === 'tidak') class="h-4 w-4 text-blue-800 focus:ring-blue-700">
                                 <span class="text-sm font-medium text-slate-900">Tidak (&lt; 17 tahun)</span>
                             </label>
                         </div>
+                        @error('usia_minimal_17')
+                            <p id="galat-usia_minimal_17" class="text-sm font-medium text-fail">{{ $message }}</p>
+                        @enderror
                     </fieldset>
 
                     <fieldset class="space-y-2">
@@ -96,18 +111,24 @@
                         </legend>
                         <div class="grid grid-cols-2 gap-3 pt-1">
                             <label for="berkepentingan_ya" class="flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2.5 cursor-pointer hover:bg-slate-50">
-                                <input id="berkepentingan_ya" type="radio" name="berkepentingan" value="ya" x-model="berkepentingan" @checked(old('berkepentingan') === 'ya') required class="h-4 w-4 text-blue-800 focus:ring-blue-700">
+                                <input id="berkepentingan_ya" type="radio" @error('berkepentingan') aria-invalid="true" aria-describedby="galat-berkepentingan" @enderror name="berkepentingan" value="ya" x-model="berkepentingan" @checked(old('berkepentingan') === 'ya') required class="h-4 w-4 text-blue-800 focus:ring-blue-700">
                                 <span class="text-sm font-medium text-slate-900">Ya, berkepentingan</span>
                             </label>
                             <label for="berkepentingan_tidak" class="flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2.5 cursor-pointer hover:bg-slate-50">
-                                <input id="berkepentingan_tidak" type="radio" name="berkepentingan" value="tidak" x-model="berkepentingan" @checked(old('berkepentingan') === 'tidak') class="h-4 w-4 text-blue-800 focus:ring-blue-700">
+                                <input id="berkepentingan_tidak" type="radio" @error('berkepentingan') aria-invalid="true" aria-describedby="galat-berkepentingan" @enderror name="berkepentingan" value="tidak" x-model="berkepentingan" @checked(old('berkepentingan') === 'tidak') class="h-4 w-4 text-blue-800 focus:ring-blue-700">
                                 <span class="text-sm font-medium text-slate-900">Tidak</span>
                             </label>
                         </div>
+                        @error('berkepentingan')
+                            <p id="galat-berkepentingan" class="text-sm font-medium text-fail">{{ $message }}</p>
+                        @enderror
                     </fieldset>
 
-                    <div x-show="tidakMemenuhi" x-cloak role="alert" class="rounded-md border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950">
-                        Maaf, survei ini hanya diperuntukkan bagi responden berusia minimal 17 tahun dan berkepentingan terhadap layanan publik terkait. Anda tidak perlu mengisi kuesioner di bawah ini.
+                    {{-- Wilayah alert selalu ada di DOM agar perubahan isi dibacakan pembaca layar --}}
+                    <div role="alert">
+                        <div x-show="tidakMemenuhi" x-cloak class="rounded-md border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950">
+                            Maaf, survei ini hanya diperuntukkan bagi responden berusia minimal 17 tahun dan berkepentingan terhadap layanan publik terkait. Anda tidak perlu mengisi kuesioner di bawah ini.
+                        </div>
                     </div>
                 </section>
 
@@ -120,14 +141,17 @@
                             <legend class="text-sm font-semibold text-slate-900">Perangkat yang Anda gunakan saat membuka portal:</legend>
                             <div class="grid grid-cols-2 gap-3 pt-1">
                                 <label for="perangkat_seluler" class="flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2.5 cursor-pointer hover:bg-slate-50">
-                                    <input id="perangkat_seluler" type="radio" name="perangkat" value="seluler" @checked(old('perangkat') === 'seluler') class="h-4 w-4 text-blue-800 focus:ring-blue-700">
+                                    <input id="perangkat_seluler" type="radio" @error('perangkat') aria-invalid="true" aria-describedby="galat-perangkat" @enderror name="perangkat" value="seluler" @checked(old('perangkat') === 'seluler') class="h-4 w-4 text-blue-800 focus:ring-blue-700">
                                     <span class="text-sm font-medium text-slate-900">Seluler (HP)</span>
                                 </label>
                                 <label for="perangkat_komputer" class="flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2.5 cursor-pointer hover:bg-slate-50">
-                                    <input id="perangkat_komputer" type="radio" name="perangkat" value="komputer" @checked(old('perangkat') === 'komputer') class="h-4 w-4 text-blue-800 focus:ring-blue-700">
+                                    <input id="perangkat_komputer" type="radio" @error('perangkat') aria-invalid="true" aria-describedby="galat-perangkat" @enderror name="perangkat" value="komputer" @checked(old('perangkat') === 'komputer') class="h-4 w-4 text-blue-800 focus:ring-blue-700">
                                     <span class="text-sm font-medium text-slate-900">Komputer / Laptop</span>
                                 </label>
                             </div>
+                            @error('perangkat')
+                                <p id="galat-perangkat" class="text-sm font-medium text-fail">{{ $message }}</p>
+                            @enderror
                         </fieldset>
 
                         @foreach ($skenarioTugas as $keyTugas => $deskripsiTugas)
@@ -135,14 +159,17 @@
                                 <legend class="text-sm font-semibold text-slate-900">{{ $deskripsiTugas }}</legend>
                                 <div class="grid grid-cols-2 gap-3 pt-1">
                                     <label for="{{ $keyTugas }}_ya" class="flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2.5 cursor-pointer hover:bg-slate-50">
-                                        <input id="{{ $keyTugas }}_ya" type="radio" name="{{ $keyTugas }}" value="1" @checked((string) old($keyTugas) === '1') class="h-4 w-4 text-blue-800 focus:ring-blue-700">
+                                        <input id="{{ $keyTugas }}_ya" type="radio" @error($keyTugas) aria-invalid="true" aria-describedby="galat-{{ $keyTugas }}" @enderror name="{{ $keyTugas }}" value="1" @checked((string) old($keyTugas) === '1') class="h-4 w-4 text-blue-800 focus:ring-blue-700">
                                         <span class="text-sm font-medium text-slate-900">Berhasil</span>
                                     </label>
                                     <label for="{{ $keyTugas }}_tidak" class="flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2.5 cursor-pointer hover:bg-slate-50">
-                                        <input id="{{ $keyTugas }}_tidak" type="radio" name="{{ $keyTugas }}" value="0" @checked((string) old($keyTugas) === '0') class="h-4 w-4 text-blue-800 focus:ring-blue-700">
+                                        <input id="{{ $keyTugas }}_tidak" type="radio" @error($keyTugas) aria-invalid="true" aria-describedby="galat-{{ $keyTugas }}" @enderror name="{{ $keyTugas }}" value="0" @checked((string) old($keyTugas) === '0') class="h-4 w-4 text-blue-800 focus:ring-blue-700">
                                         <span class="text-sm font-medium text-slate-900">Tidak Berhasil</span>
                                     </label>
                                 </div>
+                                @error($keyTugas)
+                                    <p id="galat-{{ $keyTugas }}" class="text-sm font-medium text-fail">{{ $message }}</p>
+                                @enderror
                             </fieldset>
                         @endforeach
                     </section>
@@ -168,6 +195,7 @@
                                             <input id="nielsen_{{ $nomor }}_{{ $nilai }}"
                                                    type="radio"
                                                    name="nielsen[{{ $nomor }}]"
+                                                   @error("nielsen.{$nomor}") aria-invalid="true" aria-describedby="galat-nielsen-{{ $nomor }}" @enderror
                                                    value="{{ $nilai }}"
                                                    aria-label="Nielsen {{ $nomor }}: {{ $nilai }} - {{ $labelSkala }}"
                                                    @checked((string) old("nielsen.{$nomor}") === (string) $nilai)
@@ -176,6 +204,9 @@
                                         </label>
                                     @endforeach
                                 </div>
+                                @error("nielsen.{$nomor}")
+                                    <p id="galat-nielsen-{{ $nomor }}" class="text-sm font-medium text-fail">{{ $message }}</p>
+                                @enderror
                             </fieldset>
                         @endforeach
                     </section>
@@ -201,6 +232,7 @@
                                             <input id="sus_{{ $nomor }}_{{ $nilai }}"
                                                    type="radio"
                                                    name="sus[{{ $nomor }}]"
+                                                   @error("sus.{$nomor}") aria-invalid="true" aria-describedby="galat-sus-{{ $nomor }}" @enderror
                                                    value="{{ $nilai }}"
                                                    aria-label="SUS {{ $nomor }}: {{ $nilai }} - {{ $labelSkala }}"
                                                    @checked((string) old("sus.{$nomor}") === (string) $nilai)
@@ -209,6 +241,9 @@
                                         </label>
                                     @endforeach
                                 </div>
+                                @error("sus.{$nomor}")
+                                    <p id="galat-sus-{{ $nomor }}" class="text-sm font-medium text-fail">{{ $message }}</p>
+                                @enderror
                             </fieldset>
                         @endforeach
                     </section>

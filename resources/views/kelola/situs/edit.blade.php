@@ -9,12 +9,13 @@
     <div class="py-8">
         <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white border border-slate-200 rounded-lg shadow-sm p-6">
+                <x-ringkasan-galat class="mb-5" />
                 <form method="POST" action="{{ route('kelola.situs.update', $website) }}" class="space-y-5" novalidate>
                     @csrf
                     @method('PUT')
                     <div>
                         <label for="institution_id" class="block text-sm font-semibold text-slate-800">Instansi Pemilik</label>
-                        <select id="institution_id" name="institution_id" required class="mt-1 block w-full rounded-md border-control text-slate-900">
+                        <select id="institution_id" name="institution_id" @error('institution_id') aria-invalid="true" aria-describedby="institution_id-error" @enderror required class="mt-1 block w-full rounded-md border-control text-slate-900">
                             @foreach ($institutions as $institution)
                                 <option value="{{ $institution->id }}" @selected((string) old('institution_id', $website->institution_id) === (string) $institution->id)>
                                     [{{ $institution->region->kode }}] {{ $institution->nama }}
@@ -22,16 +23,16 @@
                             @endforeach
                         </select>
                         @error('institution_id')
-                            <p class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
+                            <p id="institution_id-error" class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p>
                         @enderror
                     </div>
 
                     <div>
                         <label for="url" class="block text-sm font-semibold text-slate-800">URL Situs Utama</label>
-                        <input id="url" name="url" type="url" value="{{ old('url', $website->url) }}" required
+                        <input id="url" name="url" @error('url') aria-invalid="true" aria-describedby="url-error" @enderror type="url" value="{{ old('url', $website->url) }}" required
                                class="mt-1 block w-full rounded-md border-control text-slate-900">
                         @error('url')
-                            <p class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
+                            <p id="url-error" class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p>
                         @enderror
                     </div>
 
@@ -61,9 +62,9 @@
 
                     <div>
                         <label for="alasan_status" class="block text-sm font-semibold text-slate-800">Alasan Status (Wajib jika Gagal Dimuat)</label>
-                        <textarea id="alasan_status" name="alasan_status" rows="3" class="mt-1 block w-full rounded-md border-control text-slate-900">{{ old('alasan_status', $website->alasan_status) }}</textarea>
+                        <textarea id="alasan_status" name="alasan_status" @error('alasan_status') aria-invalid="true" aria-describedby="alasan_status-error" @enderror rows="3" class="mt-1 block w-full rounded-md border-control text-slate-900">{{ old('alasan_status', $website->alasan_status) }}</textarea>
                         @error('alasan_status')
-                            <p class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
+                            <p id="alasan_status-error" class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p>
                         @enderror
                     </div>
 

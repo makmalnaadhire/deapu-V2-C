@@ -14,6 +14,7 @@
     <div class="py-8">
         <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white border border-slate-200 rounded-lg shadow-sm p-6">
+                <x-ringkasan-galat class="mb-5" />
                 <form method="POST" action="{{ route('pengguna.store') }}" class="space-y-5" novalidate>
                     @csrf
 
@@ -27,7 +28,7 @@
                                @error('name') aria-invalid="true" aria-describedby="name-error" @enderror
                                class="mt-1 block w-full rounded-md border-control text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
                         @error('name')
-                            <p id="name-error" class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
+                            <p id="name-error" class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p>
                         @enderror
                     </div>
 
@@ -41,7 +42,7 @@
                                @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
                                class="mt-1 block w-full rounded-md border-control text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
                         @error('email')
-                            <p id="email-error" class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
+                            <p id="email-error" class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p>
                         @enderror
                     </div>
 
@@ -56,7 +57,7 @@
                             <option value="peneliti" @selected(old('role') === 'peneliti')>Peneliti (Akses Penuh)</option>
                         </select>
                         @error('role')
-                            <p id="role-error" class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
+                            <p id="role-error" class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p>
                         @enderror
                     </div>
 
@@ -71,7 +72,7 @@
                                class="mt-1 block w-full rounded-md border-control text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
                         <p class="mt-1 text-xs text-slate-700">Minimal 8 karakter.</p>
                         @error('password')
-                            <p id="password-error" class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
+                            <p id="password-error" class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p>
                         @enderror
                     </div>
 

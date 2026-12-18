@@ -95,6 +95,59 @@ class WcagAndLocalizationAuditTest extends TestCase
         $this->assertStringContainsString('aria-controls="menu-akun-sidebar"', $html);
     }
 
+    public function test_form_menampilkan_ringkasan_galat_terfokus_dan_menautkan_kolom_bergalat(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $peneliti = User::where('email', 'peneliti@deapu.id')->firstOrFail();
+
+        // Form kelola: ringkasan galat + aria-invalid + aria-describedby (WCAG 3.3.1, 3.3.3, 4.1.2)
+        $html = (string) $this->actingAs($peneliti)
+            ->from('/kelola/instansi/tambah')
+            ->followingRedirects()
+            ->post('/kelola/instansi', ['region_id' => '', 'nama' => '', 'jenis' => 'pemda'])
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('id="ringkasan-galat"', $html);
+        $this->assertStringContainsString('tabindex="-1"', $html);
+        $this->assertStringContainsString('href="#nama"', $html);
+        $this->assertStringContainsString('href="#region_id"', $html);
+        $this->assertMatchesRegularExpression('/name="nama"[^>]*aria-invalid="true"[^>]*aria-describedby="nama-error"/', $html);
+        $this->assertStringContainsString('id="nama-error"', $html);
+
+        // Impor CSV tanpa berkas: tautan ringkasan menuju kontrol berkas
+        $html = (string) $this->actingAs($peneliti)
+            ->from('/impor/audit')
+            ->followingRedirects()
+            ->post('/impor/audit/pratinjau', [])
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('href="#berkas_csv"', $html);
+        $this->assertStringContainsString('id="berkas_csv-error"', $html);
+        $this->assertMatchesRegularExpression('/id="berkas_csv"[^>]*aria-invalid="true"/s', $html);
+
+        // Survei publik tahap lanjut: kelompok radio bergalat ditautkan dan diberi aria-invalid
+        $portal = Website::where('disurvei', true)->firstOrFail();
+        $html = (string) $this->from('/survei/'.$portal->survey_token)
+            ->followingRedirects()
+            ->post('/survei/'.$portal->survey_token, [
+                'persetujuan' => '1',
+                'usia_minimal_17' => 'ya',
+                'berkepentingan' => 'ya',
+            ])
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('id="ringkasan-galat"', $html);
+        $this->assertStringContainsString('href="#perangkat_seluler"', $html);
+        $this->assertStringContainsString('href="#nielsen_1_1"', $html);
+        $this->assertMatchesRegularExpression('/id="perangkat_seluler"[^>]*aria-invalid="true"[^>]*aria-describedby="galat-perangkat"/', $html);
+        $this->assertStringContainsString('id="galat-perangkat"', $html);
+        $this->assertStringContainsString('aria-describedby="galat-nielsen-1"', $html);
+        $this->assertStringContainsString('id="galat-nielsen-1"', $html);
+    }
+
     private function makeScan(array $overrides = []): PublicScan
     {
         return PublicScan::create(array_merge([
