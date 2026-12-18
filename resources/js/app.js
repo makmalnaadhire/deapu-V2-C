@@ -46,9 +46,37 @@ Alpine.data('deapuSimulation', (initialSites = []) => ({
     isExactEqual: true,
     sliders: { ...DeapuIpp.PRESETS.setara.sliders },
     rows: [],
+    // Ringkasan untuk wilayah status. Ditunda 700 ms agar pembaca layar hanya membacakan
+    // hasil akhir setelah slider berhenti digeser, bukan setiap langkah 5% (WCAG 4.1.3).
+    announcement: '',
+    announceTimer: null,
 
     init() {
-        this.recalculate();
+        this.recalculate(false);
+    },
+
+    weightText(key) {
+        return this.isExactEqual ? '33,3 persen (sepertiga)' : `${this.sliders[key]} persen`;
+    },
+
+    deltaText(delta) {
+        if (delta > 0) return `naik ${delta} peringkat prioritas`;
+        if (delta < 0) return `turun ${Math.abs(delta)} peringkat prioritas`;
+        return 'peringkat tetap';
+    },
+
+    scheduleAnnouncement() {
+        window.clearTimeout(this.announceTimer);
+        this.announceTimer = window.setTimeout(() => {
+            const berubah = this.rows.filter((row) => row.delta_peringkat !== 0).length;
+            const teratas = this.rows[0];
+            const bobot = `Bobot Aksesibilitas ${this.weightText('wA')}, Performa ${this.weightText('wP')}, Usability ${this.weightText('wU')}.`;
+            const perubahan = berubah === 0
+                ? 'Tidak ada perubahan peringkat.'
+                : `${berubah} portal berubah peringkat.`;
+            const puncak = teratas ? ` Prioritas tertinggi: ${teratas.nama}, IPP ${teratas.ipp_simulasi_formatted}.` : '';
+            this.announcement = `${bobot} ${perubahan}${puncak}`;
+        }, 700);
     },
 
     applyPreset(presetKey) {
@@ -58,19 +86,20 @@ Alpine.data('deapuSimulation', (initialSites = []) => ({
         this.activePreset = preset.key;
         this.isExactEqual = preset.isExactEqual;
         this.sliders = { ...preset.sliders };
-        this.recalculate();
+        this.recalculate(true);
     },
 
     onSlide(key, rawValue) {
         this.activePreset = 'kustom';
         this.isExactEqual = false;
         this.sliders = DeapuIpp.rebalanceSliders(this.sliders, key, Number(rawValue));
-        this.recalculate();
+        this.recalculate(true);
     },
 
-    recalculate() {
+    recalculate(announce = false) {
         const weights = DeapuIpp.slidersToWeights(this.sliders, this.isExactEqual);
         this.rows = DeapuIpp.simulateGroup(this.initialSites, weights);
+        if (announce) this.scheduleAnnouncement();
     },
 
     format(val) {

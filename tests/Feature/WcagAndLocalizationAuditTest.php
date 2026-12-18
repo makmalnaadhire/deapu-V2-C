@@ -172,6 +172,31 @@ class WcagAndLocalizationAuditTest extends TestCase
         $this->assertSame(3, preg_match_all('/role="tabpanel"\s+tabindex="0"/', $html));
     }
 
+    public function test_simulasi_mengumumkan_hasil_dan_pemilih_snapshot_tidak_berpindah_otomatis(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $peneliti = User::where('email', 'peneliti@deapu.id')->firstOrFail();
+        $snapshot = app(PriorityService::class)->createSnapshot('Snapshot Simulasi', $peneliti->id);
+
+        $html = (string) $this->actingAs($peneliti)->get('/simulasi')->assertOk()->getContent();
+
+        // Ringkasan hasil simulasi lewat wilayah status (WCAG 4.1.3)
+        $this->assertStringContainsString('<p role="status" class="sr-only" x-text="announcement"></p>', $html);
+        // Slider menyebut nilai bermakna, termasuk mode setara 33,3% (WCAG 4.1.2)
+        $this->assertSame(3, substr_count($html, ':aria-valuetext="weightText('));
+        // Preset adalah tombol toggle (WCAG 4.1.2)
+        $this->assertSame(4, substr_count($html, ':aria-pressed="(activePreset === '));
+        // Perubahan peringkat tidak hanya disampaikan lewat warna (WCAG 1.4.1)
+        $this->assertStringContainsString('x-text="deltaText(row.delta_peringkat)"', $html);
+
+        // Mengganti pilihan tidak memicu navigasi (WCAG 3.2.2)
+        foreach (['/simulasi', '/laporan', '/statistik', '/situs/'.$snapshot->websiteScores()->first()->website_id] as $route) {
+            $page = (string) $this->actingAs($peneliti)->get($route)->assertOk()->getContent();
+            $this->assertStringNotContainsString('onchange=', $page, "Rute {$route} tidak boleh mengirim form saat pilihan berubah.");
+            $this->assertStringContainsString('>Tampilkan</button>', $page);
+        }
+    }
+
     private function makeScan(array $overrides = []): PublicScan
     {
         return PublicScan::create(array_merge([

@@ -42,13 +42,14 @@
                     </div>
 
                     @if ($snapshots->isNotEmpty())
-                        <form method="GET" action="{{ route('situs.show', $website) }}" class="flex items-center gap-2">
+                        <form method="GET" action="{{ route('situs.show', $website) }}" class="flex flex-wrap items-center gap-2">
                             <label for="snapshot_id" class="text-xs font-semibold text-slate-800">Snapshot:</label>
-                            <select id="snapshot_id" name="snapshot_id" onchange="this.form.submit()" class="rounded-md border-control text-xs text-slate-900">
+                            <select id="snapshot_id" name="snapshot_id" class="rounded-md border-control text-xs text-slate-900">
                                 @foreach ($snapshots as $snap)
                                     <option value="{{ $snap->id }}" @selected($activeSnapshot && $activeSnapshot->id === $snap->id)>{{ $snap->nama }}</option>
                                 @endforeach
                             </select>
+                            <button type="submit" class="inline-flex items-center rounded-control bg-ink text-paper hover:bg-ink-soft text-xs px-2.5 py-1.5 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">Tampilkan</button>
                         </form>
                     @endif
                 </div>
