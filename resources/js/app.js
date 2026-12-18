@@ -7,6 +7,62 @@ import * as DeapuIpp from './ipp';
 window.Alpine = Alpine;
 window.DeapuIpp = DeapuIpp;
 
+// Pilihan "Kurangi animasi" (WCAG 2.3.3). Kelas awal dipasang skrip di <head>
+// (resources/views/partials/kurangi-gerak-head.blade.php) dengan kunci penyimpanan yang sama.
+const KUNCI_GERAK = 'deapu-kurangi-gerak';
+const KUERI_GERAK_SISTEM = '(prefers-reduced-motion: reduce)';
+const animasiBawaanChart = Chart.defaults.animation;
+
+const bacaPilihanGerak = () => {
+    try {
+        return window.localStorage.getItem(KUNCI_GERAK);
+    } catch {
+        return null;
+    }
+};
+
+const terapkanGerak = (kurangi) => {
+    document.documentElement.classList.toggle('kurangi-gerak', kurangi);
+    Chart.defaults.animation = kurangi ? false : animasiBawaanChart;
+    // Grafik yang sudah tergambar ikut berubah tanpa muat ulang halaman.
+    Object.values(Chart.instances).forEach((chart) => {
+        chart.options.animation = kurangi ? false : animasiBawaanChart;
+        chart.update('none');
+    });
+};
+
+terapkanGerak(document.documentElement.classList.contains('kurangi-gerak'));
+
+// Selama pengguna belum memilih sendiri, ikuti perubahan pengaturan sistem operasi.
+window.matchMedia(KUERI_GERAK_SISTEM).addEventListener('change', (event) => {
+    if (bacaPilihanGerak() === null) {
+        terapkanGerak(event.matches);
+        window.dispatchEvent(new CustomEvent('deapu-gerak', { detail: event.matches }));
+    }
+});
+
+Alpine.data('deapuSaklarGerak', () => ({
+    aktif: document.documentElement.classList.contains('kurangi-gerak'),
+    pengumuman: '',
+
+    init() {
+        window.addEventListener('deapu-gerak', (event) => {
+            this.aktif = event.detail;
+        });
+    },
+
+    ubah() {
+        this.aktif = !this.aktif;
+        try {
+            window.localStorage.setItem(KUNCI_GERAK, this.aktif ? '1' : '0');
+        } catch {
+            // Penyimpanan lokal tidak tersedia: pilihan tetap berlaku sampai halaman ditutup.
+        }
+        terapkanGerak(this.aktif);
+        this.pengumuman = this.aktif ? 'Animasi dikurangi' : 'Animasi diaktifkan';
+    },
+}));
+
 // Kerangka aplikasi: sidebar off-canvas di bawah lg. Saat tertutup, sidebar dibuat inert agar
 // tautan yang tidak terlihat tidak bisa difokus (berlaku juga saat zoom 200% menurunkan lebar viewport).
 const DESKTOP_QUERY = '(min-width: 1024px)';
@@ -402,8 +458,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return ctx.createPattern(tile, 'repeat') ?? baseColor;
     };
 
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) Chart.defaults.animation = false;
+    // Animasi grafik diatur oleh terapkanGerak() di atas (saklar dan pengaturan sistem).
 
     const commonTooltip = {
         backgroundColor: tokens.ink,

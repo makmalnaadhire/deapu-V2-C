@@ -5,6 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>DEAPU: Dasbor Evaluasi Aksesibilitas, Performa, dan Usability</title>
 
+        @include('partials.kurangi-gerak-head')
+
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -48,10 +50,12 @@
         </a>
 
         <header class="bg-paper border-b border-hairline">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 py-2">
-                <p class="text-base font-semibold tracking-tight text-ink">DEAPU</p>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                <p class="flex-1 text-base font-semibold tracking-tight text-ink">DEAPU</p>
 
-                <nav aria-label="Navigasi utama" class="flex items-center gap-1 sm:gap-2">
+                <x-saklar-gerak />
+
+                <nav aria-label="Navigasi utama" class="flex w-full items-center justify-end gap-1 sm:w-auto sm:gap-2">
                     <a href="{{ route('cek.index') }}"
                        class="inline-flex min-h-[44px] items-center rounded-control px-3 text-sm font-medium text-ink underline-offset-4 hover:underline active:bg-canvas {{ $fokus }}">
                         Pindai URL

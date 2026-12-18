@@ -61,6 +61,18 @@
     }
 }
 
+/* Pilihan "Kurangi animasi" di antarmuka: setara dengan blok media query di atas,
+   dipasang lewat kelas pada <html> oleh skrip di <head> (WCAG 2.3.3). */
+html.kurangi-gerak,
+html.kurangi-gerak *,
+html.kurangi-gerak *::before,
+html.kurangi-gerak *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+
 [x-cloak] {
     display: none !important;
 }

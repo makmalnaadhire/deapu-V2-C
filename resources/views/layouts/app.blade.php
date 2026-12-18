@@ -7,6 +7,9 @@
 
         <title>{{ isset($title) ? $title.' | ' : '' }}DEAPU: Dasbor Evaluasi Aksesibilitas, Performa, dan Usability</title>
 
+
+        @include('partials.kurangi-gerak-head')
+
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -26,8 +29,11 @@
             <div class="lg:pl-64 flex-1 flex flex-col bg-canvas" :inert="sidebarOpen && ! isDesktop">
                 @isset($header)
                     <header class="bg-paper border-b border-hairline">
-                        <div class="max-w-7xl mx-auto py-5 px-4 sm:px-6 lg:px-8">
-                            {{ $header }}
+                        <div class="max-w-7xl mx-auto py-5 px-4 sm:px-6 lg:px-8 flex flex-col-reverse gap-4 xl:flex-row xl:items-start">
+                            <div class="min-w-0 flex-1">
+                                {{ $header }}
+                            </div>
+                            <x-saklar-gerak class="self-end xl:self-start" />
                         </div>
                     </header>
                 @endisset

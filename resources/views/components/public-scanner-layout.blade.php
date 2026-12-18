@@ -11,6 +11,9 @@
 
         <title>{{ $title }}</title>
 
+
+        @include('partials.kurangi-gerak-head')
+
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -35,6 +38,7 @@
                 </div>
 
                 <nav aria-label="Navigasi pemindai publik" class="flex flex-wrap items-center gap-2">
+                    <x-saklar-gerak />
                     <a href="{{ route('cek.index') }}"
                        @if (request()->routeIs('cek.index')) aria-current="page" @endif
                        class="min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-control text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 {{ request()->routeIs('cek.index') ? 'bg-canvas text-ink border border-hairline' : 'bg-paper text-ink border border-hairline hover:bg-canvas' }}">
