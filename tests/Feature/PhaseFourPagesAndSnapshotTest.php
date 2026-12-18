@@ -84,8 +84,8 @@ class PhaseFourPagesAndSnapshotTest extends TestCase
         $this->actingAs($pengelola)
             ->get(route('prioritas.index', ['snapshot_id' => $snapshot->id]))
             ->assertOk()
-            ->assertSee('Kelompok A: Portal Utama — IPP Penuh')
-            ->assertSee('Kelompok B: Perangkat Daerah — IPP Teknis')
+            ->assertSee('Kelompok A: Portal Utama, IPP Penuh')
+            ->assertSee('Kelompok B: Perangkat Daerah, IPP Teknis')
             ->assertSee('Situs Gagal Dimuat');
 
         // 3. Halaman Rincian Situs menampilkan skor, badge alat, status verifikasi, dan indikator LCP <= 2,5 dtk

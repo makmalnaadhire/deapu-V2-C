@@ -17,7 +17,7 @@
             @endif
 
             @if ($errors->any())
-                <div role="alert" class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900">
+                <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900">
                     <ul class="list-disc list-inside space-y-1">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -43,13 +43,13 @@
             </div>
 
             @if ($incompleteWebsites->isNotEmpty())
-                <div role="alert" class="rounded-lg border border-amber-400 bg-amber-50 p-4 text-sm text-amber-950 space-y-2">
+                <div class="rounded-lg border border-amber-400 bg-amber-50 p-4 text-sm text-amber-950 space-y-2">
                     <p class="font-bold">Peringatan Kelengkapan 5 Halaman (Tidak Memblokir Snapshot):</p>
                     <p>Situs aktif berikut memiliki kurang dari 5 halaman standar evaluasi (1 beranda + 4 layanan):</p>
                     <ul class="list-disc list-inside space-y-1">
                         @foreach ($incompleteWebsites as $site)
                             <li>
-                                <strong>{{ $site->url }}</strong> ({{ $site->institution->region->kode }}) — baru {{ $site->pages_count }}/5 halaman.
+                                <strong>{{ $site->url }}</strong> ({{ $site->institution->region->kode }}), baru {{ $site->pages_count }}/5 halaman.
                                 <a href="{{ route('kelola.halaman.index', ['website_id' => $site->id]) }}" class="underline font-semibold text-blue-900">Lengkapi</a>
                             </li>
                         @endforeach
@@ -73,7 +73,7 @@
                                type="text"
                                required
                                value="{{ old('nama', 'Snapshot Evaluasi '.now()->format('d/m/Y H:i')) }}"
-                               class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900 focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
+                               class="mt-1 block w-full rounded-md border-control text-sm text-slate-900 focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
                     </div>
                     <button type="submit"
                             class="px-5 py-2.5 bg-blue-800 text-white text-sm font-semibold rounded-md hover:bg-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 whitespace-nowrap">
@@ -82,15 +82,11 @@
                 </form>
             </section>
 
-            @if ($latestSnapshot && ! empty($latestSnapshot->catatan_peringatan))
-                <div role="status" class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-                    <p class="font-bold">Catatan Peringatan pada Snapshot Terakhir ({{ $latestSnapshot->nama }}):</p>
-                    <ul class="mt-1 list-disc list-inside space-y-1">
-                        @foreach ($latestSnapshot->catatan_peringatan as $note)
-                            <li>{{ $note }}</li>
-                        @endforeach
-                    </ul>
-                </div>
+            @if ($latestSnapshot)
+                <x-snapshot-warnings
+                    :warnings="$latestSnapshot->catatan_peringatan"
+                    :title="'Catatan Peringatan pada Snapshot Terakhir (' . $latestSnapshot->nama . ')'"
+                />
             @endif
 
             <!-- Riwayat Snapshot -->
@@ -98,16 +94,16 @@
                 <div class="px-6 py-4 border-b border-slate-200">
                     <h2 class="text-base font-bold text-slate-900">Riwayat Snapshot Tersimpan</h2>
                 </div>
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-snapshot-index-1">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
-                        <caption class="sr-only">Daftar riwayat snapshot evaluasi DEAPU</caption>
+                        <caption id="tabel-snapshot-index-1" class="sr-only">Daftar riwayat snapshot evaluasi DEAPU</caption>
                         <thead class="bg-slate-50">
                             <tr>
                                 <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Nama Snapshot</th>
                                 <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Dibuat Oleh</th>
                                 <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">Portal Utama (Penuh)</th>
                                 <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">Perangkat Daerah (Teknis)</th>
-                                <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Waktu</th>
+                                <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Waktu (WITA)</th>
                                 <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">Aksi</th>
                             </tr>
                         </thead>
@@ -118,16 +114,18 @@
                                     <td class="px-4 py-3 text-slate-800">{{ $snap->pembuat->name }}</td>
                                     <td class="px-4 py-3 text-right text-slate-900">{{ $snap->penuh_count }}</td>
                                     <td class="px-4 py-3 text-right text-slate-900">{{ $snap->teknis_count }}</td>
-                                    <td class="px-4 py-3 text-slate-700">{{ $snap->created_at->format('d/m/Y H:i') }}</td>
+                                    <td class="px-4 py-3 text-slate-700">{{ $snap->created_at->timezone('Asia/Makassar')->format('d/m/Y H:i') }} WITA</td>
                                     <td class="px-4 py-3 text-right whitespace-nowrap">
                                         <div class="inline-flex items-center gap-2">
                                             <a href="{{ route('dashboard', ['snapshot_id' => $snap->id]) }}" class="px-3 py-1.5 rounded-md border border-blue-700 text-xs font-semibold text-blue-900 hover:bg-blue-50">Dasbor</a>
                                             <a href="{{ route('prioritas.index', ['snapshot_id' => $snap->id]) }}" class="px-3 py-1.5 rounded-md border border-slate-400 text-xs font-semibold text-slate-800 hover:bg-slate-100">Peringkat</a>
-                                            <form method="POST" action="{{ route('snapshot.destroy', $snap) }}" class="inline" onsubmit="return confirm('Hapus snapshot ini?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="px-3 py-1.5 rounded-md border border-red-700 text-xs font-semibold text-red-800 hover:bg-red-50">Hapus</button>
-                                            </form>
+                                            <button type="button"
+                                                    aria-label="Hapus snapshot {{ $snap->nama }}"
+                                                    x-data
+                                                    @click="$dispatch('open-confirm-delete', { modal: 'confirm-delete-snapshot', action: @js(route('snapshot.destroy', $snap)), name: @js($snap->nama) })"
+                                                    class="px-3 py-1.5 rounded-control border border-fail/30 bg-fail-bg text-xs font-medium text-fail hover:bg-fail hover:text-paper transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                                Hapus
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -142,4 +140,10 @@
             </section>
         </div>
     </div>
+
+    <x-confirm-delete-modal
+        name="confirm-delete-snapshot"
+        title="Konfirmasi Hapus Snapshot"
+        warning="Menghapus snapshot ini juga menghapus seluruh skor peringkat yang tersimpan di dalamnya. Tindakan ini tidak dapat dibatalkan."
+    />
 </x-app-layout>

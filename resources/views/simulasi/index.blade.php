@@ -4,17 +4,18 @@
             <div>
                 <h1 class="font-bold text-xl text-slate-900 leading-tight">Simulasi Sensitivitas Bobot IPP</h1>
                 <p class="mt-1 text-sm text-slate-700">
-                    Uji sensitivitas peringkat Portal Utama (IPP Penuh 3 dimensi) secara langsung di browser tanpa menyimpan perubahan ke basis data.
+                    Uji sensitivitas peringkat Portal Utama (IPP Penuh 3 dimensi) secara langsung di peramban tanpa menyimpan perubahan ke basis data.
                 </p>
             </div>
             @if ($snapshots->isNotEmpty())
-                <form method="GET" action="{{ route('simulasi.index') }}" class="flex items-center gap-2">
+                <form method="GET" action="{{ route('simulasi.index') }}" class="flex flex-wrap items-center gap-2">
                     <label for="snapshot_id" class="text-xs font-semibold text-slate-800">Snapshot Dasar:</label>
-                    <select id="snapshot_id" name="snapshot_id" onchange="this.form.submit()" class="rounded-md border-slate-400 text-sm text-slate-900">
+                    <select id="snapshot_id" name="snapshot_id" class="rounded-md border-control text-sm text-slate-900">
                         @foreach ($snapshots as $snap)
                             <option value="{{ $snap->id }}" @selected($activeSnapshot && $activeSnapshot->id === $snap->id)>{{ $snap->nama }}</option>
                         @endforeach
                     </select>
+                    <button type="submit" class="inline-flex items-center rounded-control bg-ink text-paper hover:bg-ink-soft text-sm px-3 py-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">Tampilkan</button>
                 </form>
             @endif
         </div>
@@ -37,10 +38,10 @@
                             <div>
                                 <h2 class="text-base font-bold text-slate-900">Pilih Skenario Preset atau Geser Bobot (Langkah 5%)</h2>
                                 <p class="text-xs text-slate-700 mt-0.5">
-                                    Total ketiga bobot selalu terkunci tepat <strong>100%</strong>. Simulasi ini berjalan sepenuhnya di sisi klien dan tidak mengubah snapshot tersimpan.
+                                    Total ketiga bobot selalu terkunci tepat <strong>100%</strong>. Simulasi ini berjalan sepenuhnya di peramban Anda dan tidak mengubah snapshot tersimpan.
                                 </p>
                             </div>
-                            <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold bg-blue-100 text-blue-900"
+                            <span class="inline-flex items-center rounded-control px-3 py-1 text-xs font-bold bg-blue-100 text-blue-900"
                                   x-text="isExactEqual ? 'Mode: Setara Eksak (1/3 : 1/3 : 1/3)' : 'Total Bobot: ' + (sliders.wA + sliders.wP + sliders.wU) + '%'">
                             </span>
                         </div>
@@ -48,21 +49,25 @@
                         <!-- 4 Preset Wajib (PRD 4.4) -->
                         <div class="flex flex-wrap gap-2" role="group" aria-label="Preset skenario pembobotan">
                             <button type="button" @click="applyPreset('setara')"
+                                    :aria-pressed="(activePreset === 'setara').toString()"
                                     :class="activePreset === 'setara' ? 'bg-blue-800 text-white border-blue-800' : 'bg-white text-slate-800 border-slate-400 hover:bg-slate-50'"
                                     class="px-3.5 py-2 rounded-md border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
                                 Setara (1/3 : 1/3 : 1/3)
                             </button>
                             <button type="button" @click="applyPreset('dominan_aksesibilitas')"
+                                    :aria-pressed="(activePreset === 'dominan_aksesibilitas').toString()"
                                     :class="activePreset === 'dominan_aksesibilitas' ? 'bg-blue-800 text-white border-blue-800' : 'bg-white text-slate-800 border-slate-400 hover:bg-slate-50'"
                                     class="px-3.5 py-2 rounded-md border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
                                 Dominan Aksesibilitas (60 / 20 / 20)
                             </button>
                             <button type="button" @click="applyPreset('dominan_performa')"
+                                    :aria-pressed="(activePreset === 'dominan_performa').toString()"
                                     :class="activePreset === 'dominan_performa' ? 'bg-blue-800 text-white border-blue-800' : 'bg-white text-slate-800 border-slate-400 hover:bg-slate-50'"
                                     class="px-3.5 py-2 rounded-md border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
                                 Dominan Performa (20 / 60 / 20)
                             </button>
                             <button type="button" @click="applyPreset('dominan_usability')"
+                                    :aria-pressed="(activePreset === 'dominan_usability').toString()"
                                     :class="activePreset === 'dominan_usability' ? 'bg-blue-800 text-white border-blue-800' : 'bg-white text-slate-800 border-slate-400 hover:bg-slate-50'"
                                     class="px-3.5 py-2 rounded-md border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
                                 Dominan Usability (20 / 20 / 60)
@@ -81,7 +86,7 @@
                                        min="0"
                                        max="100"
                                        step="5"
-                                       aria-label="Bobot Aksesibilitas dalam persen"
+                                       :aria-valuetext="weightText('wA')"
                                        :value="sliders.wA"
                                        @input="onSlide('wA', $event.target.value)"
                                        class="w-full accent-blue-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
@@ -97,7 +102,7 @@
                                        min="0"
                                        max="100"
                                        step="5"
-                                       aria-label="Bobot Performa dalam persen"
+                                       :aria-valuetext="weightText('wP')"
                                        :value="sliders.wP"
                                        @input="onSlide('wP', $event.target.value)"
                                        class="w-full accent-blue-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
@@ -113,23 +118,25 @@
                                        min="0"
                                        max="100"
                                        step="5"
-                                       aria-label="Bobot Usability dalam persen"
+                                       :aria-valuetext="weightText('wU')"
                                        :value="sliders.wU"
                                        @input="onSlide('wU', $event.target.value)"
                                        class="w-full accent-blue-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
                             </div>
                         </div>
+
+                        <p role="status" class="sr-only" x-text="announcement"></p>
                     </section>
 
                     <!-- Tabel Pergeseran Peringkat Langsung -->
                     <section aria-label="Tabel hasil simulasi pergeseran peringkat" class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
                         <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                            <h2 class="text-base font-bold text-slate-900">Hasil Simulasi Peringkat Portal Utama (Tanpa Reload)</h2>
+                            <h2 class="text-base font-bold text-slate-900">Hasil Simulasi Peringkat Portal Utama (Tanpa Muat Ulang)</h2>
                             <p class="text-xs text-slate-700">Δ Peringkat = Peringkat Awal − Peringkat Simulasi (positif berarti prioritas perbaikan naik).</p>
                         </div>
-                        <div class="overflow-x-auto">
+                        <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-simulasi-index-1">
                             <table class="min-w-full divide-y divide-slate-200 text-sm">
-                                <caption class="sr-only">Tabel hasil simulasi bobot IPP dan pergeseran peringkat portal utama</caption>
+                                <caption id="tabel-simulasi-index-1" class="sr-only">Tabel hasil simulasi bobot IPP dan pergeseran peringkat portal utama</caption>
                                 <thead class="bg-slate-50">
                                     <tr>
                                         <th scope="col" class="px-4 py-3 text-center font-semibold text-slate-800">Peringkat Simulasi</th>
@@ -150,14 +157,16 @@
                                             <td class="px-4 py-3 text-center font-bold text-blue-900" x-text="'#' + row.peringkat_simulasi"></td>
                                             <td class="px-4 py-3 text-center text-slate-700" x-text="'#' + row.peringkat_awal"></td>
                                             <td class="px-4 py-3 text-center">
-                                                <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold"
-                                                      :class="row.delta_peringkat > 0 ? 'bg-red-100 text-red-900' : (row.delta_peringkat < 0 ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-200 text-slate-800')"
+                                                <span aria-hidden="true"
+                                                      class="inline-flex items-center rounded-control border px-2 py-0.5 text-xs font-bold tabular-nums"
+                                                      :class="row.delta_peringkat > 0 ? 'bg-fail-bg text-fail border-fail' : (row.delta_peringkat < 0 ? 'bg-pass-bg text-pass border-pass' : 'bg-canvas text-ink border-hairline')"
                                                       x-text="row.delta_peringkat > 0 ? '+' + row.delta_peringkat : (row.delta_peringkat < 0 ? String(row.delta_peringkat) : '0')">
                                                 </span>
+                                                <span class="sr-only" x-text="deltaText(row.delta_peringkat)"></span>
                                             </td>
                                             <td class="px-4 py-3">
                                                 <a :href="row.detail_url" class="font-semibold text-blue-800 underline hover:text-blue-950" x-text="row.nama"></a>
-                                                <div class="text-xs text-slate-700" x-text="row.wilayah + ' — ' + row.url"></div>
+                                                <div class="text-xs text-slate-700" x-text="row.wilayah + ', ' + row.url"></div>
                                             </td>
                                             <td class="px-4 py-3 text-right text-slate-800" x-text="format(row.ia)"></td>
                                             <td class="px-4 py-3 text-right text-slate-800" x-text="format(row.ip)"></td>
@@ -165,9 +174,9 @@
                                             <td class="px-4 py-3 text-right text-slate-700" x-text="format(row.ipp_awal)"></td>
                                             <td class="px-4 py-3 text-right font-bold text-slate-900" x-text="row.ipp_simulasi_formatted"></td>
                                             <td class="px-4 py-3">
-                                                <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold"
+                                                <span class="inline-flex items-center rounded-control border px-2.5 py-0.5 text-xs font-semibold"
                                                       :class="tierClass(row.tingkatan_simulasi)"
-                                                      x-text="'Tingkatan ' + row.tingkatan_simulasi + ' — ' + row.label_tingkatan_simulasi">
+                                                      x-text="'Tingkatan ' + row.tingkatan_simulasi + ': ' + row.label_tingkatan_simulasi">
                                                 </span>
                                             </td>
                                         </tr>

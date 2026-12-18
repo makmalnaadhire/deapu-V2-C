@@ -26,7 +26,7 @@
                 <form method="GET" action="{{ route('kelola.halaman.index') }}" class="flex flex-col sm:flex-row gap-4 items-end">
                     <div class="flex-1 w-full">
                         <label for="website_id" class="block text-sm font-semibold text-slate-800">Filter Situs</label>
-                        <select id="website_id" name="website_id" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="website_id" name="website_id" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                             <option value="">Semua Situs</option>
                             @foreach ($websites as $site)
                                 <option value="{{ $site->id }}" @selected((string) request('website_id') === (string) $site->id)>
@@ -37,7 +37,7 @@
                     </div>
                     <div class="flex gap-2">
                         <button type="submit" class="px-4 py-2 bg-slate-800 text-white text-sm font-semibold rounded-md hover:bg-slate-900">Tampilkan</button>
-                        <a href="{{ route('kelola.halaman.index') }}" class="px-4 py-2 border border-slate-400 text-slate-800 text-sm font-semibold rounded-md hover:bg-slate-50">Reset</a>
+                        <a href="{{ route('kelola.halaman.index') }}" class="px-4 py-2 border border-slate-400 text-slate-800 text-sm font-semibold rounded-md hover:bg-slate-50">Atur Ulang</a>
                     </div>
                 </form>
 
@@ -47,16 +47,16 @@
                     @endphp
                     <div class="mt-4 rounded-md border px-4 py-3 text-sm {{ $lengkap ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-amber-300 bg-amber-50 text-amber-900' }}">
                         <strong>Kelengkapan {{ $selectedWebsite->url }}:</strong>
-                        {{ $selectedWebsite->pages_count }}/5 halaman ({{ $selectedWebsite->beranda_count }} beranda, {{ $selectedWebsite->layanan_count }} layanan) —
+                        {{ $selectedWebsite->pages_count }}/5 halaman ({{ $selectedWebsite->beranda_count }} beranda, {{ $selectedWebsite->layanan_count }} layanan).
                         {{ $lengkap ? 'Standar 5 halaman terpenuhi.' : 'Belum mencapai 5 halaman; peringatan akan tampil di halaman Snapshot hingga dilengkapi.' }}
                     </div>
                 @endif
             </section>
 
             <section aria-label="Tabel daftar halaman" class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-kelola-halaman-index-1">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
-                        <caption class="sr-only">Daftar halaman sampel uji per situs</caption>
+                        <caption id="tabel-kelola-halaman-index-1" class="sr-only">Daftar halaman sampel uji per situs</caption>
                         <thead class="bg-slate-50">
                             <tr>
                                 <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Situs</th>
@@ -84,12 +84,14 @@
                                     </td>
                                     <td class="px-4 py-3 text-right whitespace-nowrap">
                                         <div class="inline-flex items-center gap-2">
-                                            <a href="{{ route('kelola.halaman.edit', $page) }}" class="px-3 py-1.5 rounded-md border border-slate-400 text-xs font-semibold text-slate-800 hover:bg-slate-100">Ubah</a>
-                                            <form method="POST" action="{{ route('kelola.halaman.destroy', $page) }}" class="inline" onsubmit="return confirm('Hapus halaman ini?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="px-3 py-1.5 rounded-md border border-red-700 text-xs font-semibold text-red-800 hover:bg-red-50">Hapus</button>
-                                            </form>
+                                            <a href="{{ route('kelola.halaman.edit', $page) }}" aria-label="Ubah halaman {{ $page->url }}" class="px-3 py-1.5 rounded-md border border-slate-400 text-xs font-semibold text-slate-800 hover:bg-slate-100">Ubah</a>
+                                            <button type="button"
+                                                    aria-label="Hapus halaman {{ $page->url }}"
+                                                    x-data
+                                                    @click="$dispatch('open-confirm-delete', { modal: 'confirm-delete-halaman', action: @js(route('kelola.halaman.destroy', $page)), name: @js($page->url) })"
+                                                    class="px-3 py-1.5 rounded-control border border-fail/30 bg-fail-bg text-xs font-medium text-fail hover:bg-fail hover:text-paper transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                                Hapus
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -107,4 +109,10 @@
             </section>
         </div>
     </div>
+
+    <x-confirm-delete-modal
+        name="confirm-delete-halaman"
+        title="Konfirmasi Hapus Halaman"
+        warning="Seluruh data audit aksesibilitas dan hasil percobaan Lighthouse untuk halaman ini akan ikut terhapus. Tindakan ini tidak dapat dibatalkan."
+    />
 </x-app-layout>

@@ -9,35 +9,36 @@
     <div class="py-8">
         <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white border border-slate-200 rounded-lg shadow-sm p-6">
+                <x-ringkasan-galat class="mb-5" />
                 <form method="POST" action="{{ route('kelola.instansi.store') }}" class="space-y-5" novalidate>
                     @csrf
                     <div>
                         <label for="region_id" class="block text-sm font-semibold text-slate-800">Wilayah</label>
-                        <select id="region_id" name="region_id" required class="mt-1 block w-full rounded-md border-slate-400 text-slate-900">
+                        <select id="region_id" name="region_id" @error('region_id') aria-invalid="true" aria-describedby="region_id-error" @enderror required class="mt-1 block w-full rounded-md border-control text-slate-900">
                             <option value="">-- Pilih Wilayah --</option>
                             @foreach ($regions as $region)
-                                <option value="{{ $region->id }}" @selected((string) old('region_id') === (string) $region->id)>{{ $region->kode }} — {{ $region->nama }}</option>
+                                <option value="{{ $region->id }}" @selected((string) old('region_id') === (string) $region->id)>{{ $region->kode }}: {{ $region->nama }}</option>
                             @endforeach
                         </select>
                         @error('region_id')
-                            <p class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
+                            <p id="region_id-error" class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p>
                         @enderror
                     </div>
                     <div>
                         <label for="nama" class="block text-sm font-semibold text-slate-800">Nama Instansi</label>
-                        <input id="nama" name="nama" type="text" value="{{ old('nama') }}" required class="mt-1 block w-full rounded-md border-slate-400 text-slate-900">
+                        <input id="nama" name="nama" @error('nama') aria-invalid="true" aria-describedby="nama-error" @enderror type="text" value="{{ old('nama') }}" required class="mt-1 block w-full rounded-md border-control text-slate-900">
                         @error('nama')
-                            <p class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
+                            <p id="nama-error" class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p>
                         @enderror
                     </div>
                     <div>
                         <label for="jenis" class="block text-sm font-semibold text-slate-800">Jenis Instansi</label>
-                        <select id="jenis" name="jenis" required class="mt-1 block w-full rounded-md border-slate-400 text-slate-900">
+                        <select id="jenis" name="jenis" @error('jenis') aria-invalid="true" aria-describedby="jenis-error" @enderror required class="mt-1 block w-full rounded-md border-control text-slate-900">
                             <option value="pemda" @selected(old('jenis') === 'pemda')>Pemerintah Daerah</option>
                             <option value="perangkat_daerah" @selected(old('jenis', 'perangkat_daerah') === 'perangkat_daerah')>Perangkat Daerah</option>
                         </select>
                         @error('jenis')
-                            <p class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
+                            <p id="jenis-error" class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p>
                         @enderror
                     </div>
                     <div class="flex justify-end gap-3 pt-4 border-t border-slate-200">

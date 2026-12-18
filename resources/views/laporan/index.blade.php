@@ -13,13 +13,14 @@
             </div>
 
             @if ($snapshots->isNotEmpty())
-                <form method="GET" action="{{ route('laporan.index') }}" class="flex items-center gap-2">
+                <form method="GET" action="{{ route('laporan.index') }}" class="flex flex-wrap items-center gap-2">
                     <label for="snapshot_id" class="text-xs font-semibold text-slate-800">Snapshot:</label>
-                    <select id="snapshot_id" name="snapshot_id" onchange="this.form.submit()" class="rounded-md border-slate-400 text-sm text-slate-900">
+                    <select id="snapshot_id" name="snapshot_id" class="rounded-md border-control text-sm text-slate-900">
                         @foreach ($snapshots as $snap)
                             <option value="{{ $snap->id }}" @selected($activeSnapshot && $activeSnapshot->id === $snap->id)>{{ $snap->nama }}</option>
                         @endforeach
                     </select>
+                    <button type="submit" class="inline-flex items-center rounded-control bg-ink text-paper hover:bg-ink-soft text-sm px-3 py-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">Tampilkan</button>
                 </form>
             @endif
         </div>
@@ -81,7 +82,7 @@
                 <section aria-label="Pratinjau isi laporan aktif" class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
                     <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap justify-between gap-2">
                         <div>
-                            <h2 class="text-base font-bold text-slate-900">Pratinjau Data Terolah — {{ $activeSnapshot->nama }}</h2>
+                            <h2 class="text-base font-bold text-slate-900">Pratinjau Data Terolah: {{ $activeSnapshot->nama }}</h2>
                             <p class="text-xs text-slate-700">
                                 Situs Aktif: {{ $payload['active_count'] }} |
                                 Gagal Dimuat (Dikecualikan): {{ $payload['failed_websites']->count() }} |
@@ -92,9 +93,9 @@
                         </div>
                     </div>
 
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-laporan-index-1">
                         <table class="min-w-full divide-y divide-slate-200 text-sm">
-                            <caption class="sr-only">Pratinjau seluruh situs aktif terolah pada snapshot terpilih</caption>
+                            <caption id="tabel-laporan-index-1" class="sr-only">Pratinjau seluruh situs aktif terolah pada snapshot terpilih</caption>
                             <thead class="bg-slate-50">
                                 <tr>
                                     <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Kelompok</th>
@@ -112,10 +113,10 @@
                                     <tr class="hover:bg-slate-50">
                                         <td class="px-4 py-2.5 text-xs font-semibold text-slate-800">{{ $detail['kelompok'] }}</td>
                                         <td class="px-3 py-2.5 text-center font-bold text-slate-900">#{{ $detail['peringkat'] }}</td>
-                                        <td class="px-4 py-2.5">
+                                        <th scope="row" class="px-4 py-2.5 text-left font-normal">
                                             <div class="font-medium text-slate-900">{{ $detail['instansi'] }}</div>
-                                            <div class="text-xs text-slate-700">{{ $detail['wilayah_kode'] }} — {{ $detail['url'] }}</div>
-                                        </td>
+                                            <div class="text-xs text-slate-700">{{ $detail['wilayah_kode'] }}, {{ $detail['url'] }}</div>
+                                        </th>
                                         <td class="px-3 py-2.5 text-right text-slate-900">{{ NumberFormatter::format($detail['ia']) }}</td>
                                         <td class="px-3 py-2.5 text-right text-slate-900">{{ NumberFormatter::format($detail['ip']) }}</td>
                                         <td class="px-3 py-2.5 text-right text-slate-900">{{ NumberFormatter::format($detail['iu']) }}</td>

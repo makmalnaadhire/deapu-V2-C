@@ -13,6 +13,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MethodologyController;
 use App\Http\Controllers\PriorityController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicScannerController;
 use App\Http\Controllers\PublicSurveyController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SimulationController;
@@ -26,6 +27,15 @@ Route::get('/', function () {
 // Rute Publik Survei Usability (tanpa login, anonim)
 Route::get('/survei/{token}', [PublicSurveyController::class, 'show'])->name('survei.publik.show');
 Route::post('/survei/{token}', [PublicSurveyController::class, 'store'])->name('survei.publik.store');
+
+// Rute Publik Pindai URL Otomatis (Google PageSpeed Insights v5)
+Route::get('/cek', [PublicScannerController::class, 'index'])->name('cek.index');
+Route::post('/cek/scan', [PublicScannerController::class, 'scan'])
+    ->middleware('throttle:5,10')
+    ->name('cek.scan');
+Route::get('/cek/{uuid}', [PublicScannerController::class, 'show'])
+    ->whereUuid('uuid')
+    ->name('cek.show');
 
 // Rute Login (peneliti & pengelola)
 Route::middleware(['auth', 'active'])->group(function () {

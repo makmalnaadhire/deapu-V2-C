@@ -37,11 +37,11 @@
                     <div>
                         <label for="cari" class="block text-sm font-semibold text-slate-800">Cari URL / Instansi</label>
                         <input id="cari" name="cari" type="search" value="{{ request('cari') }}" placeholder="Contoh: penajamkab.go.id"
-                               class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                               class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                     </div>
                     <div>
                         <label for="region_id" class="block text-sm font-semibold text-slate-800">Wilayah</label>
-                        <select id="region_id" name="region_id" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="region_id" name="region_id" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                             <option value="">Semua Wilayah</option>
                             @foreach ($regions as $region)
                                 <option value="{{ $region->id }}" @selected((string) request('region_id') === (string) $region->id)>{{ $region->kode }}</option>
@@ -50,7 +50,7 @@
                     </div>
                     <div>
                         <label for="jenis" class="block text-sm font-semibold text-slate-800">Kelompok</label>
-                        <select id="jenis" name="jenis" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="jenis" name="jenis" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                             <option value="">Semua Kelompok</option>
                             <option value="portal_utama" @selected(request('jenis') === 'portal_utama')>Portal Utama</option>
                             <option value="perangkat_daerah" @selected(request('jenis') === 'perangkat_daerah')>Perangkat Daerah</option>
@@ -58,7 +58,7 @@
                     </div>
                     <div>
                         <label for="status" class="block text-sm font-semibold text-slate-800">Status Situs</label>
-                        <select id="status" name="status" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="status" name="status" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                             <option value="">Semua Status</option>
                             <option value="aktif" @selected(request('status') === 'aktif')>Aktif</option>
                             <option value="gagal_dimuat" @selected(request('status') === 'gagal_dimuat')>Gagal Dimuat</option>
@@ -66,15 +66,15 @@
                     </div>
                     <div class="flex gap-2">
                         <button type="submit" class="px-4 py-2 bg-slate-800 text-white text-sm font-semibold rounded-md hover:bg-slate-900">Terapkan</button>
-                        <a href="{{ route('kelola.situs.index') }}" class="px-4 py-2 border border-slate-400 text-slate-800 text-sm font-semibold rounded-md hover:bg-slate-50">Reset</a>
+                        <a href="{{ route('kelola.situs.index') }}" class="px-4 py-2 border border-slate-400 text-slate-800 text-sm font-semibold rounded-md hover:bg-slate-50">Atur Ulang</a>
                     </div>
                 </form>
             </section>
 
             <section aria-label="Tabel daftar situs" class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-kelola-situs-index-1">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
-                        <caption class="sr-only">Daftar situs layanan publik beserta status, kelengkapan 5 halaman, dan token survei</caption>
+                        <caption id="tabel-kelola-situs-index-1" class="sr-only">Daftar situs layanan publik beserta status, kelengkapan 5 halaman, dan token survei</caption>
                         <thead class="bg-slate-50">
                             <tr>
                                 <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Situs & Instansi</th>
@@ -94,7 +94,7 @@
                                     <td class="px-4 py-3">
                                         <div class="font-semibold text-slate-900 break-all">{{ $website->url }}</div>
                                         <div class="text-xs text-slate-700 mt-0.5">
-                                            {{ $website->institution->region->kode }} — {{ $website->institution->nama }}
+                                            {{ $website->institution->region->kode }}: {{ $website->institution->nama }}
                                         </div>
                                     </td>
                                     <td class="px-4 py-3">
@@ -128,20 +128,23 @@
                                         <div class="mt-2">
                                             @if ($website->status === 'aktif')
                                                 <button type="button"
-                                                        @click="openGagal = !openGagal"
+                                                        x-ref="pemicuGagal"
+                                                        @click="openGagal = !openGagal; if (openGagal) $nextTick(() => $refs.alasanGagal.focus())"
+                                                        :aria-expanded="openGagal.toString()"
+                                                        aria-controls="form-gagal-{{ $website->id }}"
                                                         class="text-xs font-semibold text-amber-900 underline hover:text-amber-950">
                                                     Tandai Gagal Dimuat
                                                 </button>
-                                                <form x-show="openGagal" x-cloak method="POST" action="{{ route('kelola.situs.toggle-status', $website) }}" class="mt-2 p-2.5 rounded-md border border-amber-300 bg-amber-50 space-y-2 max-w-xs">
+                                                <form id="form-gagal-{{ $website->id }}" x-show="openGagal" x-cloak @keydown.escape.stop="openGagal = false; $refs.pemicuGagal.focus()" method="POST" action="{{ route('kelola.situs.toggle-status', $website) }}" class="mt-2 p-2.5 rounded-md border border-amber-300 bg-amber-50 space-y-2 max-w-xs">
                                                     @csrf
                                                     @method('PATCH')
                                                     <input type="hidden" name="status" value="gagal_dimuat">
                                                     <label for="alasan-{{ $website->id }}" class="block text-xs font-semibold text-slate-900">Alasan Gagal Dimuat</label>
-                                                    <textarea id="alasan-{{ $website->id }}" name="alasan_status" rows="2" required placeholder="Contoh: HTTP 503 / timeout"
-                                                              class="block w-full rounded-md border-slate-400 text-xs text-slate-900"></textarea>
+                                                    <textarea id="alasan-{{ $website->id }}" x-ref="alasanGagal" name="alasan_status" rows="2" required placeholder="Contoh: HTTP 503 / timeout"
+                                                              class="block w-full rounded-md border-control text-xs text-slate-900"></textarea>
                                                     <div class="flex gap-2">
                                                         <button type="submit" class="px-2.5 py-1 rounded bg-red-700 text-white text-xs font-semibold hover:bg-red-800">Simpan Status</button>
-                                                        <button type="button" @click="openGagal = false" class="px-2.5 py-1 rounded border border-slate-400 bg-white text-xs font-semibold text-slate-800">Batal</button>
+                                                        <button type="button" @click="openGagal = false; $refs.pemicuGagal.focus()" class="px-2.5 py-1 rounded border border-slate-400 bg-white text-xs font-semibold text-slate-800">Batal</button>
                                                     </div>
                                                 </form>
                                             @else
@@ -184,12 +187,14 @@
                                     </td>
                                     <td class="px-4 py-3 text-right whitespace-nowrap">
                                         <div class="inline-flex items-center gap-2">
-                                            <a href="{{ route('kelola.situs.edit', $website) }}" class="px-3 py-1.5 rounded-md border border-slate-400 text-xs font-semibold text-slate-800 hover:bg-slate-100">Ubah</a>
-                                            <form method="POST" action="{{ route('kelola.situs.destroy', $website) }}" class="inline" onsubmit="return confirm('Hapus situs {{ e($website->url) }}?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="px-3 py-1.5 rounded-md border border-red-700 text-xs font-semibold text-red-800 hover:bg-red-50">Hapus</button>
-                                            </form>
+                                            <a href="{{ route('kelola.situs.edit', $website) }}" aria-label="Ubah situs {{ $website->url }}" class="px-3 py-1.5 rounded-md border border-slate-400 text-xs font-semibold text-slate-800 hover:bg-slate-100">Ubah</a>
+                                            <button type="button"
+                                                    aria-label="Hapus situs {{ $website->url }}"
+                                                    x-data
+                                                    @click="$dispatch('open-confirm-delete', { modal: 'confirm-delete-situs', action: @js(route('kelola.situs.destroy', $website)), name: @js($website->url) })"
+                                                    class="px-3 py-1.5 rounded-control border border-fail/30 bg-fail-bg text-xs font-medium text-fail hover:bg-fail hover:text-paper transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                                Hapus
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -207,4 +212,10 @@
             </section>
         </div>
     </div>
+
+    <x-confirm-delete-modal
+        name="confirm-delete-situs"
+        title="Konfirmasi Hapus Situs"
+        warning="Seluruh halaman uji, temuan audit, data Lighthouse, dan skor terkait situs ini akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan."
+    />
 </x-app-layout>

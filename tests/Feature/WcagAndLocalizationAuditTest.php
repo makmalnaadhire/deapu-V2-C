@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\PublicScan;
 use App\Models\User;
 use App\Models\Website;
 use App\Services\PriorityService;
@@ -23,10 +24,16 @@ class WcagAndLocalizationAuditTest extends TestCase
         // Buat 1 snapshot agar /dashboard, /prioritas, /simulasi, /laporan merender grafik & tabel lengkap
         app(PriorityService::class)->createSnapshot('Snapshot Audit WCAG', $peneliti->id);
 
+        $completedScan = $this->makeScan();
+        $failedScan = $this->makeScan(['status' => PublicScan::STATUS_FAILED, 'error_message' => 'Situs tidak merespons.']);
+
         $publicRoutes = [
             '/',
             '/login',
             '/survei/'.$portalUtama->survey_token,
+            '/cek',
+            '/cek/'.$completedScan->uuid,
+            '/cek/'.$failedScan->uuid,
         ];
 
         $authenticatedRoutes = [
@@ -68,6 +75,193 @@ class WcagAndLocalizationAuditTest extends TestCase
         $this->assertGreaterThanOrEqual(3, substr_count($dashboardHtml, 'scope="col"'));
     }
 
+    public function test_sidebar_seluler_inert_saat_tertutup_dan_menu_akun_berpola_disclosure(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $peneliti = User::where('email', 'peneliti@deapu.id')->firstOrFail();
+
+        $html = (string) $this->actingAs($peneliti)->get('/metodologi')->assertOk()->getContent();
+
+        // Sidebar off-canvas tidak boleh bisa difokus saat tertutup (WCAG 2.4.3, 2.4.7)
+        $this->assertStringContainsString('x-data="deapuShell"', $html);
+        $this->assertStringContainsString(':inert="sidebarHidden"', $html);
+        $this->assertStringContainsString(':inert="sidebarOpen && ! isDesktop"', $html);
+        $this->assertStringContainsString('x-ref="sidebarToggle"', $html);
+        $this->assertStringContainsString('x-ref="sidebarClose"', $html);
+
+        // Menu akun tanpa navigasi panah tidak boleh mengklaim role="menu" (WCAG 4.1.2)
+        $this->assertStringNotContainsString('role="menu"', $html);
+        $this->assertStringNotContainsString('role="menuitem"', $html);
+        $this->assertStringContainsString('aria-controls="menu-akun-sidebar"', $html);
+    }
+
+    public function test_form_menampilkan_ringkasan_galat_terfokus_dan_menautkan_kolom_bergalat(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $peneliti = User::where('email', 'peneliti@deapu.id')->firstOrFail();
+
+        // Form kelola: ringkasan galat + aria-invalid + aria-describedby (WCAG 3.3.1, 3.3.3, 4.1.2)
+        $html = (string) $this->actingAs($peneliti)
+            ->from('/kelola/instansi/tambah')
+            ->followingRedirects()
+            ->post('/kelola/instansi', ['region_id' => '', 'nama' => '', 'jenis' => 'pemda'])
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('id="ringkasan-galat"', $html);
+        $this->assertStringContainsString('tabindex="-1"', $html);
+        $this->assertStringContainsString('href="#nama"', $html);
+        $this->assertStringContainsString('href="#region_id"', $html);
+        $this->assertMatchesRegularExpression('/name="nama"[^>]*aria-invalid="true"[^>]*aria-describedby="nama-error"/', $html);
+        $this->assertStringContainsString('id="nama-error"', $html);
+
+        // Impor CSV tanpa berkas: tautan ringkasan menuju kontrol berkas
+        $html = (string) $this->actingAs($peneliti)
+            ->from('/impor/audit')
+            ->followingRedirects()
+            ->post('/impor/audit/pratinjau', [])
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('href="#berkas_csv"', $html);
+        $this->assertStringContainsString('id="berkas_csv-error"', $html);
+        $this->assertMatchesRegularExpression('/id="berkas_csv"[^>]*aria-invalid="true"/s', $html);
+
+        // Survei publik tahap lanjut: kelompok radio bergalat ditautkan dan diberi aria-invalid
+        $portal = Website::where('disurvei', true)->firstOrFail();
+        $html = (string) $this->from('/survei/'.$portal->survey_token)
+            ->followingRedirects()
+            ->post('/survei/'.$portal->survey_token, [
+                'persetujuan' => '1',
+                'usia_minimal_17' => 'ya',
+                'berkepentingan' => 'ya',
+            ])
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('id="ringkasan-galat"', $html);
+        $this->assertStringContainsString('href="#perangkat_seluler"', $html);
+        $this->assertStringContainsString('href="#nielsen_1_1"', $html);
+        $this->assertMatchesRegularExpression('/id="perangkat_seluler"[^>]*aria-invalid="true"[^>]*aria-describedby="galat-perangkat"/', $html);
+        $this->assertStringContainsString('id="galat-perangkat"', $html);
+        $this->assertStringContainsString('aria-describedby="galat-nielsen-1"', $html);
+        $this->assertStringContainsString('id="galat-nielsen-1"', $html);
+    }
+
+    public function test_pemindai_publik_mengumumkan_status_dan_hasil_dapat_difokus(): void
+    {
+        $html = (string) $this->get('/cek')->assertOk()->getContent();
+
+        // Wilayah status persisten; penghitung detik tidak lagi berada dalam aria-live (WCAG 4.1.3)
+        $this->assertStringContainsString('<p role="status" class="sr-only" x-text="announcement"></p>', $html);
+        $this->assertStringNotContainsString('aria-live="polite"', $html);
+        $this->assertStringContainsString(':aria-invalid="errorMessage !== \'\' ? \'true\' : null"', $html);
+        $this->assertStringContainsString('id="galat-url-publik"', $html);
+
+        $scan = $this->makeScan();
+        $html = (string) $this->get('/cek/'.$scan->uuid)->assertOk()->getContent();
+
+        // Judul hasil dapat menerima fokus terprogram (WCAG 2.4.3)
+        $this->assertMatchesRegularExpression('/<h1 id="judul-hasil-pindai"\s+x-ref="judulHasil"\s+tabindex="-1"/', $html);
+        // Bilah skor statis disembunyikan; angka skor sudah tertulis
+        $this->assertStringNotContainsString('role="progressbar"', $html);
+        // Pengumuman salin berada di luar tombol
+        $this->assertStringNotContainsString('<span aria-live="polite" x-text="copied', $html);
+        $this->assertStringContainsString('<p role="status" class="sr-only" x-text="copied', $html);
+        // Panel tab dapat dijangkau keyboard
+        $this->assertSame(3, preg_match_all('/role="tabpanel"\s+tabindex="0"/', $html));
+    }
+
+    public function test_simulasi_mengumumkan_hasil_dan_pemilih_snapshot_tidak_berpindah_otomatis(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $peneliti = User::where('email', 'peneliti@deapu.id')->firstOrFail();
+        $snapshot = app(PriorityService::class)->createSnapshot('Snapshot Simulasi', $peneliti->id);
+
+        $html = (string) $this->actingAs($peneliti)->get('/simulasi')->assertOk()->getContent();
+
+        // Ringkasan hasil simulasi lewat wilayah status (WCAG 4.1.3)
+        $this->assertStringContainsString('<p role="status" class="sr-only" x-text="announcement"></p>', $html);
+        // Slider menyebut nilai bermakna, termasuk mode setara 33,3% (WCAG 4.1.2)
+        $this->assertSame(3, substr_count($html, ':aria-valuetext="weightText('));
+        // Preset adalah tombol toggle (WCAG 4.1.2)
+        $this->assertSame(4, substr_count($html, ':aria-pressed="(activePreset === '));
+        // Perubahan peringkat tidak hanya disampaikan lewat warna (WCAG 1.4.1)
+        $this->assertStringContainsString('x-text="deltaText(row.delta_peringkat)"', $html);
+
+        // Mengganti pilihan tidak memicu navigasi (WCAG 3.2.2)
+        foreach (['/simulasi', '/laporan', '/statistik', '/situs/'.$snapshot->websiteScores()->first()->website_id] as $route) {
+            $page = (string) $this->actingAs($peneliti)->get($route)->assertOk()->getContent();
+            $this->assertStringNotContainsString('onchange=', $page, "Rute {$route} tidak boleh mengirim form saat pilihan berubah.");
+            $this->assertStringContainsString('>Tampilkan</button>', $page);
+        }
+    }
+
+    public function test_tabel_tab_dan_tombol_hapus_dapat_dijangkau_keyboard_dan_bernama_jelas(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $peneliti = User::where('email', 'peneliti@deapu.id')->firstOrFail();
+        app(PriorityService::class)->createSnapshot('Snapshot Tabel', $peneliti->id);
+
+        $routes = ['/dashboard', '/prioritas', '/laporan', '/snapshot', '/statistik', '/verifikasi', '/pengguna', '/kelola/wilayah', '/kelola/instansi', '/kelola/situs'];
+
+        foreach ($routes as $route) {
+            $html = (string) $this->actingAs($peneliti)->get($route)->assertOk()->getContent();
+
+            // Setiap pembungkus tabel bergulir dapat difokus dan berlabel caption (WCAG 2.1.1, 1.3.1)
+            preg_match_all('/<div class="overflow-x-auto[^"]*"([^>]*)>\s*<table/', $html, $wrappers);
+            foreach ($wrappers[1] as $attrs) {
+                $this->assertStringContainsString('tabindex="0"', $attrs, "Rute {$route}: pembungkus tabel harus dapat difokus.");
+                $this->assertMatchesRegularExpression('/role="region" aria-labelledby="([^"]+)"/', $attrs);
+                preg_match('/aria-labelledby="([^"]+)"/', $attrs, $id);
+                $this->assertStringContainsString('<caption id="'.$id[1].'"', $html, "Rute {$route}: label region harus menunjuk caption.");
+            }
+
+            // Tombol hapus menyebut objeknya (WCAG 2.4.6, 4.1.2)
+            if (str_contains($html, "open-confirm-delete")) {
+                $this->assertSame(
+                    substr_count($html, "\$dispatch('open-confirm-delete'"),
+                    preg_match_all('/aria-label="Hapus [^"]+"/', $html),
+                    "Rute {$route}: setiap tombol Hapus wajib memiliki aria-label spesifik."
+                );
+            }
+
+            // Wilayah alert hanya untuk pesan dinamis, bukan peringatan statis
+            $this->assertStringNotContainsString('<div role="alert" class="rounded-lg border border-amber-400', $html);
+        }
+
+        // Tab prioritas memakai tabindex bergilir dan panel dapat difokus (WCAG 2.1.1)
+        $html = (string) $this->actingAs($peneliti)->get('/prioritas')->assertOk()->getContent();
+        $this->assertSame(2, substr_count($html, ':tabindex="tab === '));
+        $this->assertSame(2, preg_match_all('/role="tabpanel"\s+tabindex="0"/', $html));
+        $this->assertStringContainsString('@keydown="pindah($event)"', $html);
+        $this->assertStringContainsString('<th scope="row"', $html);
+
+        // Distribusi tingkatan tidak bergantung pada atribut title (WCAG 1.3.1)
+        $html = (string) $this->actingAs($peneliti)->get('/dashboard')->assertOk()->getContent();
+        $this->assertStringNotContainsString('title="Tingkatan', $html);
+        $this->assertStringContainsString('<span class="sr-only">Tingkatan 1 Sangat Mendesak:', $html);
+        $this->assertGreaterThanOrEqual(3, substr_count($html, '<th scope="row"'));
+    }
+
+    private function makeScan(array $overrides = []): PublicScan
+    {
+        return PublicScan::create(array_merge([
+            'url' => 'https://contoh-portal.go.id',
+            'strategy' => PublicScan::STRATEGY_MOBILE,
+            'status' => PublicScan::STATUS_COMPLETED,
+            'performance_score' => 45,
+            'accessibility_score' => 72,
+            'best_practices_score' => 92,
+            'seo_score' => 100,
+            'metrics_json' => [],
+            'audits_json' => [
+                'performance' => [['id' => 'render-blocking-resources', 'title' => 'Hapus sumber daya pemblokir render', 'impact' => 'Serius', 'description' => 'Uji', 'display_value' => '1,2 dtk']],
+                'accessibility' => [['id' => 'color-contrast', 'title' => 'Kontras warna kurang', 'impact' => 'Sedang', 'description' => 'Uji', 'items_count' => 3]],
+            ],
+        ], $overrides));
+    }
+
     private function assertWcagInvariants(string $route, string $html): void
     {
         // 1. lang="id"
@@ -84,7 +278,17 @@ class WcagAndLocalizationAuditTest extends TestCase
             "Rute {$route} tidak boleh memakai kelas warna kontras rendah."
         );
 
-        // 4. Struktur heading berurutan (wajib ada h1 dan tidak boleh melompat level seperti h1 -> h3)
+        // 4. Tidak ada karakter em dash pada teks antarmuka maupun <title> (antislop R-02)
+        $this->assertStringNotContainsString('—', $html, "Rute {$route} tidak boleh memuat karakter em dash.");
+
+        // 5. Batas kontrol form wajib memakai token border-control (>= 3:1), bukan hairline/slate pucat (WCAG 1.4.11)
+        $this->assertDoesNotMatchRegularExpression(
+            '/<(?:input|select|textarea)\b[^>]*\bborder-(?:hairline|slate-[345]00)\b/',
+            $html,
+            "Rute {$route} memiliki kontrol form dengan batas kontras rendah."
+        );
+
+        // 6. Struktur heading berurutan (wajib ada h1 dan tidak boleh melompat level seperti h1 -> h3)
         preg_match_all('/<h([1-6])\b/i', $html, $matches);
         $levels = array_map('intval', $matches[1]);
         $this->assertNotEmpty($levels, "Rute {$route} harus memiliki minimal satu heading.");

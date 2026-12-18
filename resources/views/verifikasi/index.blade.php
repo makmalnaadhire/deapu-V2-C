@@ -43,8 +43,8 @@
                         </p>
                     </div>
 
-                    <form method="POST" action="{{ route('verifikasi.generate') }}" class="flex flex-col sm:flex-row gap-3 items-end" onsubmit="return confirm('Bangkitkan sampel baru? Antrean sampel sebelumnya akan diganti.');">
-                        @csrf
+                    <div x-data="{ seedValue: @js((string) old('seed', $summary['current_seed'] ?? '')) }"
+                         class="flex flex-col sm:flex-row gap-3 items-end">
                         <div>
                             <label for="seed" class="block text-xs font-semibold text-slate-800">Angka Seed (Opsional)</label>
                             <input id="seed"
@@ -52,14 +52,59 @@
                                    type="number"
                                    min="1"
                                    max="2000000000"
-                                   value="{{ old('seed', $summary['current_seed'] ?? '') }}"
+                                   x-model="seedValue"
                                    placeholder="Otomatis bila kosong"
-                                   class="mt-1 block w-48 rounded-md border-slate-400 text-sm text-slate-900">
+                                   class="mt-1 block w-48 rounded-control border border-control bg-paper text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                         </div>
-                        <button type="submit" class="px-4 py-2 bg-blue-800 text-white text-sm font-semibold rounded-md hover:bg-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 whitespace-nowrap">
+                        <button type="button"
+                                @click="$dispatch('open-modal', 'confirm-generate-verification')"
+                                class="min-h-[44px] inline-flex items-center justify-center px-4 py-2 bg-ink text-paper text-sm font-medium rounded-control hover:bg-ink-soft transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 whitespace-nowrap">
                             Bangkitkan Sampel &plusmn;10%
                         </button>
-                    </form>
+
+                        <x-modal name="confirm-generate-verification" maxWidth="md" focusable labelledBy="confirm-generate-verification-title">
+                            <div class="p-6 space-y-5 bg-paper">
+                                <div class="flex items-start gap-3.5">
+                                    <span class="inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-control border border-warning bg-warning-bg text-warning" aria-hidden="true">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                                        </svg>
+                                    </span>
+                                    <div class="min-w-0 space-y-1">
+                                        <h2 id="confirm-generate-verification-title" class="text-lg font-semibold text-ink tracking-tight">
+                                            Konfirmasi Bangkitkan Sampel Verifikasi
+                                        </h2>
+                                        <p class="text-sm text-mid-gray leading-relaxed">
+                                            Antrean sampel verifikasi manual sebelumnya akan diganti dengan sampel baru. Tindakan ini tidak dapat dibatalkan.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="bg-surface-alt border border-hairline rounded-control px-3.5 py-2.5 space-y-1">
+                                    <p class="text-xs font-medium uppercase tracking-wider text-mid-gray">Konfigurasi Seed</p>
+                                    <p class="text-sm font-semibold text-ink tabular-nums" x-text="seedValue ? 'Seed: ' + seedValue : 'Otomatis (acak baru)'"></p>
+                                </div>
+
+                                <form method="POST"
+                                      action="{{ route('verifikasi.generate') }}"
+                                      class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-4 border-t border-hairline">
+                                    @csrf
+                                    <input type="hidden" name="seed" :value="seedValue">
+
+                                    <x-secondary-button type="button"
+                                                        x-on:click="$dispatch('close')"
+                                                        class="min-h-[44px] w-full sm:w-auto">
+                                        Batal
+                                    </x-secondary-button>
+
+                                    <x-danger-button type="submit"
+                                                     class="min-h-[44px] w-full sm:w-auto">
+                                        Ya, Bangkitkan Sampel
+                                    </x-danger-button>
+                                </form>
+                            </div>
+                        </x-modal>
+                    </div>
                 </div>
             </section>
 
@@ -70,9 +115,9 @@
                         <h2 class="text-base font-bold text-slate-900">Ringkasan Ketepatan (Precision) per Alat</h2>
                         <p class="text-xs text-slate-700 mt-0.5">Ketepatan = Benar Masalah / (Benar Masalah + Positif Palsu) &times; 100%.</p>
                     </div>
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-verifikasi-index-1">
                         <table class="min-w-full divide-y divide-slate-200 text-sm">
-                            <caption class="sr-only">Tabel ketepatan hasil verifikasi manual per alat audit</caption>
+                            <caption id="tabel-verifikasi-index-1" class="sr-only">Tabel ketepatan hasil verifikasi manual per alat audit</caption>
                             <thead class="bg-slate-50">
                                 <tr>
                                     <th scope="col" class="px-4 py-2.5 text-left font-semibold text-slate-800">Alat</th>
@@ -108,9 +153,9 @@
                             Total kriteria unik terdeteksi gabungan 3 alat: <strong>{{ $summary['cakupan_wcag']['total_kriteria_union'] }}</strong> dari {{ $summary['cakupan_wcag']['total_kriteria_standar_wcag_a_aa'] }} kriteria baku ({{ NumberFormatter::format($summary['cakupan_wcag']['cakupan_gabungan_terhadap_standar_50_persen']) }}%).
                         </p>
                     </div>
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-verifikasi-index-2">
                         <table class="min-w-full divide-y divide-slate-200 text-sm">
-                            <caption class="sr-only">Tabel cakupan kriteria WCAG A dan AA per alat audit</caption>
+                            <caption id="tabel-verifikasi-index-2" class="sr-only">Tabel cakupan kriteria WCAG A dan AA per alat audit</caption>
                             <thead class="bg-slate-50">
                                 <tr>
                                     <th scope="col" class="px-4 py-2.5 text-left font-semibold text-slate-800">Alat</th>
@@ -143,7 +188,7 @@
                 <form method="GET" action="{{ route('verifikasi.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
                     <div>
                         <label for="alat" class="block text-sm font-semibold text-slate-800">Filter Alat Sampel</label>
-                        <select id="alat" name="alat" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="alat" name="alat" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                             <option value="">Semua Alat</option>
                             <option value="axe" @selected(request('alat') === 'axe')>axe DevTools</option>
                             <option value="wave" @selected(request('alat') === 'wave')>WAVE</option>
@@ -152,7 +197,7 @@
                     </div>
                     <div>
                         <label for="hasil" class="block text-sm font-semibold text-slate-800">Filter Status Hasil</label>
-                        <select id="hasil" name="hasil" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="hasil" name="hasil" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                             <option value="">Semua Status</option>
                             <option value="menunggu" @selected(request('hasil') === 'menunggu')>Menunggu</option>
                             <option value="benar_masalah" @selected(request('hasil') === 'benar_masalah')>Benar Masalah</option>
@@ -161,16 +206,16 @@
                     </div>
                     <div class="flex gap-2">
                         <button type="submit" class="px-4 py-2 bg-slate-800 text-white text-sm font-semibold rounded-md hover:bg-slate-900">Terapkan</button>
-                        <a href="{{ route('verifikasi.index') }}" class="px-4 py-2 border border-slate-400 text-slate-800 text-sm font-semibold rounded-md hover:bg-slate-50">Reset</a>
+                        <a href="{{ route('verifikasi.index') }}" class="px-4 py-2 border border-slate-400 text-slate-800 text-sm font-semibold rounded-md hover:bg-slate-50">Atur Ulang</a>
                     </div>
                 </form>
             </section>
 
             <!-- Tabel Penandaan Sampel -->
             <section aria-label="Daftar sampel verifikasi manual" class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-verifikasi-index-3">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
-                        <caption class="sr-only">Daftar sampel masalah unik aksesibilitas untuk verifikasi manual peneliti</caption>
+                        <caption id="tabel-verifikasi-index-3" class="sr-only">Daftar sampel masalah unik aksesibilitas untuk verifikasi manual peneliti</caption>
                         <thead class="bg-slate-50">
                             <tr>
                                 <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Alat &amp; WCAG</th>
@@ -191,7 +236,7 @@
                                     <td class="px-4 py-3">
                                         <div class="font-medium text-slate-900 break-all">{{ $ver->uniqueIssue->page->url }}</div>
                                         <div class="text-xs text-slate-700 mt-0.5">
-                                            {{ $ver->uniqueIssue->page->website->institution->region->kode }} — {{ $ver->uniqueIssue->page->website->institution->nama }}
+                                            {{ $ver->uniqueIssue->page->website->institution->region->kode }}: {{ $ver->uniqueIssue->page->website->institution->nama }}
                                         </div>
                                         <code class="mt-1.5 inline-block rounded bg-slate-100 border border-slate-300 px-2 py-1 text-xs font-mono text-slate-900 break-all">
                                             {{ $ver->uniqueIssue->selector_norm }}
@@ -204,7 +249,7 @@
                                             <div class="flex flex-col sm:flex-row gap-2">
                                                 <div class="flex-1">
                                                     <label for="hasil-{{ $ver->id }}" class="sr-only">Hasil verifikasi sampel {{ $ver->id }}</label>
-                                                    <select id="hasil-{{ $ver->id }}" name="hasil" class="block w-full rounded-md border-slate-400 text-xs font-semibold text-slate-900">
+                                                    <select id="hasil-{{ $ver->id }}" name="hasil" class="block w-full rounded-md border-control text-xs font-semibold text-slate-900">
                                                         <option value="menunggu" @selected($ver->hasil === 'menunggu')>Menunggu</option>
                                                         <option value="benar_masalah" @selected($ver->hasil === 'benar_masalah')>Benar Masalah (True Positive)</option>
                                                         <option value="positif_palsu" @selected($ver->hasil === 'positif_palsu')>Positif Palsu (False Positive)</option>
@@ -221,7 +266,7 @@
                                                        type="text"
                                                        value="{{ $ver->catatan }}"
                                                        placeholder="Catatan pemeriksaan elemen DOM / visual..."
-                                                       class="block w-full rounded-md border-slate-400 text-xs text-slate-900">
+                                                       class="block w-full rounded-md border-control text-xs text-slate-900">
                                             </div>
                                         </form>
                                     </td>

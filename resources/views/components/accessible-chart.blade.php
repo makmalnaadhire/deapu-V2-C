@@ -7,19 +7,22 @@
 
 <section aria-labelledby="judul-{{ $id }}"
          x-data="{ showTable: false }"
-         class="bg-white border border-slate-200 rounded-lg shadow-sm p-5 space-y-4">
+         class="bg-paper border border-hairline rounded-card p-5 space-y-4">
     <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
-            <h2 id="judul-{{ $id }}" class="text-base font-bold text-slate-900">{{ $title }}</h2>
+            <h2 id="judul-{{ $id }}" class="text-base font-semibold text-ink tracking-tight">{{ $title }}</h2>
             @if ($subtitle)
-                <p class="mt-0.5 text-xs text-slate-700">{{ $subtitle }}</p>
+                <p class="mt-0.5 text-xs text-mid-gray">{{ $subtitle }}</p>
             @endif
         </div>
         <button type="button"
                 @click="showTable = !showTable"
                 :aria-expanded="showTable.toString()"
                 aria-controls="tabel-{{ $id }}"
-                class="inline-flex items-center self-start px-3 py-1.5 rounded-md border border-slate-400 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
+                class="inline-flex items-center gap-1.5 self-start px-3 py-1.5 rounded-control border border-hairline bg-paper text-xs font-medium text-ink hover:bg-canvas transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+            <svg class="w-4 h-4 text-mid-gray shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.375 19.5h17.25m-17.25 0a1.125 1.125 0 01-1.125-1.125M3.375 19.5h7.5c.621 0 1.125-.504 1.125-1.125m-9.75 0V5.625m0 12.75v-1.5c0-.621.504-1.125 1.125-1.125m18.375 2.625V5.625m0 12.75c0 .621-.504 1.125-1.125 1.125m1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125m0 3.75h-7.5A1.125 1.125 0 0112 18.375m9.75-12.75c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125m19.5 0v1.5c0 .621-.504 1.125-1.125 1.125M2.25 5.625v1.5c0 .621.504 1.125 1.125 1.125m0 0h17.25m-17.25 0h7.5c.621 0 1.125.504 1.125 1.125M3.375 8.25c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125m17.25-3.75h-7.5c-.621 0-1.125.504-1.125 1.125m8.625-1.125c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125m-17.25 0h7.5m-7.5 0c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125M12 10.875v-1.5m0 1.5c0 .621-.504 1.125-1.125 1.125M12 10.875c0 .621.504 1.125 1.125 1.125m-2.25 0c.621 0 1.125.504 1.125 1.125M13.125 12h7.5m-7.5 0c-.621 0-1.125.504-1.125 1.125M20.625 12c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125m-17.25 0h7.5M12 14.625v-1.5m0 1.5c0 .621-.504 1.125-1.125 1.125M12 14.625c0 .621.504 1.125 1.125 1.125m-2.25 0c.621 0 1.125.504 1.125 1.125m0 1.5v-1.5m0 0c0-.621.504-1.125 1.125-1.125m0 0h7.5" />
+            </svg>
             <span x-text="showTable ? 'Sembunyikan Tabel Data' : 'Tampilkan Tabel Data Alternatif'">Tampilkan Tabel Data Alternatif</span>
         </button>
     </div>
@@ -28,7 +31,13 @@
         <canvas id="{{ $id }}" role="img" aria-label="{{ $title }}"></canvas>
     </div>
 
-    <div id="tabel-{{ $id }}" x-show="showTable" x-cloak class="overflow-x-auto border border-slate-200 rounded-md">
+    <div id="tabel-{{ $id }}"
+         x-show="showTable"
+         x-cloak
+         tabindex="0"
+         role="region"
+         aria-label="Tabel data {{ $title }}"
+         class="overflow-x-auto bg-paper border border-hairline rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
         {{ $slot }}
     </div>
 </section>

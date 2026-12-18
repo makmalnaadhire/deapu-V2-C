@@ -15,11 +15,11 @@
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('statistik.ekspor-spss', array_filter(['jenis' => 'situs', 'snapshot_id' => $activeSnapshot?->id])) }}"
                    class="inline-flex items-center px-3.5 py-2 rounded-md bg-blue-800 text-xs sm:text-sm font-semibold text-white hover:bg-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">
-                    Ekspor Dataset Siap SPSS/JASP (CSV) — Situs
+                    Ekspor Dataset Siap SPSS/JASP (CSV): Situs
                 </a>
                 <a href="{{ route('statistik.ekspor-spss', ['jenis' => 'survei']) }}"
                    class="inline-flex items-center px-3.5 py-2 rounded-md border border-blue-800 bg-white text-xs sm:text-sm font-semibold text-blue-900 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">
-                    Ekspor Dataset SPSS/JASP — Butir Survei
+                    Ekspor Dataset SPSS/JASP: Butir Survei
                 </a>
             </div>
         </div>
@@ -31,11 +31,12 @@
                 <section aria-label="Pemilih snapshot statistik" class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
                     <form method="GET" action="{{ route('statistik.index') }}" class="flex flex-wrap items-center gap-3">
                         <label for="snapshot_id" class="text-sm font-semibold text-slate-800">Snapshot Evaluasi:</label>
-                        <select id="snapshot_id" name="snapshot_id" onchange="this.form.submit()" class="rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="snapshot_id" name="snapshot_id" class="rounded-md border-control text-sm text-slate-900">
                             @foreach ($snapshots as $snap)
                                 <option value="{{ $snap->id }}" @selected($activeSnapshot && $activeSnapshot->id === $snap->id)>{{ $snap->nama }}</option>
                             @endforeach
                         </select>
+                        <button type="submit" class="inline-flex items-center rounded-control bg-ink text-paper hover:bg-ink-soft text-sm px-3 py-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">Tampilkan</button>
                     </form>
                 </section>
             @endif
@@ -98,9 +99,9 @@
                 <div class="px-6 py-4 border-b border-slate-200">
                     <h2 id="judul-kw" class="text-base font-bold text-slate-900">3. Uji Kruskal-Wallis H (Perbandingan Antar 4 Wilayah: PPU, KUKAR, BPN, SMD)</h2>
                 </div>
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-statistik-index-1">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
-                        <caption class="sr-only">Tabel hasil uji Kruskal-Wallis antar 4 wilayah penyangga IKN</caption>
+                        <caption id="tabel-statistik-index-1" class="sr-only">Tabel hasil uji Kruskal-Wallis antar 4 wilayah penyangga IKN</caption>
                         <thead class="bg-slate-50">
                             <tr>
                                 <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Variabel Indeks</th>
@@ -133,14 +134,14 @@
                 <div class="px-6 py-4 border-b border-slate-200 space-y-2">
                     <h2 id="judul-spearman" class="text-base font-bold text-slate-900">4. Korelasi Peringkat Spearman (Indeks Teknis vs Indeks Usability)</h2>
                     @if ($spearman['ia_vs_iu']['peringatan_sampel_kecil'])
-                        <div role="alert" class="rounded-md border border-amber-400 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">
+                        <div class="rounded-md border border-amber-400 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">
                             {{ $spearman['ia_vs_iu']['peringatan_sampel_kecil'] }}
                         </div>
                     @endif
                 </div>
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-statistik-index-2">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
-                        <caption class="sr-only">Tabel hasil korelasi Spearman antara indeks teknis dan usability</caption>
+                        <caption id="tabel-statistik-index-2" class="sr-only">Tabel hasil korelasi Spearman antara indeks teknis dan usability</caption>
                         <thead class="bg-slate-50">
                             <tr>
                                 <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Pasangan Variabel</th>
@@ -192,9 +193,9 @@
                             </div>
                         </div>
 
-                        <div class="overflow-x-auto max-h-96">
+                        <div class="overflow-x-auto max-h-96 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-statistik-index-3-{{ $loop->index }}">
                             <table class="min-w-full divide-y divide-slate-200 text-xs">
-                                <caption class="sr-only">Tabel korelasi butir-total {{ $instrument['title'] }}</caption>
+                                <caption id="tabel-statistik-index-3-{{ $loop->index }}" class="sr-only">Tabel korelasi butir-total {{ $instrument['title'] }}</caption>
                                 <thead class="bg-slate-50">
                                     <tr>
                                         <th scope="col" class="px-3 py-2 text-left font-semibold text-slate-800">Butir</th>

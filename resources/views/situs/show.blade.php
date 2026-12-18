@@ -6,7 +6,7 @@
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-                <p class="text-xs font-semibold uppercase text-blue-900">{{ $website->institution->region->kode }} — {{ $website->institution->region->nama }}</p>
+                <p class="text-xs font-semibold uppercase text-blue-900">{{ $website->institution->region->kode }}: {{ $website->institution->region->nama }}</p>
                 <h1 class="font-bold text-xl text-slate-900 leading-tight">{{ $website->institution->nama }}</h1>
                 <p class="mt-0.5 text-sm text-slate-700 break-all">
                     <a href="{{ $website->url }}" target="_blank" rel="noopener noreferrer" class="text-blue-800 underline hover:text-blue-950">{{ $website->url }}</a>
@@ -42,19 +42,20 @@
                     </div>
 
                     @if ($snapshots->isNotEmpty())
-                        <form method="GET" action="{{ route('situs.show', $website) }}" class="flex items-center gap-2">
+                        <form method="GET" action="{{ route('situs.show', $website) }}" class="flex flex-wrap items-center gap-2">
                             <label for="snapshot_id" class="text-xs font-semibold text-slate-800">Snapshot:</label>
-                            <select id="snapshot_id" name="snapshot_id" onchange="this.form.submit()" class="rounded-md border-slate-400 text-xs text-slate-900">
+                            <select id="snapshot_id" name="snapshot_id" class="rounded-md border-control text-xs text-slate-900">
                                 @foreach ($snapshots as $snap)
                                     <option value="{{ $snap->id }}" @selected($activeSnapshot && $activeSnapshot->id === $snap->id)>{{ $snap->nama }}</option>
                                 @endforeach
                             </select>
+                            <button type="submit" class="inline-flex items-center rounded-control bg-ink text-paper hover:bg-ink-soft text-xs px-2.5 py-1.5 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">Tampilkan</button>
                         </form>
                     @endif
                 </div>
 
                 @if ($website->status === 'gagal_dimuat')
-                    <div role="alert" class="rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-900">
+                    <div class="rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-900">
                         <strong>Situs Berstatus Gagal Dimuat:</strong> {{ $website->alasan_status ?? 'Tidak dapat diakses saat pengujian.' }}
                         @if ($website->tanggal_cek)
                             (Tanggal cek: {{ $website->tanggal_cek->format('d/m/Y') }}).
@@ -100,9 +101,9 @@
                     <h2 class="text-base font-bold text-slate-900">Metrik Performa Lighthouse (Median per Halaman &amp; Perangkat)</h2>
                     <p class="mt-0.5 text-xs text-slate-700">Ambang LCP (Largest Contentful Paint) ideal Google Core Web Vitals adalah <strong>&le; 2,5 detik</strong>.</p>
                 </div>
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-situs-show-1">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
-                        <caption class="sr-only">Tabel median metrik Lighthouse per halaman dan perangkat</caption>
+                        <caption id="tabel-situs-show-1" class="sr-only">Tabel median metrik Lighthouse per halaman dan perangkat</caption>
                         <thead class="bg-slate-50">
                             <tr>
                                 <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Halaman</th>
@@ -160,7 +161,7 @@
                     <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
                         <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <h3 class="text-sm font-bold text-slate-900">Halaman {{ $page->urutan }} ({{ ucfirst($page->tipe) }}) — {{ $page->url }}</h3>
+                                <h3 class="text-sm font-bold text-slate-900">Halaman {{ $page->urutan }} ({{ ucfirst($page->tipe) }}): {{ $page->url }}</h3>
                             </div>
                             <div class="flex flex-wrap gap-2 text-xs font-semibold">
                                 <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-900">
@@ -172,9 +173,9 @@
                             </div>
                         </div>
 
-                        <div class="overflow-x-auto">
+                        <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-situs-show-2-{{ $page->id }}">
                             <table class="min-w-full divide-y divide-slate-200 text-sm">
-                                <caption class="sr-only">Daftar masalah unik aksesibilitas pada halaman {{ $page->url }}</caption>
+                                <caption id="tabel-situs-show-2-{{ $page->id }}" class="sr-only">Daftar masalah unik aksesibilitas pada halaman {{ $page->url }}</caption>
                                 <thead class="bg-white">
                                     <tr>
                                         <th scope="col" class="px-4 py-2.5 text-left font-semibold text-slate-800">Kriteria WCAG</th>

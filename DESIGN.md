@@ -18,7 +18,8 @@ Semua warna wajib menggunakan utility class dari `tailwind.config.js` dan CSS va
 | Ink | `#0a0a0a` | `--color-ink` | `text-ink` / `bg-ink` | Teks utama, heading, ikon aktif, tombol primary filled |
 | Ink Soft | `#171717` | `--color-ink-soft` | `text-ink-soft` / `bg-ink-soft` | Hover tombol primary, badge solid, teks kuat sekunder |
 | Mid Gray | `#525252` | `--color-mid-gray` | `text-mid-gray` | Teks sekunder, label, placeholder, metadata (lolos WCAG AA ≥ 4.5:1 di atas `#f5f5f5` dan `#ffffff`; DILARANG pakai `#737373`) |
-| Hairline | `#e5e5e5` | `--color-hairline` | `border-hairline` | Border card, garis tabel, pemisah section, outline input/button |
+| Hairline | `#e5e5e5` | `--color-hairline` | `border-hairline` | Border card, garis tabel, pemisah section, outline tombol sekunder (bukan batas kontrol form) |
+| Control Border | `#8a8a8a` | `--color-control-border` | `border-control` | Batas input, select, textarea, radio, checkbox. Terukur 3,45:1 di atas `#ffffff` dan 3,17:1 di atas `#f5f5f5` (WCAG 1.4.11). Hairline hanya 1,26:1 sehingga tidak boleh dipakai untuk kontrol form |
 
 ### Semantic Audit Colors (Lighthouse, WAVE, IBM EAC, WCAG)
 Wajib dipakai bersama **ikon atau label teks** (jangan hanya mengandalkan warna untuk membedakan status).
@@ -62,7 +63,7 @@ Wajib dipakai bersama **ikon atau label teks** (jangan hanya mengandalkan warna 
 - **Outline / Ghost Button:** `bg-paper text-ink border border-hairline hover:bg-canvas rounded-control px-3 py-2 text-sm font-medium`
 - **Destructive Button:** `bg-fail text-paper rounded-control px-4 py-2 text-sm font-medium` atau outline `bg-fail-bg text-fail border border-fail/30 rounded-control px-3 py-2 text-sm font-medium`
 - **Card:** `bg-paper border border-hairline rounded-card p-5`
-- **Input / Select:** `bg-paper text-ink placeholder:text-mid-gray border border-hairline rounded-control px-3 py-2 text-sm focus:border-ink focus:ring-1 focus:ring-ink`
+- **Input / Select:** `bg-paper text-ink placeholder:text-mid-gray border border-control rounded-control px-3 py-2 text-sm focus:border-ink focus:ring-1 focus:ring-ink`
 - **Status Badge:** `inline-flex items-center gap-1.5 rounded-control px-2.5 py-0.5 text-xs font-medium` + kombinasi `bg-pass-bg text-pass`, `bg-warning-bg text-warning`, atau `bg-fail-bg text-fail`.
 - **Data Table:** Dibungkus `bg-paper border border-hairline rounded-card overflow-hidden`. Gunakan `thead` dengan `bg-surface-alt border-b border-hairline text-xs uppercase tracking-wider text-mid-gray` dan `<th scope="col">`. Angka skor wajib pakai `tabular-nums`.
 
