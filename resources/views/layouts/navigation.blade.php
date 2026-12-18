@@ -176,14 +176,14 @@
             <div id="menu-akun-sidebar"
                  x-cloak
                  x-show="accountOpen"
-                 x-transition:enter="transition ease-out duration-150"
-                 x-transition:enter-start="opacity-0 translate-y-1"
-                 x-transition:enter-end="opacity-100 translate-y-0"
-                 x-transition:leave="transition ease-in duration-100"
-                 x-transition:leave-start="opacity-100 translate-y-0"
-                 x-transition:leave-end="opacity-0 translate-y-1"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 translate-y-2 scale-95"
+                 x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                 x-transition:leave-end="opacity-0 translate-y-2 scale-95"
                  aria-label="Menu akun pengguna"
-                 class="absolute bottom-full left-0 right-0 mb-2 z-30 bg-paper border border-hairline rounded-card shadow-sm p-1.5">
+                 class="absolute bottom-full left-0 right-0 mb-2 z-30 origin-bottom bg-paper border border-hairline rounded-card shadow-sm p-1.5">
                 <div class="px-2.5 py-2 border-b border-hairline mb-1">
                     <p class="text-sm font-medium text-ink truncate">{{ $user->name }}</p>
                     <p class="text-xs text-mid-gray truncate">{{ $user->email }}</p>
@@ -223,7 +223,7 @@
                     <p class="text-sm font-medium text-ink truncate">{{ $user->name }}</p>
                     <p class="text-xs text-mid-gray truncate">{{ $user->email }}</p>
                 </div>
-                <svg class="w-4 h-4 text-mid-gray shrink-0 transition-transform duration-150"
+                <svg class="w-4 h-4 text-mid-gray shrink-0 transition-transform duration-200"
                      :class="{ 'rotate-180': accountOpen }"
                      fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />

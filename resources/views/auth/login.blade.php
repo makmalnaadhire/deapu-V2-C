@@ -13,6 +13,7 @@
                 name="email"
                 type="email"
                 :value="old('email')"
+                placeholder="nama@instansi.go.id / .com"
                 required
                 autofocus
                 autocomplete="username"
@@ -27,15 +28,14 @@
 
         <div class="mt-4">
             <x-input-label for="password" value="Kata Sandi" />
-            <x-text-input
+            <x-password-input
                 id="password"
                 name="password"
-                type="password"
                 required
                 autocomplete="current-password"
                 :aria-invalid="$errors->has('password') ? 'true' : null"
                 :aria-describedby="$errors->has('password') ? 'password-error' : null"
-                class="mt-1.5 block w-full"
+                class="mt-1.5"
             />
             @error('password')
                 <p id="password-error" class="mt-1.5 text-sm font-medium text-fail" role="alert">{{ $message }}</p>
