@@ -364,6 +364,47 @@ document.addEventListener('DOMContentLoaded', () => {
         size: 12,
     };
 
+    // Pola isi agar seri grafik tetap terbedakan tanpa mengandalkan warna (WCAG 1.4.1).
+    // Pola memakai garis warna paper di atas warna dasar seri; legenda ikut menampilkan pola yang sama.
+    const makePattern = (baseColor, kind) => {
+        if (kind === 'solid') return baseColor;
+        const size = 8;
+        const tile = document.createElement('canvas');
+        tile.width = size;
+        tile.height = size;
+        const ctx = tile.getContext('2d');
+        ctx.fillStyle = baseColor;
+        ctx.fillRect(0, 0, size, size);
+        ctx.strokeStyle = tokens.paper;
+        ctx.fillStyle = tokens.paper;
+        ctx.lineWidth = 1.5;
+        if (kind === 'diagonal') {
+            ctx.beginPath();
+            ctx.moveTo(0, size);
+            ctx.lineTo(size, 0);
+            ctx.moveTo(-size / 2, size / 2);
+            ctx.lineTo(size / 2, -size / 2);
+            ctx.moveTo(size / 2, size * 1.5);
+            ctx.lineTo(size * 1.5, size / 2);
+            ctx.stroke();
+        } else if (kind === 'dots') {
+            ctx.beginPath();
+            ctx.arc(size / 2, size / 2, 1.6, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (kind === 'cross') {
+            ctx.beginPath();
+            ctx.moveTo(size / 2, 0);
+            ctx.lineTo(size / 2, size);
+            ctx.moveTo(0, size / 2);
+            ctx.lineTo(size, size / 2);
+            ctx.stroke();
+        }
+        return ctx.createPattern(tile, 'repeat') ?? baseColor;
+    };
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) Chart.defaults.animation = false;
+
     const commonTooltip = {
         backgroundColor: tokens.ink,
         titleColor: tokens.paper,
@@ -386,7 +427,8 @@ document.addEventListener('DOMContentLoaded', () => {
         new Chart(scanCanvas, {
             type: 'bar',
             data: {
-                labels: scanPayload.map((item) => item.label),
+                // Status tertulis pada label sumbu agar tidak hanya disampaikan lewat warna batang (WCAG 1.4.1)
+                labels: scanPayload.map((item) => (item.status ? `${item.label} (${item.status})` : item.label)),
                 datasets: [{
                     label: 'Skor Kategori (0 sampai 100)',
                     data: scanPayload.map((item) => item.score),
@@ -449,7 +491,7 @@ document.addEventListener('DOMContentLoaded', () => {
         new Chart(ippCanvas, {
             type: 'bar',
             data: {
-                labels: payload.ipp.map((item) => item.short_label),
+                labels: payload.ipp.map((item) => `${item.short_label} (T${item.tingkatan})`),
                 datasets: [{
                     label: 'Skor IPP',
                     data: payload.ipp.map((item) => item.ipp_rounded),
@@ -470,7 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         ticks: { color: tokens.midGray, font: chartFont },
                         title: {
                             display: true,
-                            text: 'Nilai IPP (0–100)',
+                            text: 'Nilai IPP (0 sampai 100). T1 Sangat Mendesak, T2 Menengah, T3 Pemeliharaan',
                             color: tokens.midGray,
                             font: chartFont,
                         },
@@ -503,9 +545,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 labels: payload.regions.map((r) => r.kode),
                 datasets: [
                     { label: 'IA', data: payload.regions.map((r) => r.ia_rounded), backgroundColor: tokens.ink, borderRadius: 4 },
-                    { label: 'IP', data: payload.regions.map((r) => r.ip_rounded), backgroundColor: tokens.midGray, borderRadius: 4 },
-                    { label: 'IU', data: payload.regions.map((r) => r.iu_rounded), backgroundColor: tokens.pass, borderRadius: 4 },
-                    { label: 'IPP', data: payload.regions.map((r) => r.ipp_rounded), backgroundColor: tokens.fail, borderRadius: 4 },
+                    { label: 'IP', data: payload.regions.map((r) => r.ip_rounded), backgroundColor: makePattern(tokens.midGray, 'diagonal'), borderRadius: 4 },
+                    { label: 'IU', data: payload.regions.map((r) => r.iu_rounded), backgroundColor: makePattern(tokens.pass, 'dots'), borderRadius: 4 },
+                    { label: 'IPP', data: payload.regions.map((r) => r.ipp_rounded), backgroundColor: makePattern(tokens.fail, 'cross'), borderRadius: 4 },
                 ],
             },
             options: {
@@ -554,7 +596,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 labels: payload.devices.map((d) => d.short_label),
                 datasets: [
                     { label: 'Seluler', data: payload.devices.map((d) => d.seluler_rounded), backgroundColor: tokens.ink, borderRadius: 4 },
-                    { label: 'Komputer', data: payload.devices.map((d) => d.komputer_rounded), backgroundColor: tokens.midGray, borderRadius: 4 },
+                    { label: 'Komputer', data: payload.devices.map((d) => d.komputer_rounded), backgroundColor: makePattern(tokens.midGray, 'diagonal'), borderRadius: 4 },
                 ],
             },
             options: {
