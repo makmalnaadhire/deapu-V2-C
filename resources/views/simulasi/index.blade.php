@@ -130,9 +130,21 @@
 
                     <!-- Tabel Pergeseran Peringkat Langsung -->
                     <section aria-label="Tabel hasil simulasi pergeseran peringkat" class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-                        <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                            <h2 class="text-base font-bold text-slate-900">Hasil Simulasi Peringkat Portal Utama (Tanpa Muat Ulang)</h2>
-                            <p class="text-xs text-slate-700">Δ Peringkat = Peringkat Awal − Peringkat Simulasi (positif berarti prioritas perbaikan naik).</p>
+                        <div class="px-6 py-4 border-b border-slate-200 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h2 class="text-base font-bold text-slate-900">Hasil Simulasi Peringkat Portal Utama (Tanpa Muat Ulang)</h2>
+                                <p class="text-xs text-slate-700">Perubahan dihitung dari peringkat awal ke peringkat simulasi. Naik berarti prioritas perbaikan makin tinggi.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                                <label for="saring-berubah" class="inline-flex min-h-[44px] items-center gap-2.5 text-sm font-medium text-ink">
+                                    <input id="saring-berubah"
+                                           type="checkbox"
+                                           x-model="hanyaBerubah"
+                                           class="h-4 w-4 rounded-control border-control text-ink focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                    Hanya tampilkan yang berubah
+                                </label>
+                                <p class="text-xs text-slate-700 tabular-nums" x-text="ringkasanSaring()"></p>
+                            </div>
                         </div>
                         <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-simulasi-index-1">
                             <table class="min-w-full divide-y divide-slate-200 text-sm">
@@ -141,7 +153,7 @@
                                     <tr>
                                         <th scope="col" class="px-4 py-3 text-center font-semibold text-slate-800">Peringkat Simulasi</th>
                                         <th scope="col" class="px-4 py-3 text-center font-semibold text-slate-800">Awal</th>
-                                        <th scope="col" class="px-4 py-3 text-center font-semibold text-slate-800">&Delta;</th>
+                                        <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Perubahan</th>
                                         <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Portal Utama</th>
                                         <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">IA</th>
                                         <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">IP</th>
@@ -152,17 +164,17 @@
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-200 bg-white">
-                                    <template x-for="row in rows" :key="row.website_id">
-                                        <tr class="hover:bg-slate-50">
+                                    <template x-for="row in barisTampil" :key="row.website_id">
+                                        <tr :class="kelasBaris(row.delta_peringkat)">
                                             <td class="px-4 py-3 text-center font-bold text-blue-900" x-text="'#' + row.peringkat_simulasi"></td>
                                             <td class="px-4 py-3 text-center text-slate-700" x-text="'#' + row.peringkat_awal"></td>
-                                            <td class="px-4 py-3 text-center">
-                                                <span aria-hidden="true"
-                                                      class="inline-flex items-center rounded-control border px-2 py-0.5 text-xs font-bold tabular-nums"
-                                                      :class="row.delta_peringkat > 0 ? 'bg-fail-bg text-fail border-fail' : (row.delta_peringkat < 0 ? 'bg-pass-bg text-pass border-pass' : 'bg-canvas text-ink border-hairline')"
-                                                      x-text="row.delta_peringkat > 0 ? '+' + row.delta_peringkat : (row.delta_peringkat < 0 ? String(row.delta_peringkat) : '0')">
+                                            <td class="px-4 py-3 whitespace-nowrap">
+                                                <span class="inline-flex items-center gap-1 rounded-control border bg-paper px-2 py-0.5 text-xs font-semibold tabular-nums"
+                                                      :class="row.delta_peringkat > 0 ? 'text-warning border-warning' : (row.delta_peringkat < 0 ? 'text-pass border-pass' : 'text-mid-gray border-hairline')">
+                                                    <svg x-show="row.delta_peringkat > 0" aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>
+                                                    <svg x-show="row.delta_peringkat < 0" aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg>
+                                                    <span x-text="deltaText(row.delta_peringkat)"></span>
                                                 </span>
-                                                <span class="sr-only" x-text="deltaText(row.delta_peringkat)"></span>
                                             </td>
                                             <td class="px-4 py-3">
                                                 <a :href="row.detail_url" class="font-semibold text-blue-800 underline hover:text-blue-950" x-text="row.nama"></a>
@@ -181,6 +193,9 @@
                                             </td>
                                         </tr>
                                     </template>
+                                    <tr x-show="barisTampil.length === 0" x-cloak>
+                                        <td colspan="10" class="px-4 py-6 text-center text-sm text-slate-700">Tidak ada portal yang berubah peringkat pada bobot ini.</td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>

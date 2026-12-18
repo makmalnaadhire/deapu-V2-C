@@ -106,19 +106,39 @@ Alpine.data('deapuSimulation', (initialSites = []) => ({
     // hasil akhir setelah slider berhenti digeser, bukan setiap langkah 5% (WCAG 4.1.3).
     announcement: '',
     announceTimer: null,
+    // Saringan "Hanya tampilkan yang berubah": hanya menyembunyikan baris, tidak mengubah perhitungan.
+    hanyaBerubah: false,
 
     init() {
         this.recalculate(false);
+    },
+
+    get barisTampil() {
+        return this.hanyaBerubah ? this.rows.filter((row) => row.delta_peringkat !== 0) : this.rows;
+    },
+
+    ringkasanSaring() {
+        const berubah = this.rows.filter((row) => row.delta_peringkat !== 0).length;
+        return this.hanyaBerubah
+            ? `Menampilkan ${berubah} dari ${this.rows.length} portal`
+            : `${berubah} dari ${this.rows.length} portal berubah peringkat`;
+    },
+
+    kelasBaris(delta) {
+        if (delta > 0) return 'bg-warning-bg';
+        if (delta < 0) return 'bg-pass-bg';
+        return 'bg-white';
     },
 
     weightText(key) {
         return this.isExactEqual ? '33,3 persen (sepertiga)' : `${this.sliders[key]} persen`;
     },
 
+    // Teks terlihat pada kolom Perubahan, sehingga perubahan tidak hanya ditandai warna (WCAG 1.4.1).
     deltaText(delta) {
-        if (delta > 0) return `naik ${delta} peringkat prioritas`;
-        if (delta < 0) return `turun ${Math.abs(delta)} peringkat prioritas`;
-        return 'peringkat tetap';
+        if (delta > 0) return `Naik ${delta}`;
+        if (delta < 0) return `Turun ${Math.abs(delta)}`;
+        return 'Tetap';
     },
 
     scheduleAnnouncement() {

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Models\Website;
+use App\Services\PriorityService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -62,5 +63,32 @@ class UxBetaTest extends TestCase
         $css = file_get_contents(resource_path('css/app.css'));
         $this->assertStringContainsString('@media (prefers-reduced-motion: reduce)', $css);
         $this->assertMatchesRegularExpression('/html\.kurangi-gerak \*::after \{\s*animation-duration: 0\.01ms !important;\s*animation-iteration-count: 1 !important;\s*transition-duration: 0\.01ms !important;\s*scroll-behavior: auto !important;/', $css);
+    }
+
+    public function test_simulasi_menandai_perubahan_peringkat_dengan_teks_dan_menyediakan_saringan(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $peneliti = User::where('email', 'peneliti@deapu.id')->firstOrFail();
+        app(PriorityService::class)->createSnapshot('Snapshot Simulasi', $peneliti->id);
+        $html = (string) $this->actingAs($peneliti)->get('/simulasi')->assertOk()->getContent();
+
+        // Saringan berlabel eksplisit dan setinggi 44px
+        $this->assertMatchesRegularExpression('/<label for="saring-berubah" class="[^"]*min-h-\[44px\][^"]*">\s*<input id="saring-berubah"\s+type="checkbox"\s+x-model="hanyaBerubah"/', $html);
+        $this->assertStringContainsString('Hanya tampilkan yang berubah', $html);
+        $this->assertStringContainsString('x-for="row in barisTampil"', $html);
+        $this->assertStringContainsString('Tidak ada portal yang berubah peringkat pada bobot ini.', $html);
+
+        // Penanda tidak hanya warna: teks terlihat (Naik/Turun/Tetap) dan ikon panah, ditambah latar baris
+        $this->assertStringContainsString('<th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Perubahan</th>', $html);
+        $this->assertStringContainsString('<span x-text="deltaText(row.delta_peringkat)"></span>', $html);
+        $this->assertSame(2, substr_count($html, '<svg x-show="row.delta_peringkat'));
+        $this->assertStringContainsString(':class="kelasBaris(row.delta_peringkat)"', $html);
+        $this->assertStringNotContainsString('class="sr-only" x-text="deltaText', $html);
+
+        $js = file_get_contents(resource_path('js/app.js'));
+        foreach (['return `Naik ${delta}`;', 'return `Turun ${Math.abs(delta)}`;', "return 'Tetap';", "return 'bg-warning-bg';", "return 'bg-pass-bg';"] as $potongan) {
+            $this->assertStringContainsString($potongan, $js);
+        }
+        $this->assertStringContainsString('this.rows.filter((row) => row.delta_peringkat !== 0)', $js);
     }
 }
