@@ -115,9 +115,9 @@
                         <h2 class="text-base font-bold text-slate-900">Ringkasan Ketepatan (Precision) per Alat</h2>
                         <p class="text-xs text-slate-700 mt-0.5">Ketepatan = Benar Masalah / (Benar Masalah + Positif Palsu) &times; 100%.</p>
                     </div>
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-verifikasi-index-1">
                         <table class="min-w-full divide-y divide-slate-200 text-sm">
-                            <caption class="sr-only">Tabel ketepatan hasil verifikasi manual per alat audit</caption>
+                            <caption id="tabel-verifikasi-index-1" class="sr-only">Tabel ketepatan hasil verifikasi manual per alat audit</caption>
                             <thead class="bg-slate-50">
                                 <tr>
                                     <th scope="col" class="px-4 py-2.5 text-left font-semibold text-slate-800">Alat</th>
@@ -153,9 +153,9 @@
                             Total kriteria unik terdeteksi gabungan 3 alat: <strong>{{ $summary['cakupan_wcag']['total_kriteria_union'] }}</strong> dari {{ $summary['cakupan_wcag']['total_kriteria_standar_wcag_a_aa'] }} kriteria baku ({{ NumberFormatter::format($summary['cakupan_wcag']['cakupan_gabungan_terhadap_standar_50_persen']) }}%).
                         </p>
                     </div>
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-verifikasi-index-2">
                         <table class="min-w-full divide-y divide-slate-200 text-sm">
-                            <caption class="sr-only">Tabel cakupan kriteria WCAG A dan AA per alat audit</caption>
+                            <caption id="tabel-verifikasi-index-2" class="sr-only">Tabel cakupan kriteria WCAG A dan AA per alat audit</caption>
                             <thead class="bg-slate-50">
                                 <tr>
                                     <th scope="col" class="px-4 py-2.5 text-left font-semibold text-slate-800">Alat</th>
@@ -213,9 +213,9 @@
 
             <!-- Tabel Penandaan Sampel -->
             <section aria-label="Daftar sampel verifikasi manual" class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-verifikasi-index-3">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
-                        <caption class="sr-only">Daftar sampel masalah unik aksesibilitas untuk verifikasi manual peneliti</caption>
+                        <caption id="tabel-verifikasi-index-3" class="sr-only">Daftar sampel masalah unik aksesibilitas untuk verifikasi manual peneliti</caption>
                         <thead class="bg-slate-50">
                             <tr>
                                 <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Alat &amp; WCAG</th>

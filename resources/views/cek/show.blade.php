@@ -410,9 +410,9 @@
                             </div>
                         @else
                             <div class="bg-paper border border-hairline rounded-card overflow-hidden">
-                                <div class="overflow-x-auto">
+                                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-cek-show-1">
                                     <table class="min-w-full divide-y divide-hairline text-sm">
-                                        <caption class="sr-only">Daftar audit performa yang memerlukan perbaikan</caption>
+                                        <caption id="tabel-cek-show-1" class="sr-only">Daftar audit performa yang memerlukan perbaikan</caption>
                                         <thead class="bg-surface-alt border-b border-hairline text-xs uppercase tracking-wider text-mid-gray">
                                             <tr>
                                                 <th scope="col" class="px-4 py-3 text-left font-medium">Prioritas</th>
@@ -483,9 +483,9 @@
                             </div>
                         @else
                             <div class="bg-paper border border-hairline rounded-card overflow-hidden">
-                                <div class="overflow-x-auto">
+                                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-cek-show-2">
                                     <table class="min-w-full divide-y divide-hairline text-sm">
-                                        <caption class="sr-only">Daftar pelanggaran aksesibilitas WCAG yang terdeteksi otomatis</caption>
+                                        <caption id="tabel-cek-show-2" class="sr-only">Daftar pelanggaran aksesibilitas WCAG yang terdeteksi otomatis</caption>
                                         <thead class="bg-surface-alt border-b border-hairline text-xs uppercase tracking-wider text-mid-gray">
                                             <tr>
                                                 <th scope="col" class="px-4 py-3 text-left font-medium">Dampak</th>

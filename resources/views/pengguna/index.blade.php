@@ -80,9 +80,9 @@
             </section>
 
             <section aria-label="Tabel daftar pengguna" class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-pengguna-index-1">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
-                        <caption class="sr-only">Daftar akun pengguna sistem DEAPU</caption>
+                        <caption id="tabel-pengguna-index-1" class="sr-only">Daftar akun pengguna sistem DEAPU</caption>
                         <thead class="bg-slate-50">
                             <tr>
                                 <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Nama Lengkap</th>
@@ -114,7 +114,7 @@
                                     </td>
                                     <td class="px-4 py-3 text-right whitespace-nowrap">
                                         <div class="inline-flex items-center gap-2">
-                                            <a href="{{ route('pengguna.edit', $pengguna) }}"
+                                            <a href="{{ route('pengguna.edit', $pengguna) }}" aria-label="Ubah akun {{ $pengguna->name }}"
                                                class="px-3 py-1.5 rounded-md border border-slate-400 text-xs font-semibold text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
                                                 Ubah
                                             </a>
@@ -130,6 +130,7 @@
                                                 </form>
 
                                                 <button type="button"
+                                                        aria-label="Hapus akun {{ $pengguna->name }}"
                                                         x-data
                                                         @click="$dispatch('open-confirm-delete', { modal: 'confirm-delete-pengguna', action: @js(route('pengguna.destroy', $pengguna)), name: @js($pengguna->name.' ('.$pengguna->email.')') })"
                                                         class="px-3 py-1.5 rounded-control border border-fail/30 bg-fail-bg text-xs font-medium text-fail hover:bg-fail hover:text-paper transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">

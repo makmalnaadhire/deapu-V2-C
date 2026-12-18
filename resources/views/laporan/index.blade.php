@@ -93,9 +93,9 @@
                         </div>
                     </div>
 
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-laporan-index-1">
                         <table class="min-w-full divide-y divide-slate-200 text-sm">
-                            <caption class="sr-only">Pratinjau seluruh situs aktif terolah pada snapshot terpilih</caption>
+                            <caption id="tabel-laporan-index-1" class="sr-only">Pratinjau seluruh situs aktif terolah pada snapshot terpilih</caption>
                             <thead class="bg-slate-50">
                                 <tr>
                                     <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Kelompok</th>
@@ -113,10 +113,10 @@
                                     <tr class="hover:bg-slate-50">
                                         <td class="px-4 py-2.5 text-xs font-semibold text-slate-800">{{ $detail['kelompok'] }}</td>
                                         <td class="px-3 py-2.5 text-center font-bold text-slate-900">#{{ $detail['peringkat'] }}</td>
-                                        <td class="px-4 py-2.5">
+                                        <th scope="row" class="px-4 py-2.5 text-left font-normal">
                                             <div class="font-medium text-slate-900">{{ $detail['instansi'] }}</div>
                                             <div class="text-xs text-slate-700">{{ $detail['wilayah_kode'] }}, {{ $detail['url'] }}</div>
-                                        </td>
+                                        </th>
                                         <td class="px-3 py-2.5 text-right text-slate-900">{{ NumberFormatter::format($detail['ia']) }}</td>
                                         <td class="px-3 py-2.5 text-right text-slate-900">{{ NumberFormatter::format($detail['ip']) }}</td>
                                         <td class="px-3 py-2.5 text-right text-slate-900">{{ NumberFormatter::format($detail['iu']) }}</td>

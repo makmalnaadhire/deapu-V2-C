@@ -55,7 +55,7 @@
                 </div>
 
                 @if ($website->status === 'gagal_dimuat')
-                    <div role="alert" class="rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-900">
+                    <div class="rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-900">
                         <strong>Situs Berstatus Gagal Dimuat:</strong> {{ $website->alasan_status ?? 'Tidak dapat diakses saat pengujian.' }}
                         @if ($website->tanggal_cek)
                             (Tanggal cek: {{ $website->tanggal_cek->format('d/m/Y') }}).
@@ -101,9 +101,9 @@
                     <h2 class="text-base font-bold text-slate-900">Metrik Performa Lighthouse (Median per Halaman &amp; Perangkat)</h2>
                     <p class="mt-0.5 text-xs text-slate-700">Ambang LCP (Largest Contentful Paint) ideal Google Core Web Vitals adalah <strong>&le; 2,5 detik</strong>.</p>
                 </div>
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-situs-show-1">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
-                        <caption class="sr-only">Tabel median metrik Lighthouse per halaman dan perangkat</caption>
+                        <caption id="tabel-situs-show-1" class="sr-only">Tabel median metrik Lighthouse per halaman dan perangkat</caption>
                         <thead class="bg-slate-50">
                             <tr>
                                 <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Halaman</th>
@@ -173,9 +173,9 @@
                             </div>
                         </div>
 
-                        <div class="overflow-x-auto">
+                        <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-situs-show-2-{{ $page->id }}">
                             <table class="min-w-full divide-y divide-slate-200 text-sm">
-                                <caption class="sr-only">Daftar masalah unik aksesibilitas pada halaman {{ $page->url }}</caption>
+                                <caption id="tabel-situs-show-2-{{ $page->id }}" class="sr-only">Daftar masalah unik aksesibilitas pada halaman {{ $page->url }}</caption>
                                 <thead class="bg-white">
                                     <tr>
                                         <th scope="col" class="px-4 py-2.5 text-left font-semibold text-slate-800">Kriteria WCAG</th>

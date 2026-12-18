@@ -17,7 +17,7 @@
             @endif
 
             @if ($errors->any())
-                <div role="alert" class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900">
+                <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900">
                     <ul class="list-disc list-inside space-y-1">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -43,7 +43,7 @@
             </div>
 
             @if ($incompleteWebsites->isNotEmpty())
-                <div role="alert" class="rounded-lg border border-amber-400 bg-amber-50 p-4 text-sm text-amber-950 space-y-2">
+                <div class="rounded-lg border border-amber-400 bg-amber-50 p-4 text-sm text-amber-950 space-y-2">
                     <p class="font-bold">Peringatan Kelengkapan 5 Halaman (Tidak Memblokir Snapshot):</p>
                     <p>Situs aktif berikut memiliki kurang dari 5 halaman standar evaluasi (1 beranda + 4 layanan):</p>
                     <ul class="list-disc list-inside space-y-1">
@@ -94,9 +94,9 @@
                 <div class="px-6 py-4 border-b border-slate-200">
                     <h2 class="text-base font-bold text-slate-900">Riwayat Snapshot Tersimpan</h2>
                 </div>
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-snapshot-index-1">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
-                        <caption class="sr-only">Daftar riwayat snapshot evaluasi DEAPU</caption>
+                        <caption id="tabel-snapshot-index-1" class="sr-only">Daftar riwayat snapshot evaluasi DEAPU</caption>
                         <thead class="bg-slate-50">
                             <tr>
                                 <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Nama Snapshot</th>
@@ -120,6 +120,7 @@
                                             <a href="{{ route('dashboard', ['snapshot_id' => $snap->id]) }}" class="px-3 py-1.5 rounded-md border border-blue-700 text-xs font-semibold text-blue-900 hover:bg-blue-50">Dasbor</a>
                                             <a href="{{ route('prioritas.index', ['snapshot_id' => $snap->id]) }}" class="px-3 py-1.5 rounded-md border border-slate-400 text-xs font-semibold text-slate-800 hover:bg-slate-100">Peringkat</a>
                                             <button type="button"
+                                                    aria-label="Hapus snapshot {{ $snap->nama }}"
                                                     x-data
                                                     @click="$dispatch('open-confirm-delete', { modal: 'confirm-delete-snapshot', action: @js(route('snapshot.destroy', $snap)), name: @js($snap->nama) })"
                                                     class="px-3 py-1.5 rounded-control border border-fail/30 bg-fail-bg text-xs font-medium text-fail hover:bg-fail hover:text-paper transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">

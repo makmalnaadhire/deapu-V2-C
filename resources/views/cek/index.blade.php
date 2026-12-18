@@ -197,9 +197,9 @@
             </div>
         @else
             <div class="bg-paper border border-hairline rounded-card overflow-hidden">
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-cek-index-1">
                     <table class="min-w-full divide-y divide-hairline text-sm">
-                        <caption class="sr-only">Daftar 5 pemindaian URL terakhir pada sesi peramban saat ini</caption>
+                        <caption id="tabel-cek-index-1" class="sr-only">Daftar 5 pemindaian URL terakhir pada sesi peramban saat ini</caption>
                         <thead class="bg-surface-alt border-b border-hairline text-xs uppercase tracking-wider text-mid-gray">
                             <tr>
                                 <th scope="col" class="px-4 py-3 text-left font-medium">Alamat URL</th>

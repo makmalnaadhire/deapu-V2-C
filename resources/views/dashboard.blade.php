@@ -116,23 +116,26 @@
                 <div class="bg-paper border border-hairline rounded-card p-5">
                     <p class="text-xs font-medium uppercase tracking-wider text-mid-gray">Distribusi Tingkatan</p>
                     <div class="mt-2 flex flex-wrap gap-1.5 text-xs font-medium tabular-nums">
-                        <span class="inline-flex items-center gap-1 rounded-control border border-fail bg-fail-bg text-fail px-2 py-0.5" title="Tingkatan 1: Sangat Mendesak">
+                        <span class="inline-flex items-center gap-1 rounded-control border border-fail bg-fail-bg text-fail px-2 py-0.5">
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                             </svg>
-                            <span>T1: {{ $tierDistribution[1] }}</span>
+                            <span aria-hidden="true">T1: {{ $tierDistribution[1] }}</span>
+                            <span class="sr-only">Tingkatan 1 Sangat Mendesak: {{ $tierDistribution[1] }} situs</span>
                         </span>
-                        <span class="inline-flex items-center gap-1 rounded-control border border-warning bg-warning-bg text-warning px-2 py-0.5" title="Tingkatan 2: Menengah">
+                        <span class="inline-flex items-center gap-1 rounded-control border border-warning bg-warning-bg text-warning px-2 py-0.5">
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                             </svg>
-                            <span>T2: {{ $tierDistribution[2] }}</span>
+                            <span aria-hidden="true">T2: {{ $tierDistribution[2] }}</span>
+                            <span class="sr-only">Tingkatan 2 Menengah: {{ $tierDistribution[2] }} situs</span>
                         </span>
-                        <span class="inline-flex items-center gap-1 rounded-control border border-pass bg-pass-bg text-pass px-2 py-0.5" title="Tingkatan 3: Pemeliharaan">
+                        <span class="inline-flex items-center gap-1 rounded-control border border-pass bg-pass-bg text-pass px-2 py-0.5">
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                            <span>T3: {{ $tierDistribution[3] }}</span>
+                            <span aria-hidden="true">T3: {{ $tierDistribution[3] }}</span>
+                            <span class="sr-only">Tingkatan 3 Pemeliharaan: {{ $tierDistribution[3] }} situs</span>
                         </span>
                     </div>
                 </div>
@@ -173,11 +176,11 @@
                         <tbody class="divide-y divide-hairline bg-paper text-ink">
                             @forelse ($ippChartRows as $row)
                                 <tr class="hover:bg-surface-alt transition">
-                                    <td class="px-4 py-2.5 font-medium text-ink">
+                                    <th scope="row" class="px-4 py-2.5 text-left font-medium text-ink">
                                         <a href="{{ route('situs.show', ['website' => $row['website_id'], 'snapshot_id' => $activeSnapshot->id]) }}" class="text-ink underline underline-offset-4 decoration-mid-gray hover:decoration-ink rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                                             {{ $row['label'] }}
                                         </a>
-                                    </td>
+                                    </th>
                                     <td class="px-4 py-2.5 text-mid-gray">{{ $row['wilayah'] }}</td>
                                     <td class="px-4 py-2.5 text-mid-gray">{{ $row['jenis_ipp'] }}</td>
                                     <td class="px-4 py-2.5 text-right font-semibold text-ink tabular-nums">{{ $row['ipp_formatted'] }}</td>
@@ -216,7 +219,7 @@
                             <tbody class="divide-y divide-hairline bg-paper text-ink">
                                 @foreach ($regionComparisonRows as $rRow)
                                     <tr class="hover:bg-surface-alt transition">
-                                        <td class="px-3 py-2.5 font-medium text-ink">{{ $rRow['kode'] }}: {{ $rRow['nama'] }}</td>
+                                        <th scope="row" class="px-3 py-2.5 text-left font-medium text-ink">{{ $rRow['kode'] }}: {{ $rRow['nama'] }}</th>
                                         <td class="px-3 py-2.5 text-right text-mid-gray tabular-nums">{{ $rRow['jumlah_situs'] }}</td>
                                         <td class="px-3 py-2.5 text-right text-ink tabular-nums">{{ $rRow['ia_formatted'] }}</td>
                                         <td class="px-3 py-2.5 text-right text-ink tabular-nums">{{ $rRow['ip_formatted'] }}</td>
@@ -249,7 +252,7 @@
                             <tbody class="divide-y divide-hairline bg-paper text-ink">
                                 @forelse ($devicePerformanceRows as $dRow)
                                     <tr class="hover:bg-surface-alt transition">
-                                        <td class="px-3 py-2.5 font-medium text-ink">{{ $dRow['label'] }}</td>
+                                        <th scope="row" class="px-3 py-2.5 text-left font-medium text-ink">{{ $dRow['label'] }}</th>
                                         <td class="px-3 py-2.5 text-right text-ink tabular-nums">{{ $dRow['seluler_formatted'] }}</td>
                                         <td class="px-3 py-2.5 text-right text-ink tabular-nums">{{ $dRow['komputer_formatted'] }}</td>
                                         <td class="px-3 py-2.5 text-right font-semibold text-ink tabular-nums">{{ $dRow['ip_formatted'] }}</td>

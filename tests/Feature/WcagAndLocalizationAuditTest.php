@@ -197,6 +197,53 @@ class WcagAndLocalizationAuditTest extends TestCase
         }
     }
 
+    public function test_tabel_tab_dan_tombol_hapus_dapat_dijangkau_keyboard_dan_bernama_jelas(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $peneliti = User::where('email', 'peneliti@deapu.id')->firstOrFail();
+        app(PriorityService::class)->createSnapshot('Snapshot Tabel', $peneliti->id);
+
+        $routes = ['/dashboard', '/prioritas', '/laporan', '/snapshot', '/statistik', '/verifikasi', '/pengguna', '/kelola/wilayah', '/kelola/instansi', '/kelola/situs'];
+
+        foreach ($routes as $route) {
+            $html = (string) $this->actingAs($peneliti)->get($route)->assertOk()->getContent();
+
+            // Setiap pembungkus tabel bergulir dapat difokus dan berlabel caption (WCAG 2.1.1, 1.3.1)
+            preg_match_all('/<div class="overflow-x-auto[^"]*"([^>]*)>\s*<table/', $html, $wrappers);
+            foreach ($wrappers[1] as $attrs) {
+                $this->assertStringContainsString('tabindex="0"', $attrs, "Rute {$route}: pembungkus tabel harus dapat difokus.");
+                $this->assertMatchesRegularExpression('/role="region" aria-labelledby="([^"]+)"/', $attrs);
+                preg_match('/aria-labelledby="([^"]+)"/', $attrs, $id);
+                $this->assertStringContainsString('<caption id="'.$id[1].'"', $html, "Rute {$route}: label region harus menunjuk caption.");
+            }
+
+            // Tombol hapus menyebut objeknya (WCAG 2.4.6, 4.1.2)
+            if (str_contains($html, "open-confirm-delete")) {
+                $this->assertSame(
+                    substr_count($html, "\$dispatch('open-confirm-delete'"),
+                    preg_match_all('/aria-label="Hapus [^"]+"/', $html),
+                    "Rute {$route}: setiap tombol Hapus wajib memiliki aria-label spesifik."
+                );
+            }
+
+            // Wilayah alert hanya untuk pesan dinamis, bukan peringatan statis
+            $this->assertStringNotContainsString('<div role="alert" class="rounded-lg border border-amber-400', $html);
+        }
+
+        // Tab prioritas memakai tabindex bergilir dan panel dapat difokus (WCAG 2.1.1)
+        $html = (string) $this->actingAs($peneliti)->get('/prioritas')->assertOk()->getContent();
+        $this->assertSame(2, substr_count($html, ':tabindex="tab === '));
+        $this->assertSame(2, preg_match_all('/role="tabpanel"\s+tabindex="0"/', $html));
+        $this->assertStringContainsString('@keydown="pindah($event)"', $html);
+        $this->assertStringContainsString('<th scope="row"', $html);
+
+        // Distribusi tingkatan tidak bergantung pada atribut title (WCAG 1.3.1)
+        $html = (string) $this->actingAs($peneliti)->get('/dashboard')->assertOk()->getContent();
+        $this->assertStringNotContainsString('title="Tingkatan', $html);
+        $this->assertStringContainsString('<span class="sr-only">Tingkatan 1 Sangat Mendesak:', $html);
+        $this->assertGreaterThanOrEqual(3, substr_count($html, '<th scope="row"'));
+    }
+
     private function makeScan(array $overrides = []): PublicScan
     {
         return PublicScan::create(array_merge([

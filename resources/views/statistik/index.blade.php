@@ -99,9 +99,9 @@
                 <div class="px-6 py-4 border-b border-slate-200">
                     <h2 id="judul-kw" class="text-base font-bold text-slate-900">3. Uji Kruskal-Wallis H (Perbandingan Antar 4 Wilayah: PPU, KUKAR, BPN, SMD)</h2>
                 </div>
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-statistik-index-1">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
-                        <caption class="sr-only">Tabel hasil uji Kruskal-Wallis antar 4 wilayah penyangga IKN</caption>
+                        <caption id="tabel-statistik-index-1" class="sr-only">Tabel hasil uji Kruskal-Wallis antar 4 wilayah penyangga IKN</caption>
                         <thead class="bg-slate-50">
                             <tr>
                                 <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Variabel Indeks</th>
@@ -134,14 +134,14 @@
                 <div class="px-6 py-4 border-b border-slate-200 space-y-2">
                     <h2 id="judul-spearman" class="text-base font-bold text-slate-900">4. Korelasi Peringkat Spearman (Indeks Teknis vs Indeks Usability)</h2>
                     @if ($spearman['ia_vs_iu']['peringatan_sampel_kecil'])
-                        <div role="alert" class="rounded-md border border-amber-400 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">
+                        <div class="rounded-md border border-amber-400 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">
                             {{ $spearman['ia_vs_iu']['peringatan_sampel_kecil'] }}
                         </div>
                     @endif
                 </div>
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-statistik-index-2">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
-                        <caption class="sr-only">Tabel hasil korelasi Spearman antara indeks teknis dan usability</caption>
+                        <caption id="tabel-statistik-index-2" class="sr-only">Tabel hasil korelasi Spearman antara indeks teknis dan usability</caption>
                         <thead class="bg-slate-50">
                             <tr>
                                 <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Pasangan Variabel</th>
@@ -193,9 +193,9 @@
                             </div>
                         </div>
 
-                        <div class="overflow-x-auto max-h-96">
+                        <div class="overflow-x-auto max-h-96 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-statistik-index-3-{{ $loop->index }}">
                             <table class="min-w-full divide-y divide-slate-200 text-xs">
-                                <caption class="sr-only">Tabel korelasi butir-total {{ $instrument['title'] }}</caption>
+                                <caption id="tabel-statistik-index-3-{{ $loop->index }}" class="sr-only">Tabel korelasi butir-total {{ $instrument['title'] }}</caption>
                                 <thead class="bg-slate-50">
                                     <tr>
                                         <th scope="col" class="px-3 py-2 text-left font-semibold text-slate-800">Butir</th>

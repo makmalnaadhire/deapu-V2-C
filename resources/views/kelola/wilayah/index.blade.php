@@ -23,9 +23,9 @@
             @endif
 
             <section aria-label="Tabel daftar wilayah" class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-kelola-wilayah-index-1">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
-                        <caption class="sr-only">Daftar wilayah penyangga IKN</caption>
+                        <caption id="tabel-kelola-wilayah-index-1" class="sr-only">Daftar wilayah penyangga IKN</caption>
                         <thead class="bg-slate-50">
                             <tr>
                                 <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Kode</th>
@@ -44,11 +44,12 @@
                                     <td class="px-4 py-3 text-right text-slate-800">{{ $region->websites_count }}</td>
                                     <td class="px-4 py-3 text-right whitespace-nowrap">
                                         <div class="inline-flex items-center gap-2">
-                                            <a href="{{ route('kelola.wilayah.edit', $region) }}"
+                                            <a href="{{ route('kelola.wilayah.edit', $region) }}" aria-label="Ubah wilayah {{ $region->nama }}"
                                                class="px-3 py-1.5 rounded-md border border-slate-400 text-xs font-semibold text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
                                                 Ubah
                                             </a>
                                             <button type="button"
+                                                    aria-label="Hapus wilayah {{ $region->nama }}"
                                                     x-data
                                                     @click="$dispatch('open-confirm-delete', { modal: 'confirm-delete-wilayah', action: @js(route('kelola.wilayah.destroy', $region)), name: @js($region->kode.' - '.$region->nama) })"
                                                     class="px-3 py-1.5 rounded-control border border-fail/30 bg-fail-bg text-xs font-medium text-fail hover:bg-fail hover:text-paper transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">

@@ -31,7 +31,13 @@
         <canvas id="{{ $id }}" role="img" aria-label="{{ $title }}"></canvas>
     </div>
 
-    <div id="tabel-{{ $id }}" x-show="showTable" x-cloak class="overflow-x-auto bg-paper border border-hairline rounded-card">
+    <div id="tabel-{{ $id }}"
+         x-show="showTable"
+         x-cloak
+         tabindex="0"
+         role="region"
+         aria-label="Tabel data {{ $title }}"
+         class="overflow-x-auto bg-paper border border-hairline rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
         {{ $slot }}
     </div>
 </section>

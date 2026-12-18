@@ -134,9 +134,9 @@
                             <h2 class="text-base font-bold text-slate-900">Hasil Simulasi Peringkat Portal Utama (Tanpa Muat Ulang)</h2>
                             <p class="text-xs text-slate-700">Δ Peringkat = Peringkat Awal − Peringkat Simulasi (positif berarti prioritas perbaikan naik).</p>
                         </div>
-                        <div class="overflow-x-auto">
+                        <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-simulasi-index-1">
                             <table class="min-w-full divide-y divide-slate-200 text-sm">
-                                <caption class="sr-only">Tabel hasil simulasi bobot IPP dan pergeseran peringkat portal utama</caption>
+                                <caption id="tabel-simulasi-index-1" class="sr-only">Tabel hasil simulasi bobot IPP dan pergeseran peringkat portal utama</caption>
                                 <thead class="bg-slate-50">
                                     <tr>
                                         <th scope="col" class="px-4 py-3 text-center font-semibold text-slate-800">Peringkat Simulasi</th>

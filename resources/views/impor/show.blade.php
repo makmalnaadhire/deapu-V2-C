@@ -45,7 +45,7 @@
             @endif
 
             @if (session('import_warnings') && count(session('import_warnings')) > 0)
-                <div role="alert" class="rounded-lg border border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                <div class="rounded-lg border border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-950">
                     <p class="font-semibold">Peringatan Impor:</p>
                     <ul class="mt-1 list-disc list-inside space-y-1">
                         @foreach (session('import_warnings') as $warning)
@@ -131,7 +131,7 @@
                     </div>
 
                     @if (! empty($preview['warnings']))
-                        <div role="alert" class="rounded-lg border border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                        <div class="rounded-lg border border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-950">
                             <p class="font-semibold">Peringatan Validasi:</p>
                             <ul class="mt-1 list-disc list-inside space-y-1">
                                 @foreach ($preview['warnings'] as $warning)
@@ -144,9 +144,9 @@
                     @if (! empty($preview['rejected_rows']))
                         <div>
                             <h3 class="text-sm font-bold text-red-900 mb-2">Rincian Baris Ditolak ({{ count($preview['rejected_rows']) }})</h3>
-                            <div class="overflow-x-auto border border-red-200 rounded-lg">
+                            <div class="overflow-x-auto border border-red-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-impor-show-1">
                                 <table class="min-w-full divide-y divide-red-200 text-sm">
-                                    <caption class="sr-only">Daftar baris CSV yang ditolak beserta alasan validasi</caption>
+                                    <caption id="tabel-impor-show-1" class="sr-only">Daftar baris CSV yang ditolak beserta alasan validasi</caption>
                                     <thead class="bg-red-50">
                                         <tr>
                                             <th scope="col" class="px-4 py-2 text-left font-semibold text-red-900">Baris CSV</th>
@@ -171,9 +171,9 @@
                     @if (! empty($preview['valid_rows']))
                         <div>
                             <h3 class="text-sm font-bold text-slate-900 mb-2">Cuplikan Baris Valid (Maks. 20 Baris Pertama)</h3>
-                            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                            <div class="overflow-x-auto border border-slate-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-impor-show-2">
                                 <table class="min-w-full divide-y divide-slate-200 text-xs">
-                                    <caption class="sr-only">Cuplikan baris CSV yang lolos validasi</caption>
+                                    <caption id="tabel-impor-show-2" class="sr-only">Cuplikan baris CSV yang lolos validasi</caption>
                                     <thead class="bg-slate-50">
                                         <tr>
                                             <th scope="col" class="px-3 py-2 text-left font-semibold text-slate-800">Baris</th>
@@ -241,9 +241,9 @@
                     <div class="px-6 py-4 border-b border-slate-200">
                         <h2 class="text-base font-bold text-slate-900">Riwayat Impor Audit Terakhir</h2>
                     </div>
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-impor-show-3">
                         <table class="min-w-full divide-y divide-slate-200 text-sm">
-                            <caption class="sr-only">Daftar riwayat impor berkas audit aksesibilitas</caption>
+                            <caption id="tabel-impor-show-3" class="sr-only">Daftar riwayat impor berkas audit aksesibilitas</caption>
                             <thead class="bg-slate-50">
                                 <tr>
                                     <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Berkas</th>
