@@ -59,7 +59,7 @@
                                    value="1"
                                    @checked(old('persetujuan'))
                                    required
-                                   class="mt-1 h-5 w-5 rounded border-slate-500 text-blue-800 focus:ring-2 focus:ring-blue-700">
+                                   class="mt-1 h-5 w-5 rounded border-control text-blue-800 focus:ring-2 focus:ring-blue-700">
                             <span class="text-sm font-semibold text-slate-900">
                                 Saya telah membaca informasi di atas dan setuju berpartisipasi secara sukarela dalam survei anonim ini.
                             </span>

@@ -54,7 +54,7 @@
                                    max="2000000000"
                                    x-model="seedValue"
                                    placeholder="Otomatis bila kosong"
-                                   class="mt-1 block w-48 rounded-control border border-hairline bg-paper text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                   class="mt-1 block w-48 rounded-control border border-control bg-paper text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                         </div>
                         <button type="button"
                                 @click="$dispatch('open-modal', 'confirm-generate-verification')"
@@ -188,7 +188,7 @@
                 <form method="GET" action="{{ route('verifikasi.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
                     <div>
                         <label for="alat" class="block text-sm font-semibold text-slate-800">Filter Alat Sampel</label>
-                        <select id="alat" name="alat" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="alat" name="alat" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                             <option value="">Semua Alat</option>
                             <option value="axe" @selected(request('alat') === 'axe')>axe DevTools</option>
                             <option value="wave" @selected(request('alat') === 'wave')>WAVE</option>
@@ -197,7 +197,7 @@
                     </div>
                     <div>
                         <label for="hasil" class="block text-sm font-semibold text-slate-800">Filter Status Hasil</label>
-                        <select id="hasil" name="hasil" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="hasil" name="hasil" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                             <option value="">Semua Status</option>
                             <option value="menunggu" @selected(request('hasil') === 'menunggu')>Menunggu</option>
                             <option value="benar_masalah" @selected(request('hasil') === 'benar_masalah')>Benar Masalah</option>
@@ -249,7 +249,7 @@
                                             <div class="flex flex-col sm:flex-row gap-2">
                                                 <div class="flex-1">
                                                     <label for="hasil-{{ $ver->id }}" class="sr-only">Hasil verifikasi sampel {{ $ver->id }}</label>
-                                                    <select id="hasil-{{ $ver->id }}" name="hasil" class="block w-full rounded-md border-slate-400 text-xs font-semibold text-slate-900">
+                                                    <select id="hasil-{{ $ver->id }}" name="hasil" class="block w-full rounded-md border-control text-xs font-semibold text-slate-900">
                                                         <option value="menunggu" @selected($ver->hasil === 'menunggu')>Menunggu</option>
                                                         <option value="benar_masalah" @selected($ver->hasil === 'benar_masalah')>Benar Masalah (True Positive)</option>
                                                         <option value="positif_palsu" @selected($ver->hasil === 'positif_palsu')>Positif Palsu (False Positive)</option>
@@ -266,7 +266,7 @@
                                                        type="text"
                                                        value="{{ $ver->catatan }}"
                                                        placeholder="Catatan pemeriksaan elemen DOM / visual..."
-                                                       class="block w-full rounded-md border-slate-400 text-xs text-slate-900">
+                                                       class="block w-full rounded-md border-control text-xs text-slate-900">
                                             </div>
                                         </form>
                                     </td>

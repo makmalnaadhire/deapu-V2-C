@@ -73,7 +73,7 @@
                                type="text"
                                required
                                value="{{ old('nama', 'Snapshot Evaluasi '.now()->format('d/m/Y H:i')) }}"
-                               class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900 focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
+                               class="mt-1 block w-full rounded-md border-control text-sm text-slate-900 focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
                     </div>
                     <button type="submit"
                             class="px-5 py-2.5 bg-blue-800 text-white text-sm font-semibold rounded-md hover:bg-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 whitespace-nowrap">

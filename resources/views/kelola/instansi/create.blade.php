@@ -13,7 +13,7 @@
                     @csrf
                     <div>
                         <label for="region_id" class="block text-sm font-semibold text-slate-800">Wilayah</label>
-                        <select id="region_id" name="region_id" required class="mt-1 block w-full rounded-md border-slate-400 text-slate-900">
+                        <select id="region_id" name="region_id" required class="mt-1 block w-full rounded-md border-control text-slate-900">
                             <option value="">-- Pilih Wilayah --</option>
                             @foreach ($regions as $region)
                                 <option value="{{ $region->id }}" @selected((string) old('region_id') === (string) $region->id)>{{ $region->kode }}: {{ $region->nama }}</option>
@@ -25,14 +25,14 @@
                     </div>
                     <div>
                         <label for="nama" class="block text-sm font-semibold text-slate-800">Nama Instansi</label>
-                        <input id="nama" name="nama" type="text" value="{{ old('nama') }}" required class="mt-1 block w-full rounded-md border-slate-400 text-slate-900">
+                        <input id="nama" name="nama" type="text" value="{{ old('nama') }}" required class="mt-1 block w-full rounded-md border-control text-slate-900">
                         @error('nama')
                             <p class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
                         @enderror
                     </div>
                     <div>
                         <label for="jenis" class="block text-sm font-semibold text-slate-800">Jenis Instansi</label>
-                        <select id="jenis" name="jenis" required class="mt-1 block w-full rounded-md border-slate-400 text-slate-900">
+                        <select id="jenis" name="jenis" required class="mt-1 block w-full rounded-md border-control text-slate-900">
                             <option value="pemda" @selected(old('jenis') === 'pemda')>Pemerintah Daerah</option>
                             <option value="perangkat_daerah" @selected(old('jenis', 'perangkat_daerah') === 'perangkat_daerah')>Perangkat Daerah</option>
                         </select>

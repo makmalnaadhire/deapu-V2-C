@@ -31,7 +31,7 @@
                 <section aria-label="Pemilih snapshot statistik" class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
                     <form method="GET" action="{{ route('statistik.index') }}" class="flex flex-wrap items-center gap-3">
                         <label for="snapshot_id" class="text-sm font-semibold text-slate-800">Snapshot Evaluasi:</label>
-                        <select id="snapshot_id" name="snapshot_id" onchange="this.form.submit()" class="rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="snapshot_id" name="snapshot_id" onchange="this.form.submit()" class="rounded-md border-control text-sm text-slate-900">
                             @foreach ($snapshots as $snap)
                                 <option value="{{ $snap->id }}" @selected($activeSnapshot && $activeSnapshot->id === $snap->id)>{{ $snap->nama }}</option>
                             @endforeach

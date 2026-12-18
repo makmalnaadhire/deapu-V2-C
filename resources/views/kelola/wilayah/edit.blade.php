@@ -16,7 +16,7 @@
                         <label for="kode" class="block text-sm font-semibold text-slate-800">Kode Wilayah</label>
                         <input id="kode" name="kode" type="text" value="{{ old('kode', $region->kode) }}" required maxlength="20"
                                @error('kode') aria-invalid="true" aria-describedby="kode-error" @enderror
-                               class="mt-1 block w-full rounded-md border-slate-400 text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
+                               class="mt-1 block w-full rounded-md border-control text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
                         @error('kode')
                             <p id="kode-error" class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
                         @enderror
@@ -25,7 +25,7 @@
                         <label for="nama" class="block text-sm font-semibold text-slate-800">Nama Wilayah</label>
                         <input id="nama" name="nama" type="text" value="{{ old('nama', $region->nama) }}" required
                                @error('nama') aria-invalid="true" aria-describedby="nama-error" @enderror
-                               class="mt-1 block w-full rounded-md border-slate-400 text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
+                               class="mt-1 block w-full rounded-md border-control text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
                         @error('nama')
                             <p id="nama-error" class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
                         @enderror

@@ -80,7 +80,7 @@
                                type="file"
                                accept=".csv,text/csv"
                                required
-                               class="mt-1 block w-full text-sm text-slate-900 file:me-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-900 hover:file:bg-blue-100 border border-slate-400 rounded-md p-1.5">
+                               class="mt-1 block w-full text-sm text-slate-900 file:me-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-900 hover:file:bg-blue-100 border border-control rounded-md p-1.5">
                     </div>
                     <button type="submit" class="px-5 py-2.5 bg-blue-800 text-white text-sm font-semibold rounded-md hover:bg-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">
                         Periksa &amp; Pratinjau

@@ -26,7 +26,7 @@
                 <form method="GET" action="{{ route('kelola.halaman.index') }}" class="flex flex-col sm:flex-row gap-4 items-end">
                     <div class="flex-1 w-full">
                         <label for="website_id" class="block text-sm font-semibold text-slate-800">Filter Situs</label>
-                        <select id="website_id" name="website_id" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="website_id" name="website_id" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                             <option value="">Semua Situs</option>
                             @foreach ($websites as $site)
                                 <option value="{{ $site->id }}" @selected((string) request('website_id') === (string) $site->id)>

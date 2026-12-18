@@ -31,7 +31,7 @@
                 <form method="GET" action="{{ route('dashboard') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
                     <div>
                         <label for="snapshot_id" class="block text-sm font-medium text-ink">Snapshot Aktif</label>
-                        <select id="snapshot_id" name="snapshot_id" class="mt-1.5 block w-full bg-paper text-ink border border-hairline rounded-control px-3 py-2 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                        <select id="snapshot_id" name="snapshot_id" class="mt-1.5 block w-full bg-paper text-ink border border-control rounded-control px-3 py-2 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                             @forelse ($snapshots as $snap)
                                 <option value="{{ $snap->id }}" @selected($activeSnapshot && $activeSnapshot->id === $snap->id)>
                                     {{ $snap->nama }}
@@ -43,7 +43,7 @@
                     </div>
                     <div>
                         <label for="region_id" class="block text-sm font-medium text-ink">Wilayah</label>
-                        <select id="region_id" name="region_id" class="mt-1.5 block w-full bg-paper text-ink border border-hairline rounded-control px-3 py-2 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                        <select id="region_id" name="region_id" class="mt-1.5 block w-full bg-paper text-ink border border-control rounded-control px-3 py-2 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                             <option value="">Semua 4 Wilayah</option>
                             @foreach ($regions as $region)
                                 <option value="{{ $region->id }}" @selected($filterRegionId === $region->id)>{{ $region->kode }}: {{ $region->nama }}</option>
@@ -52,7 +52,7 @@
                     </div>
                     <div>
                         <label for="jenis" class="block text-sm font-medium text-ink">Jenis Situs</label>
-                        <select id="jenis" name="jenis" class="mt-1.5 block w-full bg-paper text-ink border border-hairline rounded-control px-3 py-2 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                        <select id="jenis" name="jenis" class="mt-1.5 block w-full bg-paper text-ink border border-control rounded-control px-3 py-2 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                             <option value="">Semua Jenis</option>
                             <option value="portal_utama" @selected($filterJenis === 'portal_utama')>Portal Utama (IPP Penuh)</option>
                             <option value="perangkat_daerah" @selected($filterJenis === 'perangkat_daerah')>Perangkat Daerah (IPP Teknis)</option>
@@ -60,7 +60,7 @@
                     </div>
                     <div>
                         <label for="tingkatan" class="block text-sm font-medium text-ink">Tingkatan Prioritas</label>
-                        <select id="tingkatan" name="tingkatan" class="mt-1.5 block w-full bg-paper text-ink border border-hairline rounded-control px-3 py-2 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                        <select id="tingkatan" name="tingkatan" class="mt-1.5 block w-full bg-paper text-ink border border-control rounded-control px-3 py-2 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                             <option value="">Semua Tingkatan</option>
                             <option value="1" @selected($filterTingkatan === 1)>Tingkatan 1: Sangat Mendesak</option>
                             <option value="2" @selected($filterTingkatan === 2)>Tingkatan 2: Menengah</option>

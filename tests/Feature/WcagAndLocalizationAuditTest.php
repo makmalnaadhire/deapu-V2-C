@@ -112,7 +112,14 @@ class WcagAndLocalizationAuditTest extends TestCase
         // 4. Tidak ada karakter em dash pada teks antarmuka maupun <title> (antislop R-02)
         $this->assertStringNotContainsString('—', $html, "Rute {$route} tidak boleh memuat karakter em dash.");
 
-        // 5. Struktur heading berurutan (wajib ada h1 dan tidak boleh melompat level seperti h1 -> h3)
+        // 5. Batas kontrol form wajib memakai token border-control (>= 3:1), bukan hairline/slate pucat (WCAG 1.4.11)
+        $this->assertDoesNotMatchRegularExpression(
+            '/<(?:input|select|textarea)\b[^>]*\bborder-(?:hairline|slate-[345]00)\b/',
+            $html,
+            "Rute {$route} memiliki kontrol form dengan batas kontras rendah."
+        );
+
+        // 6. Struktur heading berurutan (wajib ada h1 dan tidak boleh melompat level seperti h1 -> h3)
         preg_match_all('/<h([1-6])\b/i', $html, $matches);
         $levels = array_map('intval', $matches[1]);
         $this->assertNotEmpty($levels, "Rute {$route} harus memiliki minimal satu heading.");

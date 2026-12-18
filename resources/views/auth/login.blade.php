@@ -47,7 +47,7 @@
                 <input id="remember_me"
                        type="checkbox"
                        name="remember"
-                       class="rounded-control border-hairline text-ink focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                       class="rounded-control border-control text-ink focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                 <span class="ms-2 text-sm text-mid-gray">Ingat saya di perangkat ini</span>
             </label>
         </div>

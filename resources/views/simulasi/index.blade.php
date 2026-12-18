@@ -10,7 +10,7 @@
             @if ($snapshots->isNotEmpty())
                 <form method="GET" action="{{ route('simulasi.index') }}" class="flex items-center gap-2">
                     <label for="snapshot_id" class="text-xs font-semibold text-slate-800">Snapshot Dasar:</label>
-                    <select id="snapshot_id" name="snapshot_id" onchange="this.form.submit()" class="rounded-md border-slate-400 text-sm text-slate-900">
+                    <select id="snapshot_id" name="snapshot_id" onchange="this.form.submit()" class="rounded-md border-control text-sm text-slate-900">
                         @foreach ($snapshots as $snap)
                             <option value="{{ $snap->id }}" @selected($activeSnapshot && $activeSnapshot->id === $snap->id)>{{ $snap->nama }}</option>
                         @endforeach

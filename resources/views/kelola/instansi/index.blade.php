@@ -27,11 +27,11 @@
                     <div>
                         <label for="cari" class="block text-sm font-semibold text-slate-800">Cari Nama Instansi</label>
                         <input id="cari" name="cari" type="search" value="{{ request('cari') }}" placeholder="Contoh: Dinas Kesehatan"
-                               class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                               class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                     </div>
                     <div>
                         <label for="region_id" class="block text-sm font-semibold text-slate-800">Wilayah</label>
-                        <select id="region_id" name="region_id" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="region_id" name="region_id" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                             <option value="">Semua Wilayah</option>
                             @foreach ($regions as $region)
                                 <option value="{{ $region->id }}" @selected((string) request('region_id') === (string) $region->id)>{{ $region->kode }}: {{ $region->nama }}</option>
@@ -40,7 +40,7 @@
                     </div>
                     <div>
                         <label for="jenis" class="block text-sm font-semibold text-slate-800">Jenis Instansi</label>
-                        <select id="jenis" name="jenis" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="jenis" name="jenis" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                             <option value="">Semua Jenis</option>
                             <option value="pemda" @selected(request('jenis') === 'pemda')>Pemerintah Daerah</option>
                             <option value="perangkat_daerah" @selected(request('jenis') === 'perangkat_daerah')>Perangkat Daerah</option>

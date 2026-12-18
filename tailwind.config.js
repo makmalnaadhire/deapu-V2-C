@@ -23,6 +23,7 @@ export default {
                 'ink-soft': 'var(--color-ink-soft)',
                 'mid-gray': 'var(--color-mid-gray)',
                 hairline: 'var(--color-hairline)',
+                control: 'var(--color-control-border)',
                 pass: {
                     DEFAULT: 'var(--color-pass)',
                     bg: 'var(--color-pass-bg)',

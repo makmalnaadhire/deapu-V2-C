@@ -26,7 +26,7 @@
                     <input type="hidden" name="tab" value="{{ $activeTab }}">
                     <div>
                         <label for="snapshot_id" class="block text-sm font-semibold text-slate-800">Snapshot Aktif</label>
-                        <select id="snapshot_id" name="snapshot_id" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="snapshot_id" name="snapshot_id" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                             @forelse ($snapshots as $snap)
                                 <option value="{{ $snap->id }}" @selected($activeSnapshot && $activeSnapshot->id === $snap->id)>{{ $snap->nama }}</option>
                             @empty
@@ -36,7 +36,7 @@
                     </div>
                     <div>
                         <label for="region_id" class="block text-sm font-semibold text-slate-800">Wilayah</label>
-                        <select id="region_id" name="region_id" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="region_id" name="region_id" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                             <option value="">Semua Wilayah</option>
                             @foreach ($regions as $region)
                                 <option value="{{ $region->id }}" @selected($filterRegionId === $region->id)>{{ $region->kode }}: {{ $region->nama }}</option>
@@ -45,7 +45,7 @@
                     </div>
                     <div>
                         <label for="tingkatan" class="block text-sm font-semibold text-slate-800">Tingkatan</label>
-                        <select id="tingkatan" name="tingkatan" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="tingkatan" name="tingkatan" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                             <option value="">Semua Tingkatan</option>
                             <option value="1" @selected($filterTingkatan === 1)>Tingkatan 1: Sangat Mendesak</option>
                             <option value="2" @selected($filterTingkatan === 2)>Tingkatan 2: Menengah</option>

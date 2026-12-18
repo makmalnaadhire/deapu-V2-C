@@ -26,7 +26,7 @@
                                value="{{ old('name', $user->name) }}"
                                required
                                @error('name') aria-invalid="true" aria-describedby="name-error" @enderror
-                               class="mt-1 block w-full rounded-md border-slate-400 text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
+                               class="mt-1 block w-full rounded-md border-control text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
                         @error('name')
                             <p id="name-error" class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
                         @enderror
@@ -40,7 +40,7 @@
                                value="{{ old('email', $user->email) }}"
                                required
                                @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
-                               class="mt-1 block w-full rounded-md border-slate-400 text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
+                               class="mt-1 block w-full rounded-md border-control text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
                         @error('email')
                             <p id="email-error" class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
                         @enderror
@@ -52,7 +52,7 @@
                                 name="role"
                                 required
                                 @error('role') aria-invalid="true" aria-describedby="role-error" @enderror
-                                class="mt-1 block w-full rounded-md border-slate-400 text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
+                                class="mt-1 block w-full rounded-md border-control text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
                             <option value="pengelola" @selected(old('role', $user->role) === 'pengelola')>Pengelola Portal (Hanya Baca & Simulasi)</option>
                             <option value="peneliti" @selected(old('role', $user->role) === 'peneliti')>Peneliti (Akses Penuh)</option>
                         </select>
@@ -68,7 +68,7 @@
                                type="password"
                                autocomplete="new-password"
                                @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
-                               class="mt-1 block w-full rounded-md border-slate-400 text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
+                               class="mt-1 block w-full rounded-md border-control text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
                         <p class="mt-1 text-xs text-slate-700">Kosongkan jika tidak ingin mengganti kata sandi.</p>
                         @error('password')
                             <p id="password-error" class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
@@ -81,7 +81,7 @@
                                name="password_confirmation"
                                type="password"
                                autocomplete="new-password"
-                               class="mt-1 block w-full rounded-md border-slate-400 text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
+                               class="mt-1 block w-full rounded-md border-control text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
                     </div>
 
                     <div>
@@ -92,7 +92,7 @@
                                    type="checkbox"
                                    value="1"
                                    @checked(old('is_active', $user->is_active))
-                                   class="rounded border-slate-400 text-blue-800 shadow-sm focus:ring-blue-700">
+                                   class="rounded border-control text-blue-800 shadow-sm focus:ring-blue-700">
                             <span class="ms-2 text-sm font-medium text-slate-800">Akun aktif (dapat masuk ke sistem)</span>
                         </label>
                         @error('is_active')

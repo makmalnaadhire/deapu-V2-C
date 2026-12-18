@@ -43,14 +43,14 @@
                                type="search"
                                value="{{ request('cari') }}"
                                placeholder="Masukkan nama atau email..."
-                               class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
+                               class="mt-1 block w-full rounded-md border-control text-sm text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
                     </div>
 
                     <div>
                         <label for="peran" class="block text-sm font-semibold text-slate-800">Peran</label>
                         <select id="peran"
                                 name="peran"
-                                class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
+                                class="mt-1 block w-full rounded-md border-control text-sm text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
                             <option value="">Semua Peran</option>
                             <option value="peneliti" @selected(request('peran') === 'peneliti')>Peneliti</option>
                             <option value="pengelola" @selected(request('peran') === 'pengelola')>Pengelola</option>
@@ -61,7 +61,7 @@
                         <label for="status" class="block text-sm font-semibold text-slate-800">Status Akun</label>
                         <select id="status"
                                 name="status"
-                                class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
+                                class="mt-1 block w-full rounded-md border-control text-sm text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
                             <option value="">Semua Status</option>
                             <option value="aktif" @selected(request('status') === 'aktif')>Aktif</option>
                             <option value="nonaktif" @selected(request('status') === 'nonaktif')>Nonaktif</option>

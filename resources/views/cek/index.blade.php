@@ -43,7 +43,7 @@
                                autocomplete="url"
                                placeholder="https://balikpapan.go.id"
                                aria-describedby="bantuan-url-publik"
-                               class="mt-1.5 block w-full min-h-[44px] bg-paper text-ink placeholder:text-mid-gray border border-hairline rounded-control px-3.5 py-2.5 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:bg-canvas disabled:text-mid-gray">
+                               class="mt-1.5 block w-full min-h-[44px] bg-paper text-ink placeholder:text-mid-gray border border-control rounded-control px-3.5 py-2.5 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:bg-canvas disabled:text-mid-gray">
                         <p id="bantuan-url-publik" class="mt-1.5 text-xs text-mid-gray">
                             Masukkan alamat lengkap berawalan <code class="font-mono text-ink">https://</code> atau <code class="font-mono text-ink">http://</code>. Alamat lokal dan jaringan privat ditolak otomatis demi keamanan.
                         </p>
@@ -63,7 +63,7 @@
                                        value="mobile"
                                        x-model="strategy"
                                        :disabled="isScanning"
-                                       class="mt-0.5 border-hairline text-ink focus:ring-ink">
+                                       class="mt-0.5 border-control text-ink focus:ring-ink">
                                 <span class="min-w-0">
                                     <span class="flex items-center gap-1.5 text-sm font-semibold text-ink">
                                         <svg class="w-4 h-4 text-mid-gray shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
@@ -86,7 +86,7 @@
                                        value="desktop"
                                        x-model="strategy"
                                        :disabled="isScanning"
-                                       class="mt-0.5 border-hairline text-ink focus:ring-ink">
+                                       class="mt-0.5 border-control text-ink focus:ring-ink">
                                 <span class="min-w-0">
                                     <span class="flex items-center gap-1.5 text-sm font-semibold text-ink">
                                         <svg class="w-4 h-4 text-mid-gray shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">

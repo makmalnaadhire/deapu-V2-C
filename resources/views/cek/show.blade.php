@@ -576,7 +576,7 @@
                                     <input :id="`cek-mandiri-${item.id}`"
                                            type="checkbox"
                                            x-model="item.checked"
-                                           class="mt-0.5 rounded-control border-hairline text-ink focus:ring-ink">
+                                           class="mt-0.5 rounded-control border-control text-ink focus:ring-ink">
                                     <span class="min-w-0 space-y-1">
                                         <span class="block text-xs font-medium uppercase tracking-wider text-mid-gray" x-text="item.heuristic"></span>
                                         <span class="block text-sm text-ink leading-relaxed" x-text="item.label"></span>

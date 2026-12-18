@@ -37,11 +37,11 @@
                     <div>
                         <label for="cari" class="block text-sm font-semibold text-slate-800">Cari URL / Instansi</label>
                         <input id="cari" name="cari" type="search" value="{{ request('cari') }}" placeholder="Contoh: penajamkab.go.id"
-                               class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                               class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                     </div>
                     <div>
                         <label for="region_id" class="block text-sm font-semibold text-slate-800">Wilayah</label>
-                        <select id="region_id" name="region_id" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="region_id" name="region_id" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                             <option value="">Semua Wilayah</option>
                             @foreach ($regions as $region)
                                 <option value="{{ $region->id }}" @selected((string) request('region_id') === (string) $region->id)>{{ $region->kode }}</option>
@@ -50,7 +50,7 @@
                     </div>
                     <div>
                         <label for="jenis" class="block text-sm font-semibold text-slate-800">Kelompok</label>
-                        <select id="jenis" name="jenis" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="jenis" name="jenis" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                             <option value="">Semua Kelompok</option>
                             <option value="portal_utama" @selected(request('jenis') === 'portal_utama')>Portal Utama</option>
                             <option value="perangkat_daerah" @selected(request('jenis') === 'perangkat_daerah')>Perangkat Daerah</option>
@@ -58,7 +58,7 @@
                     </div>
                     <div>
                         <label for="status" class="block text-sm font-semibold text-slate-800">Status Situs</label>
-                        <select id="status" name="status" class="mt-1 block w-full rounded-md border-slate-400 text-sm text-slate-900">
+                        <select id="status" name="status" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
                             <option value="">Semua Status</option>
                             <option value="aktif" @selected(request('status') === 'aktif')>Aktif</option>
                             <option value="gagal_dimuat" @selected(request('status') === 'gagal_dimuat')>Gagal Dimuat</option>
@@ -138,7 +138,7 @@
                                                     <input type="hidden" name="status" value="gagal_dimuat">
                                                     <label for="alasan-{{ $website->id }}" class="block text-xs font-semibold text-slate-900">Alasan Gagal Dimuat</label>
                                                     <textarea id="alasan-{{ $website->id }}" name="alasan_status" rows="2" required placeholder="Contoh: HTTP 503 / timeout"
-                                                              class="block w-full rounded-md border-slate-400 text-xs text-slate-900"></textarea>
+                                                              class="block w-full rounded-md border-control text-xs text-slate-900"></textarea>
                                                     <div class="flex gap-2">
                                                         <button type="submit" class="px-2.5 py-1 rounded bg-red-700 text-white text-xs font-semibold hover:bg-red-800">Simpan Status</button>
                                                         <button type="button" @click="openGagal = false" class="px-2.5 py-1 rounded border border-slate-400 bg-white text-xs font-semibold text-slate-800">Batal</button>
