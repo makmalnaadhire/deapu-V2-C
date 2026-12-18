@@ -43,8 +43,8 @@
                         </p>
                     </div>
 
-                    <form method="POST" action="{{ route('verifikasi.generate') }}" class="flex flex-col sm:flex-row gap-3 items-end" onsubmit="return confirm('Bangkitkan sampel baru? Antrean sampel sebelumnya akan diganti.');">
-                        @csrf
+                    <div x-data="{ seedValue: @js((string) old('seed', $summary['current_seed'] ?? '')) }"
+                         class="flex flex-col sm:flex-row gap-3 items-end">
                         <div>
                             <label for="seed" class="block text-xs font-semibold text-slate-800">Angka Seed (Opsional)</label>
                             <input id="seed"
@@ -52,14 +52,59 @@
                                    type="number"
                                    min="1"
                                    max="2000000000"
-                                   value="{{ old('seed', $summary['current_seed'] ?? '') }}"
+                                   x-model="seedValue"
                                    placeholder="Otomatis bila kosong"
-                                   class="mt-1 block w-48 rounded-md border-slate-400 text-sm text-slate-900">
+                                   class="mt-1 block w-48 rounded-control border border-hairline bg-paper text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                         </div>
-                        <button type="submit" class="px-4 py-2 bg-blue-800 text-white text-sm font-semibold rounded-md hover:bg-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 whitespace-nowrap">
+                        <button type="button"
+                                @click="$dispatch('open-modal', 'confirm-generate-verification')"
+                                class="min-h-[44px] inline-flex items-center justify-center px-4 py-2 bg-ink text-paper text-sm font-medium rounded-control hover:bg-ink-soft transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 whitespace-nowrap">
                             Bangkitkan Sampel &plusmn;10%
                         </button>
-                    </form>
+
+                        <x-modal name="confirm-generate-verification" maxWidth="md" focusable labelledBy="confirm-generate-verification-title">
+                            <div class="p-6 space-y-5 bg-paper">
+                                <div class="flex items-start gap-3.5">
+                                    <span class="inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-control border border-warning bg-warning-bg text-warning" aria-hidden="true">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                                        </svg>
+                                    </span>
+                                    <div class="min-w-0 space-y-1">
+                                        <h2 id="confirm-generate-verification-title" class="text-lg font-semibold text-ink tracking-tight">
+                                            Konfirmasi Bangkitkan Sampel Verifikasi
+                                        </h2>
+                                        <p class="text-sm text-mid-gray leading-relaxed">
+                                            Antrean sampel verifikasi manual sebelumnya akan diganti dengan sampel baru. Tindakan ini tidak dapat dibatalkan.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="bg-surface-alt border border-hairline rounded-control px-3.5 py-2.5 space-y-1">
+                                    <p class="text-xs font-medium uppercase tracking-wider text-mid-gray">Konfigurasi Seed</p>
+                                    <p class="text-sm font-semibold text-ink tabular-nums" x-text="seedValue ? 'Seed: ' + seedValue : 'Otomatis (acak baru)'"></p>
+                                </div>
+
+                                <form method="POST"
+                                      action="{{ route('verifikasi.generate') }}"
+                                      class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-4 border-t border-hairline">
+                                    @csrf
+                                    <input type="hidden" name="seed" :value="seedValue">
+
+                                    <x-secondary-button type="button"
+                                                        x-on:click="$dispatch('close')"
+                                                        class="min-h-[44px] w-full sm:w-auto">
+                                        Batal
+                                    </x-secondary-button>
+
+                                    <x-danger-button type="submit"
+                                                     class="min-h-[44px] w-full sm:w-auto">
+                                        Ya, Bangkitkan Sampel
+                                    </x-danger-button>
+                                </form>
+                            </div>
+                        </x-modal>
+                    </div>
                 </div>
             </section>
 

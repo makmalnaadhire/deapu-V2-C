@@ -48,13 +48,12 @@
                                                class="px-3 py-1.5 rounded-md border border-slate-400 text-xs font-semibold text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
                                                 Ubah
                                             </a>
-                                            <form method="POST" action="{{ route('kelola.wilayah.destroy', $region) }}" class="inline" onsubmit="return confirm('Hapus wilayah {{ e($region->nama) }} beserta instansi dan situs di bawahnya?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="px-3 py-1.5 rounded-md border border-red-700 text-xs font-semibold text-red-800 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700">
-                                                    Hapus
-                                                </button>
-                                            </form>
+                                            <button type="button"
+                                                    x-data
+                                                    @click="$dispatch('open-confirm-delete', { modal: 'confirm-delete-wilayah', action: @js(route('kelola.wilayah.destroy', $region)), name: @js($region->kode.' - '.$region->nama) })"
+                                                    class="px-3 py-1.5 rounded-control border border-fail/30 bg-fail-bg text-xs font-medium text-fail hover:bg-fail hover:text-paper transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                                Hapus
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -69,4 +68,10 @@
             </section>
         </div>
     </div>
+
+    <x-confirm-delete-modal
+        name="confirm-delete-wilayah"
+        title="Konfirmasi Hapus Wilayah"
+        warning="Seluruh instansi, situs, dan halaman uji yang terhubung ke wilayah ini akan ikut terhapus secara permanen. Tindakan ini tidak dapat dibatalkan."
+    />
 </x-app-layout>

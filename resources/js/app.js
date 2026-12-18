@@ -46,16 +46,300 @@ Alpine.data('deapuSimulation', (initialSites = []) => ({
     },
 
     tierClass(tier) {
-        if (tier === 1) return 'bg-red-100 text-red-900 border-red-300';
-        if (tier === 2) return 'bg-amber-100 text-amber-950 border-amber-300';
-        return 'bg-emerald-100 text-emerald-900 border-emerald-300';
+        if (tier === 1) return 'bg-fail-bg text-fail border-fail';
+        if (tier === 2) return 'bg-warning-bg text-warning border-warning';
+        return 'bg-pass-bg text-pass border-pass';
+    },
+}));
+
+Alpine.data('deapuPublicScanner', (scanEndpoint, csrfToken) => ({
+    url: '',
+    strategy: 'mobile',
+    isScanning: false,
+    elapsedSeconds: 0,
+    timerId: null,
+    errorMessage: '',
+
+    async submitScan() {
+        this.errorMessage = '';
+        const cleanedUrl = this.url.trim();
+
+        if (!cleanedUrl) {
+            this.errorMessage = 'Alamat URL wajib diisi sebelum memulai pemindaian.';
+            const input = document.getElementById('scan-url');
+            if (input) input.focus();
+            return;
+        }
+
+        this.isScanning = true;
+        this.elapsedSeconds = 0;
+        let redirecting = false;
+
+        this.timerId = window.setInterval(() => {
+            this.elapsedSeconds += 1;
+        }, 1000);
+
+        try {
+            const response = await window.fetch(scanEndpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({
+                    url: cleanedUrl,
+                    strategy: this.strategy,
+                }),
+            });
+
+            let payload = null;
+            try {
+                payload = await response.json();
+            } catch {
+                payload = null;
+            }
+
+            if (response.ok && payload && payload.redirect_url) {
+                redirecting = true;
+                window.location.assign(payload.redirect_url);
+                return;
+            }
+
+            if (response.status === 429) {
+                this.errorMessage = 'Batas pemindaian tercapai (maksimal 5 pemindaian setiap 10 menit). Silakan tunggu beberapa menit sebelum mencoba lagi.';
+                return;
+            }
+
+            this.errorMessage = (payload && payload.message)
+                ? payload.message
+                : 'Pemindaian gagal diproses. Pastikan alamat URL diawali http:// atau https:// dan dapat diakses publik.';
+        } catch {
+            this.errorMessage = 'Sambungan ke peladen terputus saat memindai URL. Periksa koneksi jaringan Anda lalu coba kembali.';
+        } finally {
+            if (!redirecting) {
+                if (this.timerId) {
+                    window.clearInterval(this.timerId);
+                    this.timerId = null;
+                }
+                this.isScanning = false;
+            }
+        }
+    },
+
+    progressPercent() {
+        return Math.min(95, Math.round((this.elapsedSeconds / 35) * 100));
+    },
+}));
+
+Alpine.data('deapuPublicScanResult', (shareUrl) => ({
+    activeTab: 'performa',
+    copied: false,
+    tabOrder: ['performa', 'aksesibilitas', 'usability'],
+    checklist: [
+        {
+            id: 'visibilitas-status',
+            heuristic: 'Visibilitas Status Sistem',
+            label: 'Identitas instansi dan posisi halaman saat ini terlihat jelas di bagian atas situs.',
+            checked: false,
+        },
+        {
+            id: 'bahasa-layanan',
+            heuristic: 'Kesesuaian dengan Dunia Nyata',
+            label: 'Istilah menu layanan ditulis dalam bahasa warga yang lugas, bukan singkatan birokrasi internal.',
+            checked: false,
+        },
+        {
+            id: 'kendali-navigasi',
+            heuristic: 'Kendali dan Kebebasan Pengguna',
+            label: 'Pengguna dapat kembali ke beranda atau membatalkan pencarian tanpa terjebak di halaman buntu.',
+            checked: false,
+        },
+        {
+            id: 'konsistensi-pola',
+            heuristic: 'Konsistensi dan Standar',
+            label: 'Gaya tombol, menu navigasi, dan tata letak antarhalaman layanan terasa seragam.',
+            checked: false,
+        },
+        {
+            id: 'pencegahan-galat',
+            heuristic: 'Pencegahan Kesalahan',
+            label: 'Formulir pencarian atau layanan memberi petunjuk format isian sebelum pengguna mengirim data.',
+            checked: false,
+        },
+        {
+            id: 'kemudahan-temu',
+            heuristic: 'Pengenalan daripada Mengingat',
+            label: 'Layanan publik utama dapat ditemukan langsung dari beranda tanpa harus menebak struktur menu.',
+            checked: false,
+        },
+        {
+            id: 'kerapian-visual',
+            heuristic: 'Desain Estetis dan Ringkas',
+            label: 'Halaman tidak dipenuhi spanduk bergulir atau pengumuman tumpang-tindih yang menutupi isi layanan.',
+            checked: false,
+        },
+        {
+            id: 'bantuan-kontak',
+            heuristic: 'Bantuan dan Dokumentasi',
+            label: 'Tersedia informasi jam layanan, panduan persyaratan, atau saluran pengaduan yang aktif.',
+            checked: false,
+        },
+    ],
+
+    selectTab(tabId) {
+        this.activeTab = tabId;
+    },
+
+    onTabKeydown(event, currentTab) {
+        const currentIndex = this.tabOrder.indexOf(currentTab);
+        if (currentIndex === -1) return;
+
+        let nextIndex = null;
+        if (event.key === 'ArrowRight') {
+            nextIndex = (currentIndex + 1) % this.tabOrder.length;
+        } else if (event.key === 'ArrowLeft') {
+            nextIndex = (currentIndex - 1 + this.tabOrder.length) % this.tabOrder.length;
+        } else if (event.key === 'Home') {
+            nextIndex = 0;
+        } else if (event.key === 'End') {
+            nextIndex = this.tabOrder.length - 1;
+        }
+
+        if (nextIndex === null) return;
+
+        event.preventDefault();
+        const nextTab = this.tabOrder[nextIndex];
+        this.activeTab = nextTab;
+        const button = document.getElementById(`tab-btn-${nextTab}`);
+        if (button) button.focus();
+    },
+
+    async copyShareLink() {
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(shareUrl);
+            } else {
+                const temp = document.createElement('textarea');
+                temp.value = shareUrl;
+                temp.setAttribute('readonly', '');
+                temp.style.position = 'absolute';
+                temp.style.left = '-9999px';
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                document.body.removeChild(temp);
+            }
+            this.copied = true;
+            window.setTimeout(() => {
+                this.copied = false;
+            }, 2500);
+        } catch {
+            this.copied = false;
+        }
+    },
+
+    get checkedCount() {
+        return this.checklist.filter((item) => item.checked).length;
+    },
+
+    resetChecklist() {
+        this.checklist.forEach((item) => {
+            item.checked = false;
+        });
     },
 }));
 
 Alpine.start();
 
-// Inisialisasi 3 grafik Chart.js pada halaman Dasbor Komparatif (/dashboard)
+// Inisialisasi grafik Chart.js pada halaman Dasbor (/dashboard) dan Hasil Pindai Publik (/cek/{uuid})
 document.addEventListener('DOMContentLoaded', () => {
+    const rootStyles = getComputedStyle(document.documentElement);
+    const readToken = (name, fallback) => rootStyles.getPropertyValue(name).trim() || fallback;
+
+    const tokens = {
+        ink: readToken('--color-ink', '#0a0a0a'),
+        midGray: readToken('--color-mid-gray', '#525252'),
+        hairline: readToken('--color-hairline', '#e5e5e5'),
+        paper: readToken('--color-paper', '#ffffff'),
+        pass: readToken('--color-pass', '#15803d'),
+        warning: readToken('--color-warning', '#a16207'),
+        fail: readToken('--color-fail', '#b91c1c'),
+    };
+
+    const chartFont = {
+        family: "'Geist', ui-sans-serif, system-ui, sans-serif",
+        size: 12,
+    };
+
+    const commonTooltip = {
+        backgroundColor: tokens.ink,
+        titleColor: tokens.paper,
+        bodyColor: tokens.paper,
+        titleFont: chartFont,
+        bodyFont: chartFont,
+        cornerRadius: 6,
+        padding: 10,
+    };
+
+    const scanPayload = window.__DEAPU_PUBLIC_SCAN_CHART__;
+    const scanCanvas = document.getElementById('chart-public-scan-scores');
+    if (scanCanvas && Array.isArray(scanPayload) && scanPayload.length > 0) {
+        const barColors = scanPayload.map((item) => {
+            if (item.score >= 90) return tokens.pass;
+            if (item.score >= 50) return tokens.warning;
+            return tokens.fail;
+        });
+
+        new Chart(scanCanvas, {
+            type: 'bar',
+            data: {
+                labels: scanPayload.map((item) => item.label),
+                datasets: [{
+                    label: 'Skor Kategori (0 sampai 100)',
+                    data: scanPayload.map((item) => item.score),
+                    backgroundColor: barColors,
+                    borderRadius: 4,
+                    maxBarThickness: 44,
+                }],
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 100,
+                        border: { color: tokens.hairline },
+                        grid: { color: tokens.hairline },
+                        ticks: { color: tokens.midGray, font: chartFont },
+                        title: {
+                            display: true,
+                            text: 'Skor Evaluasi Lighthouse (0 sampai 100)',
+                            color: tokens.midGray,
+                            font: chartFont,
+                        },
+                    },
+                    y: {
+                        border: { color: tokens.hairline },
+                        grid: { display: false },
+                        ticks: { color: tokens.ink, font: chartFont },
+                    },
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        ...commonTooltip,
+                        callbacks: {
+                            label: (ctx) => `Skor: ${ctx.parsed.x} / 100`,
+                        },
+                    },
+                },
+            },
+        });
+    }
+
     const payload = window.__DEAPU_DASHBOARD_CHARTS__;
     if (!payload) return;
 
@@ -65,9 +349,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const ippCanvas = document.getElementById('chart-ipp-ranking');
     if (ippCanvas && Array.isArray(payload.ipp) && payload.ipp.length > 0) {
         const tierColors = payload.ipp.map((item) => {
-            if (item.tingkatan === 1) return '#b91c1c'; // Merah tua (kontras tinggi)
-            if (item.tingkatan === 2) return '#b45309'; // Kuning/amber tua
-            return '#047857';                           // Hijau tua
+            if (item.tingkatan === 1) return tokens.fail;
+            if (item.tingkatan === 2) return tokens.warning;
+            return tokens.pass;
         });
 
         new Chart(ippCanvas, {
@@ -86,11 +370,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 responsive: true,
                 maintainAspectRatio: false,
                 scales: {
-                    x: { beginAtZero: true, max: 100, title: { display: true, text: 'Nilai IPP (0–100)' } },
+                    x: {
+                        beginAtZero: true,
+                        max: 100,
+                        border: { color: tokens.hairline },
+                        grid: { color: tokens.hairline },
+                        ticks: { color: tokens.midGray, font: chartFont },
+                        title: {
+                            display: true,
+                            text: 'Nilai IPP (0–100)',
+                            color: tokens.midGray,
+                            font: chartFont,
+                        },
+                    },
+                    y: {
+                        border: { color: tokens.hairline },
+                        grid: { display: false },
+                        ticks: { color: tokens.midGray, font: chartFont },
+                    },
                 },
                 plugins: {
                     legend: { display: false },
                     tooltip: {
+                        ...commonTooltip,
                         callbacks: {
                             label: (ctx) => `IPP: ${formatId(ctx.parsed.x)}`,
                         },
@@ -108,20 +410,40 @@ document.addEventListener('DOMContentLoaded', () => {
             data: {
                 labels: payload.regions.map((r) => r.kode),
                 datasets: [
-                    { label: 'IA', data: payload.regions.map((r) => r.ia_rounded), backgroundColor: '#1d4ed8' },
-                    { label: 'IP', data: payload.regions.map((r) => r.ip_rounded), backgroundColor: '#0f766e' },
-                    { label: 'IU', data: payload.regions.map((r) => r.iu_rounded), backgroundColor: '#7c3aed' },
-                    { label: 'IPP', data: payload.regions.map((r) => r.ipp_rounded), backgroundColor: '#b91c1c' },
+                    { label: 'IA', data: payload.regions.map((r) => r.ia_rounded), backgroundColor: tokens.ink, borderRadius: 4 },
+                    { label: 'IP', data: payload.regions.map((r) => r.ip_rounded), backgroundColor: tokens.midGray, borderRadius: 4 },
+                    { label: 'IU', data: payload.regions.map((r) => r.iu_rounded), backgroundColor: tokens.pass, borderRadius: 4 },
+                    { label: 'IPP', data: payload.regions.map((r) => r.ipp_rounded), backgroundColor: tokens.fail, borderRadius: 4 },
                 ],
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 scales: {
-                    y: { beginAtZero: true, max: 100 },
+                    x: {
+                        border: { color: tokens.hairline },
+                        grid: { display: false },
+                        ticks: { color: tokens.midGray, font: chartFont },
+                    },
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        border: { color: tokens.hairline },
+                        grid: { color: tokens.hairline },
+                        ticks: { color: tokens.midGray, font: chartFont },
+                    },
                 },
                 plugins: {
+                    legend: {
+                        labels: {
+                            color: tokens.midGray,
+                            font: chartFont,
+                            boxWidth: 12,
+                            boxHeight: 12,
+                        },
+                    },
                     tooltip: {
+                        ...commonTooltip,
                         callbacks: {
                             label: (ctx) => `${ctx.dataset.label}: ${formatId(ctx.parsed.y)}`,
                         },
@@ -139,18 +461,38 @@ document.addEventListener('DOMContentLoaded', () => {
             data: {
                 labels: payload.devices.map((d) => d.short_label),
                 datasets: [
-                    { label: 'Seluler', data: payload.devices.map((d) => d.seluler_rounded), backgroundColor: '#1e40af' },
-                    { label: 'Komputer', data: payload.devices.map((d) => d.komputer_rounded), backgroundColor: '#047857' },
+                    { label: 'Seluler', data: payload.devices.map((d) => d.seluler_rounded), backgroundColor: tokens.ink, borderRadius: 4 },
+                    { label: 'Komputer', data: payload.devices.map((d) => d.komputer_rounded), backgroundColor: tokens.midGray, borderRadius: 4 },
                 ],
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 scales: {
-                    y: { beginAtZero: true, max: 100 },
+                    x: {
+                        border: { color: tokens.hairline },
+                        grid: { display: false },
+                        ticks: { color: tokens.midGray, font: chartFont },
+                    },
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        border: { color: tokens.hairline },
+                        grid: { color: tokens.hairline },
+                        ticks: { color: tokens.midGray, font: chartFont },
+                    },
                 },
                 plugins: {
+                    legend: {
+                        labels: {
+                            color: tokens.midGray,
+                            font: chartFont,
+                            boxWidth: 12,
+                            boxHeight: 12,
+                        },
+                    },
                     tooltip: {
+                        ...commonTooltip,
                         callbacks: {
                             label: (ctx) => `${ctx.dataset.label}: ${formatId(ctx.parsed.y)}`,
                         },

@@ -85,11 +85,12 @@
                                     <td class="px-4 py-3 text-right whitespace-nowrap">
                                         <div class="inline-flex items-center gap-2">
                                             <a href="{{ route('kelola.halaman.edit', $page) }}" class="px-3 py-1.5 rounded-md border border-slate-400 text-xs font-semibold text-slate-800 hover:bg-slate-100">Ubah</a>
-                                            <form method="POST" action="{{ route('kelola.halaman.destroy', $page) }}" class="inline" onsubmit="return confirm('Hapus halaman ini?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="px-3 py-1.5 rounded-md border border-red-700 text-xs font-semibold text-red-800 hover:bg-red-50">Hapus</button>
-                                            </form>
+                                            <button type="button"
+                                                    x-data
+                                                    @click="$dispatch('open-confirm-delete', { modal: 'confirm-delete-halaman', action: @js(route('kelola.halaman.destroy', $page)), name: @js($page->url) })"
+                                                    class="px-3 py-1.5 rounded-control border border-fail/30 bg-fail-bg text-xs font-medium text-fail hover:bg-fail hover:text-paper transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                                Hapus
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -107,4 +108,10 @@
             </section>
         </div>
     </div>
+
+    <x-confirm-delete-modal
+        name="confirm-delete-halaman"
+        title="Konfirmasi Hapus Halaman"
+        warning="Seluruh data audit aksesibilitas dan hasil percobaan Lighthouse untuk halaman ini akan ikut terhapus. Tindakan ini tidak dapat dibatalkan."
+    />
 </x-app-layout>

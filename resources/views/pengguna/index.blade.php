@@ -129,14 +129,12 @@
                                                     </button>
                                                 </form>
 
-                                                <form method="POST" action="{{ route('pengguna.destroy', $pengguna) }}" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun {{ e($pengguna->name) }}?');">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit"
-                                                            class="px-3 py-1.5 rounded-md border border-red-700 text-xs font-semibold text-red-800 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700">
-                                                        Hapus
-                                                    </button>
-                                                </form>
+                                                <button type="button"
+                                                        x-data
+                                                        @click="$dispatch('open-confirm-delete', { modal: 'confirm-delete-pengguna', action: @js(route('pengguna.destroy', $pengguna)), name: @js($pengguna->name.' ('.$pengguna->email.')') })"
+                                                        class="px-3 py-1.5 rounded-control border border-fail/30 bg-fail-bg text-xs font-medium text-fail hover:bg-fail hover:text-paper transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                                    Hapus
+                                                </button>
                                             @endif
                                         </div>
                                     </td>
@@ -160,4 +158,10 @@
             </section>
         </div>
     </div>
+
+    <x-confirm-delete-modal
+        name="confirm-delete-pengguna"
+        title="Konfirmasi Hapus Akun Pengguna"
+        warning="Akun pengguna ini akan dihapus secara permanen dan tidak lagi dapat mengakses sistem DEAPU. Tindakan ini tidak dapat dibatalkan."
+    />
 </x-app-layout>

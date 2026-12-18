@@ -82,15 +82,11 @@
                 </form>
             </section>
 
-            @if ($latestSnapshot && ! empty($latestSnapshot->catatan_peringatan))
-                <div role="status" class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-                    <p class="font-bold">Catatan Peringatan pada Snapshot Terakhir ({{ $latestSnapshot->nama }}):</p>
-                    <ul class="mt-1 list-disc list-inside space-y-1">
-                        @foreach ($latestSnapshot->catatan_peringatan as $note)
-                            <li>{{ $note }}</li>
-                        @endforeach
-                    </ul>
-                </div>
+            @if ($latestSnapshot)
+                <x-snapshot-warnings
+                    :warnings="$latestSnapshot->catatan_peringatan"
+                    :title="'Catatan Peringatan pada Snapshot Terakhir (' . $latestSnapshot->nama . ')'"
+                />
             @endif
 
             <!-- Riwayat Snapshot -->
@@ -107,7 +103,7 @@
                                 <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Dibuat Oleh</th>
                                 <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">Portal Utama (Penuh)</th>
                                 <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">Perangkat Daerah (Teknis)</th>
-                                <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Waktu</th>
+                                <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Waktu (WITA)</th>
                                 <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">Aksi</th>
                             </tr>
                         </thead>
@@ -118,16 +114,17 @@
                                     <td class="px-4 py-3 text-slate-800">{{ $snap->pembuat->name }}</td>
                                     <td class="px-4 py-3 text-right text-slate-900">{{ $snap->penuh_count }}</td>
                                     <td class="px-4 py-3 text-right text-slate-900">{{ $snap->teknis_count }}</td>
-                                    <td class="px-4 py-3 text-slate-700">{{ $snap->created_at->format('d/m/Y H:i') }}</td>
+                                    <td class="px-4 py-3 text-slate-700">{{ $snap->created_at->timezone('Asia/Makassar')->format('d/m/Y H:i') }} WITA</td>
                                     <td class="px-4 py-3 text-right whitespace-nowrap">
                                         <div class="inline-flex items-center gap-2">
                                             <a href="{{ route('dashboard', ['snapshot_id' => $snap->id]) }}" class="px-3 py-1.5 rounded-md border border-blue-700 text-xs font-semibold text-blue-900 hover:bg-blue-50">Dasbor</a>
                                             <a href="{{ route('prioritas.index', ['snapshot_id' => $snap->id]) }}" class="px-3 py-1.5 rounded-md border border-slate-400 text-xs font-semibold text-slate-800 hover:bg-slate-100">Peringkat</a>
-                                            <form method="POST" action="{{ route('snapshot.destroy', $snap) }}" class="inline" onsubmit="return confirm('Hapus snapshot ini?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="px-3 py-1.5 rounded-md border border-red-700 text-xs font-semibold text-red-800 hover:bg-red-50">Hapus</button>
-                                            </form>
+                                            <button type="button"
+                                                    x-data
+                                                    @click="$dispatch('open-confirm-delete', { modal: 'confirm-delete-snapshot', action: @js(route('snapshot.destroy', $snap)), name: @js($snap->nama) })"
+                                                    class="px-3 py-1.5 rounded-control border border-fail/30 bg-fail-bg text-xs font-medium text-fail hover:bg-fail hover:text-paper transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                                Hapus
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -142,4 +139,10 @@
             </section>
         </div>
     </div>
+
+    <x-confirm-delete-modal
+        name="confirm-delete-snapshot"
+        title="Konfirmasi Hapus Snapshot"
+        warning="Menghapus snapshot ini juga menghapus seluruh skor peringkat yang tersimpan di dalamnya. Tindakan ini tidak dapat dibatalkan."
+    />
 </x-app-layout>

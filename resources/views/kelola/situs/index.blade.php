@@ -185,11 +185,12 @@
                                     <td class="px-4 py-3 text-right whitespace-nowrap">
                                         <div class="inline-flex items-center gap-2">
                                             <a href="{{ route('kelola.situs.edit', $website) }}" class="px-3 py-1.5 rounded-md border border-slate-400 text-xs font-semibold text-slate-800 hover:bg-slate-100">Ubah</a>
-                                            <form method="POST" action="{{ route('kelola.situs.destroy', $website) }}" class="inline" onsubmit="return confirm('Hapus situs {{ e($website->url) }}?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="px-3 py-1.5 rounded-md border border-red-700 text-xs font-semibold text-red-800 hover:bg-red-50">Hapus</button>
-                                            </form>
+                                            <button type="button"
+                                                    x-data
+                                                    @click="$dispatch('open-confirm-delete', { modal: 'confirm-delete-situs', action: @js(route('kelola.situs.destroy', $website)), name: @js($website->url) })"
+                                                    class="px-3 py-1.5 rounded-control border border-fail/30 bg-fail-bg text-xs font-medium text-fail hover:bg-fail hover:text-paper transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                                Hapus
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -207,4 +208,10 @@
             </section>
         </div>
     </div>
+
+    <x-confirm-delete-modal
+        name="confirm-delete-situs"
+        title="Konfirmasi Hapus Situs"
+        warning="Seluruh halaman uji, temuan audit, data Lighthouse, dan skor terkait situs ini akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan."
+    />
 </x-app-layout>
