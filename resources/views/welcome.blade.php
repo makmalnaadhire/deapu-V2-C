@@ -11,46 +11,122 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
+    @php
+        $fokus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2';
+        $tombolPrimer = "inline-flex min-h-[44px] items-center justify-center rounded-control bg-ink px-5 py-2.5 text-sm font-medium text-paper transition hover:bg-ink-soft active:bg-ink {$fokus}";
+        // Batas tombol sekunder memakai ink, bukan hairline, agar bentuk tombol tetap terlihat jelas di atas canvas.
+        $tombolSekunder = "inline-flex min-h-[44px] items-center justify-center rounded-control border border-ink bg-paper px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-surface-alt active:bg-canvas {$fokus}";
+
+        $dimensi = [
+            [
+                'judul' => 'Aksesibilitas',
+                'diukur' => 'Kesesuaian halaman dengan kriteria WCAG 2.1, agar dapat dipakai semua orang, termasuk pengguna pembaca layar.',
+                'sumber' => 'aXe, WAVE, dan IBM Equal Access',
+            ],
+            [
+                'judul' => 'Performa',
+                'diukur' => 'Kecepatan halaman terbuka dan siap dipakai.',
+                'sumber' => 'Google Lighthouse pada perangkat seluler dan komputer',
+            ],
+            [
+                'judul' => 'Usability',
+                'diukur' => 'Kemudahan warga menyelesaikan urusan layanan di situs tersebut.',
+                'sumber' => 'Survei 10 butir SUS dan 18 butir Heuristik Nielsen',
+            ],
+        ];
+
+        $wilayah = [
+            'Kab. Penajam Paser Utara',
+            'Kab. Kutai Kartanegara',
+            'Kota Balikpapan',
+            'Kota Samarinda',
+        ];
+    @endphp
     <body class="font-sans antialiased bg-canvas text-ink">
         <a href="#konten-utama" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-paper focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2">
             Langsung ke konten utama
         </a>
 
-        <main id="konten-utama" class="min-h-screen flex items-center justify-center px-4 py-12" tabindex="-1">
-            <div class="max-w-2xl w-full bg-paper border border-hairline rounded-card p-6 sm:p-8">
-                <p class="text-xs font-medium uppercase tracking-wider text-mid-gray">
-                    Kawasan Penyangga IKN
-                </p>
-                <h1 class="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+        <header class="bg-paper border-b border-hairline">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 py-2">
+                <p class="text-base font-semibold tracking-tight text-ink">DEAPU</p>
+
+                <nav aria-label="Navigasi utama" class="flex items-center gap-1 sm:gap-2">
+                    <a href="{{ route('cek.index') }}"
+                       class="inline-flex min-h-[44px] items-center rounded-control px-3 text-sm font-medium text-ink underline-offset-4 hover:underline active:bg-canvas {{ $fokus }}">
+                        Pindai URL
+                    </a>
+                    @auth
+                        <a href="{{ route('dashboard') }}" class="{{ str_replace('px-5', 'px-4', $tombolPrimer) }}">Buka Dasbor</a>
+                    @else
+                        <a href="{{ route('login') }}" class="{{ str_replace('px-5', 'px-4', $tombolPrimer) }}">Masuk</a>
+                    @endauth
+                </nav>
+            </div>
+        </header>
+
+        <main id="konten-utama" tabindex="-1" class="focus:outline-none">
+            <section aria-labelledby="judul-beranda" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-14 sm:pt-20 sm:pb-20">
+                <p class="text-xs font-medium uppercase tracking-wider text-mid-gray">Kawasan Penyangga IKN</p>
+                <h1 id="judul-beranda" class="mt-3 max-w-3xl text-3xl sm:text-4xl font-semibold tracking-tight text-ink leading-tight">
                     DEAPU: Dasbor Evaluasi Aksesibilitas, Performa, dan Usability
                 </h1>
-                <p class="mt-4 text-sm sm:text-base text-mid-gray leading-relaxed">
-                    Sistem evaluasi terpadu portal layanan publik Kabupaten Penajam Paser Utara, Kabupaten Kutai Kartanegara, Kota Balikpapan, dan Kota Samarinda berdasarkan standar WCAG 2.1 AA, metrik performa Lighthouse, serta survei usability SUS dan Heuristik Nielsen.
+                <p class="mt-5 max-w-2xl text-base sm:text-lg text-mid-gray leading-relaxed">
+                    DEAPU menilai situs layanan publik pemerintah daerah: apakah bisa dipakai semua orang, cepat terbuka, dan mudah digunakan warga.
                 </p>
 
-                <div class="mt-8 pt-6 border-t border-hairline flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex flex-wrap gap-3">
-                        @auth
-                            <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-control bg-ink text-paper text-sm font-medium hover:bg-ink-soft transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
-                                <span>Buka Dasbor</span>
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                                </svg>
-                            </a>
-                        @else
-                            <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-control bg-ink text-paper text-sm font-medium hover:bg-ink-soft transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
-                                <span>Masuk ke Sistem</span>
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                                </svg>
-                            </a>
-                        @endauth
-                    </div>
-                    <span class="text-xs font-medium text-mid-gray">
-                        Standar WCAG 2.1 Level AA
-                    </span>
+                <div class="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3">
+                    @auth
+                        <a href="{{ route('dashboard') }}" class="{{ $tombolPrimer }}">Buka Dasbor</a>
+                    @else
+                        <a href="{{ route('login') }}" class="{{ $tombolPrimer }}">Masuk ke Sistem</a>
+                    @endauth
+                    <a href="{{ route('cek.index') }}" class="{{ $tombolSekunder }}">Pindai Situs Tanpa Login</a>
                 </div>
-            </div>
+            </section>
+
+            <section aria-labelledby="judul-dimensi" class="bg-paper border-y border-hairline">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+                    <h2 id="judul-dimensi" class="text-xl sm:text-2xl font-semibold tracking-tight text-ink">Apa yang Dinilai</h2>
+
+                    <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
+                        @foreach ($dimensi as $item)
+                            <article class="border-t-2 border-ink pt-5">
+                                <h3 class="text-lg font-semibold tracking-tight text-ink">{{ $item['judul'] }}</h3>
+                                <dl class="mt-4 space-y-4 text-sm leading-relaxed">
+                                    <div>
+                                        <dt class="text-xs font-medium uppercase tracking-wider text-mid-gray">Yang diukur</dt>
+                                        <dd class="mt-1 text-ink">{{ $item['diukur'] }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-xs font-medium uppercase tracking-wider text-mid-gray">Sumber data</dt>
+                                        <dd class="mt-1 text-ink">{{ $item['sumber'] }}</dd>
+                                    </div>
+                                </dl>
+                            </article>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+
+            <section aria-labelledby="judul-wilayah" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-10">
+                    <h2 id="judul-wilayah" class="text-xl sm:text-2xl font-semibold tracking-tight text-ink">Wilayah Cakupan</h2>
+
+                    <ul class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-x-10 border-t border-hairline">
+                        @foreach ($wilayah as $nama)
+                            <li class="border-b border-hairline py-4 text-base font-medium text-ink">{{ $nama }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </section>
         </main>
+
+        <footer class="bg-paper border-t border-hairline">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-2 text-sm text-mid-gray leading-relaxed">
+                <p>Prototipe beta. Skripsi S1 Sistem Informasi, Universitas Mulia Balikpapan. Muhammad Akmal Naadhir Efriandi (2413045).</p>
+                <p>Antarmuka mengikuti WCAG 2.1 Level AA.</p>
+            </div>
+        </footer>
     </body>
 </html>

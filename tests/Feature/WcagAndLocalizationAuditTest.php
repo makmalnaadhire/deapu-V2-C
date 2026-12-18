@@ -244,6 +244,45 @@ class WcagAndLocalizationAuditTest extends TestCase
         $this->assertGreaterThanOrEqual(3, substr_count($html, '<th scope="row"'));
     }
 
+    public function test_beranda_publik_memiliki_landmark_tautan_pindai_dan_tanpa_klaim_tambahan(): void
+    {
+        $html = (string) $this->get('/')->assertOk()->getContent();
+
+        // Landmark dan satu h1 (WCAG 1.3.1, 2.4.1)
+        foreach (['<header', '<nav aria-label="Navigasi utama"', '<main id="konten-utama"', '<footer'] as $landmark) {
+            $this->assertStringContainsString($landmark, $html);
+        }
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertStringContainsString('Apa yang Dinilai', $html);
+        $this->assertStringContainsString('Wilayah Cakupan', $html);
+
+        // Tamu: tautan pindai publik (header dan hero) serta tombol masuk
+        $this->assertSame(2, substr_count($html, 'href="'.route('cek.index').'"'));
+        $this->assertStringContainsString('>Masuk ke Sistem</a>', $html);
+        $this->assertStringContainsString('>Pindai Situs Tanpa Login</a>', $html);
+        $this->assertStringNotContainsString('href="'.route('dashboard').'"', $html);
+
+        // Rujukan WCAG hanya sebagai teks biasa di footer, bukan label di hero
+        $footer = substr($html, strpos($html, '<footer'));
+        $this->assertStringContainsString('Antarmuka mengikuti WCAG 2.1 Level AA.', $footer);
+        $this->assertSame(1, substr_count($html, 'WCAG 2.1 Level AA'));
+
+        // Tiap tombol dan tautan memenuhi target sentuh 44px dan punya fokus terlihat (WCAG 2.4.7)
+        preg_match_all('/<a href="http[^"]*"\s+class="([^"]+)"/', $html, $links);
+        $this->assertNotEmpty($links[1]);
+        foreach ($links[1] as $class) {
+            $this->assertStringContainsString('min-h-[44px]', $class);
+            $this->assertStringContainsString('focus-visible:ring-2', $class);
+        }
+
+        // Pengguna masuk: tombol beralih ke dasbor
+        $this->seed(DatabaseSeeder::class);
+        $peneliti = User::where('email', 'peneliti@deapu.id')->firstOrFail();
+        $html = (string) $this->actingAs($peneliti)->get('/')->assertOk()->getContent();
+        $this->assertSame(2, substr_count($html, 'href="'.route('dashboard').'"'));
+        $this->assertStringNotContainsString('>Masuk ke Sistem</a>', $html);
+    }
+
     private function makeScan(array $overrides = []): PublicScan
     {
         return PublicScan::create(array_merge([
