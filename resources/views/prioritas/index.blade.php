@@ -117,7 +117,7 @@
                             <thead class="bg-slate-50">
                                 <tr>
                                     <th scope="col" class="px-4 py-3 text-center font-semibold text-slate-800">Peringkat</th>
-                                    <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Portal &amp; Wilayah</th>
+                                    <th scope="col" class="sticky left-0 z-10 bg-slate-50 shadow-[inset_-1px_0_0_var(--color-hairline)] px-4 py-3 text-left font-semibold text-slate-800">Portal &amp; Wilayah</th>
                                     <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">Masalah/Hal (x)</th>
                                     <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">IA</th>
                                     <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">IP</th>
@@ -130,7 +130,7 @@
                                 @forelse ($portalUtamaScores as $score)
                                     <tr class="hover:bg-slate-50">
                                         <td class="px-4 py-3 text-center font-bold text-slate-900">#{{ $score->peringkat }}</td>
-                                        <th scope="row" class="px-4 py-3 text-left font-normal">
+                                        <th scope="row" class="sticky left-0 z-10 bg-paper shadow-[inset_-1px_0_0_var(--color-hairline)] min-w-[11rem] px-4 py-3 text-left font-normal break-words">
                                             <a href="{{ route('situs.show', ['website' => $score->website_id, 'snapshot_id' => $activeSnapshot?->id]) }}" class="font-semibold text-blue-800 underline hover:text-blue-950">
                                                 {{ $score->website->institution->nama }}
                                             </a>
@@ -171,7 +171,7 @@
                             <thead class="bg-slate-50">
                                 <tr>
                                     <th scope="col" class="px-4 py-3 text-center font-semibold text-slate-800">Peringkat</th>
-                                    <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Instansi &amp; Wilayah</th>
+                                    <th scope="col" class="sticky left-0 z-10 bg-slate-50 shadow-[inset_-1px_0_0_var(--color-hairline)] px-4 py-3 text-left font-semibold text-slate-800">Instansi &amp; Wilayah</th>
                                     <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">Masalah/Hal (x)</th>
                                     <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">IA</th>
                                     <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">IP</th>
@@ -183,7 +183,7 @@
                                 @forelse ($perangkatDaerahScores as $score)
                                     <tr class="hover:bg-slate-50">
                                         <td class="px-4 py-3 text-center font-bold text-slate-900">#{{ $score->peringkat }}</td>
-                                        <th scope="row" class="px-4 py-3 text-left font-normal">
+                                        <th scope="row" class="sticky left-0 z-10 bg-paper shadow-[inset_-1px_0_0_var(--color-hairline)] min-w-[11rem] px-4 py-3 text-left font-normal break-words">
                                             <a href="{{ route('situs.show', ['website' => $score->website_id, 'snapshot_id' => $activeSnapshot?->id]) }}" class="font-semibold text-blue-800 underline hover:text-blue-950">
                                                 {{ $score->website->institution->nama }}
                                             </a>
@@ -216,7 +216,7 @@
                             <caption id="tabel-prioritas-index-3" class="sr-only">Daftar situs berstatus gagal dimuat</caption>
                             <thead class="bg-slate-50">
                                 <tr>
-                                    <th scope="col" class="px-4 py-2 text-left font-semibold text-slate-800">Instansi &amp; Wilayah</th>
+                                    <th scope="col" class="sticky left-0 z-10 bg-slate-50 shadow-[inset_-1px_0_0_var(--color-hairline)] px-4 py-2 text-left font-semibold text-slate-800">Instansi &amp; Wilayah</th>
                                     <th scope="col" class="px-4 py-2 text-left font-semibold text-slate-800">URL</th>
                                     <th scope="col" class="px-4 py-2 text-left font-semibold text-slate-800">Alasan Status</th>
                                     <th scope="col" class="px-4 py-2 text-left font-semibold text-slate-800">Tanggal Cek</th>
@@ -225,7 +225,7 @@
                             <tbody class="divide-y divide-slate-200 bg-white">
                                 @foreach ($failedWebsites as $failed)
                                     <tr>
-                                        <th scope="row" class="px-4 py-2 text-left font-medium text-slate-900">{{ $failed->institution->region->kode }}: {{ $failed->institution->nama }}</th>
+                                        <th scope="row" class="sticky left-0 z-10 bg-paper shadow-[inset_-1px_0_0_var(--color-hairline)] min-w-[11rem] px-4 py-2 text-left font-medium text-slate-900">{{ $failed->institution->region->kode }}: {{ $failed->institution->nama }}</th>
                                         <td class="px-4 py-2"><a href="{{ route('situs.show', $failed) }}" class="text-blue-800 underline">{{ $failed->url }}</a></td>
                                         <td class="px-4 py-2 text-red-800">{{ $failed->alasan_status ?? '-' }}</td>
                                         <td class="px-4 py-2 text-slate-800">{{ optional($failed->tanggal_cek)->format('d/m/Y') ?? '-' }}</td>

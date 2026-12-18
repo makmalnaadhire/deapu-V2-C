@@ -91,4 +91,30 @@ class UxBetaTest extends TestCase
         }
         $this->assertStringContainsString('this.rows.filter((row) => row.delta_peringkat !== 0)', $js);
     }
+    public function test_kolom_nama_menempel_di_tabel_prioritas_dan_snapshot(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $peneliti = User::where('email', 'peneliti@deapu.id')->firstOrFail();
+        app(PriorityService::class)->createSnapshot('Snapshot Tabel', $peneliti->id);
+        $this->actingAs($peneliti);
+
+        $sel = 'sticky left-0 z-10 bg-paper shadow-[inset_-1px_0_0_var(--color-hairline)]';
+        $judul = 'sticky left-0 z-10 bg-slate-50 shadow-[inset_-1px_0_0_var(--color-hairline)]';
+
+        foreach (['/prioritas', '/snapshot'] as $url) {
+            $html = (string) $this->get($url)->assertOk()->getContent();
+
+            // Region tabel tetap dapat difokus dan digulir dengan keyboard
+            preg_match_all('/<div class="overflow-x-auto[^"]*" tabindex="0" role="region" aria-labelledby="[^"]+">/', $html, $region);
+            $this->assertNotEmpty($region[0], "Region tabel hilang di {$url}");
+
+            // Setiap sel nama baris menempel kiri dengan latar paper dan batas kanan hairline
+            preg_match_all('/<th scope="row" class="([^"]+)"/', $html, $barisNama);
+            $this->assertNotEmpty($barisNama[1], "Tidak ada sel nama baris di {$url}");
+            foreach ($barisNama[1] as $kelas) {
+                $this->assertStringContainsString($sel, $kelas, "Sel nama tidak menempel di {$url}");
+            }
+            $this->assertGreaterThanOrEqual(1, substr_count($html, '<th scope="col" class="'.$judul));
+        }
+    }
 }

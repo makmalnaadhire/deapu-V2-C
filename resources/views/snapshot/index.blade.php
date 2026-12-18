@@ -99,7 +99,7 @@
                         <caption id="tabel-snapshot-index-1" class="sr-only">Daftar riwayat snapshot evaluasi DEAPU</caption>
                         <thead class="bg-slate-50">
                             <tr>
-                                <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Nama Snapshot</th>
+                                <th scope="col" class="sticky left-0 z-10 bg-slate-50 shadow-[inset_-1px_0_0_var(--color-hairline)] px-4 py-3 text-left font-semibold text-slate-800">Nama Snapshot</th>
                                 <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Dibuat Oleh</th>
                                 <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">Portal Utama (Penuh)</th>
                                 <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">Perangkat Daerah (Teknis)</th>
@@ -110,7 +110,7 @@
                         <tbody class="divide-y divide-slate-200 bg-white">
                             @forelse ($snapshots as $snap)
                                 <tr class="hover:bg-slate-50">
-                                    <td class="px-4 py-3 font-semibold text-slate-900">{{ $snap->nama }}</td>
+                                    <th scope="row" class="sticky left-0 z-10 bg-paper shadow-[inset_-1px_0_0_var(--color-hairline)] min-w-[9rem] px-4 py-3 text-left font-semibold text-slate-900 break-words">{{ $snap->nama }}</th>
                                     <td class="px-4 py-3 text-slate-800">{{ $snap->pembuat->name }}</td>
                                     <td class="px-4 py-3 text-right text-slate-900">{{ $snap->penuh_count }}</td>
                                     <td class="px-4 py-3 text-right text-slate-900">{{ $snap->teknis_count }}</td>
