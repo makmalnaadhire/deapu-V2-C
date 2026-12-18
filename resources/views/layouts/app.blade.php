@@ -33,7 +33,6 @@
                             <div class="min-w-0 flex-1">
                                 {{ $header }}
                             </div>
-                            <x-saklar-gerak class="self-end xl:self-start" />
                         </div>
                     </header>
                 @endisset

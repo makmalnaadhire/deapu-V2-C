@@ -192,6 +192,11 @@
                     </span>
                 </div>
 
+                <div role="group" aria-labelledby="judul-aksesibilitas-menu" class="border-b border-hairline mb-1 pb-1">
+                    <p id="judul-aksesibilitas-menu" class="px-2.5 pt-1 pb-0.5 text-xs font-medium uppercase tracking-wider text-mid-gray">Aksesibilitas</p>
+                    <x-saklar-gerak varian="menu" class="w-full" />
+                </div>
+
                 <a href="{{ route('profile.edit') }}"
                    @if (request()->routeIs('profile.*')) aria-current="page" @endif
                    class="flex items-center gap-2.5 px-2.5 py-2 text-sm rounded-control transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 {{ request()->routeIs('profile.*') ? 'bg-canvas text-ink font-medium' : 'text-ink hover:bg-canvas' }}">
