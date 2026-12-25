@@ -3,6 +3,8 @@
 @endphp
 
 <x-app-layout>
+    <x-slot name="title">Dasbor</x-slot>
+
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
@@ -153,47 +155,66 @@
             @else
                 <x-snapshot-warnings :warnings="$activeSnapshot->catatan_peringatan" title="Catatan Snapshot" />
 
-                <!-- Grafik 1: Batang Peringkat IPP -->
-                <x-accessible-chart
-                    id="chart-ipp-ranking"
-                    title="Grafik Batang Peringkat Indeks Prioritas Perbaikan (IPP)"
-                    subtitle="Semakin tinggi nilai IPP, semakin mendesak kebutuhan perbaikan portal."
-                    heightClass="h-96"
-                >
-                    <table class="min-w-full divide-y divide-hairline text-sm">
-                        <caption class="px-4 py-2.5 text-left text-xs font-medium text-mid-gray bg-surface-alt border-b border-hairline">
-                            Tabel data alternatif Grafik Peringkat IPP ({{ $activeSnapshot->nama }})
-                        </caption>
-                        <thead class="bg-surface-alt border-b border-hairline text-xs uppercase tracking-wider text-mid-gray">
-                            <tr>
-                                <th scope="col" class="px-4 py-2.5 text-left font-medium">Instansi / Situs</th>
-                                <th scope="col" class="px-4 py-2.5 text-left font-medium">Wilayah</th>
-                                <th scope="col" class="px-4 py-2.5 text-left font-medium">Kelompok</th>
-                                <th scope="col" class="px-4 py-2.5 text-right font-medium">IPP</th>
-                                <th scope="col" class="px-4 py-2.5 text-left font-medium">Tingkatan</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-hairline bg-paper text-ink">
-                            @forelse ($ippChartRows as $row)
-                                <tr class="hover:bg-surface-alt transition">
-                                    <th scope="row" class="px-4 py-2.5 text-left font-medium text-ink">
-                                        <a href="{{ route('situs.show', ['website' => $row['website_id'], 'snapshot_id' => $activeSnapshot->id]) }}" class="text-ink underline underline-offset-4 decoration-mid-gray hover:decoration-ink rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
-                                            {{ $row['label'] }}
-                                        </a>
-                                    </th>
-                                    <td class="px-4 py-2.5 text-mid-gray">{{ $row['wilayah'] }}</td>
-                                    <td class="px-4 py-2.5 text-mid-gray">{{ $row['jenis_ipp'] }}</td>
-                                    <td class="px-4 py-2.5 text-right font-semibold text-ink tabular-nums">{{ $row['ipp_formatted'] }}</td>
-                                    <td class="px-4 py-2.5"><x-badge-tier :tingkatan="$row['tingkatan']" /></td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" class="px-4 py-4 text-center text-mid-gray">Tidak ada data situs sesuai filter.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </x-accessible-chart>
+                <!-- Grafik 1: Batang Peringkat IPP, terpisah per kelompok karena rumus IPP-nya berbeda (PRD 1.2) -->
+                @foreach ([
+                    [
+                        'id' => 'chart-ipp-ranking',
+                        'kelompok' => 'Portal Utama',
+                        'judul' => 'Peringkat IPP Penuh: Portal Utama',
+                        'keterangan' => 'Dihitung dari IA, IP, dan IU. Semakin tinggi nilainya, semakin mendesak perbaikannya.',
+                        'tinggi' => 'h-64',
+                        'baris' => $ippPenuhChartRows,
+                    ],
+                    [
+                        'id' => 'chart-ipp-ranking-teknis',
+                        'kelompok' => 'Perangkat Daerah',
+                        'judul' => 'Peringkat IPP Teknis: Perangkat Daerah',
+                        'keterangan' => 'Dihitung dari IA dan IP saja, sehingga tidak sebanding langsung dengan IPP Penuh.',
+                        'tinggi' => 'h-96',
+                        'baris' => $ippTeknisChartRows,
+                    ],
+                ] as $grafik)
+                    @if ($grafik['baris'] === [])
+                        <p class="bg-paper border border-hairline rounded-card p-5 text-sm text-ink">Tidak ada {{ $grafik['kelompok'] }} yang diperingkat untuk saringan ini.</p>
+                    @else
+                        <x-accessible-chart
+                            id="{{ $grafik['id'] }}"
+                            :title="$grafik['judul']"
+                            :subtitle="$grafik['keterangan']"
+                            :heightClass="$grafik['tinggi']"
+                        >
+                            <table class="min-w-full divide-y divide-hairline text-sm">
+                                <caption class="px-4 py-2.5 text-left text-xs font-medium text-mid-gray bg-surface-alt border-b border-hairline">
+                                    Tabel data alternatif Grafik Peringkat IPP {{ $grafik['kelompok'] }} ({{ $activeSnapshot->nama }})
+                                </caption>
+                                <thead class="bg-surface-alt border-b border-hairline text-xs uppercase tracking-wider text-mid-gray">
+                                    <tr>
+                                        <th scope="col" class="px-4 py-2.5 text-left font-medium">Instansi / Situs</th>
+                                        <th scope="col" class="px-4 py-2.5 text-left font-medium">Wilayah</th>
+                                        <th scope="col" class="px-4 py-2.5 text-left font-medium">Kelompok</th>
+                                        <th scope="col" class="px-4 py-2.5 text-right font-medium">IPP</th>
+                                        <th scope="col" class="px-4 py-2.5 text-left font-medium">Tingkatan</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-hairline bg-paper text-ink">
+                                    @foreach ($grafik['baris'] as $row)
+                                        <tr class="hover:bg-surface-alt transition">
+                                            <th scope="row" class="px-4 py-2.5 text-left font-medium text-ink">
+                                                <a href="{{ route('situs.show', ['website' => $row['website_id'], 'snapshot_id' => $activeSnapshot->id]) }}" class="text-ink underline underline-offset-4 decoration-mid-gray hover:decoration-ink rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                                    {{ $row['label'] }}
+                                                </a>
+                                            </th>
+                                            <td class="px-4 py-2.5 text-mid-gray">{{ $row['wilayah'] }}</td>
+                                            <td class="px-4 py-2.5 text-mid-gray">{{ $row['jenis_ipp'] }}</td>
+                                            <td class="px-4 py-2.5 text-right font-semibold text-ink tabular-nums">{{ $row['ipp_formatted'] }}</td>
+                                            <td class="px-4 py-2.5"><x-badge-tier :tingkatan="$row['tingkatan']" /></td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </x-accessible-chart>
+                    @endif
+                @endforeach
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <!-- Grafik 2: Perbandingan per 4 Wilayah -->
@@ -289,7 +310,8 @@
 
                 <script>
                     window.__DEAPU_DASHBOARD_CHARTS__ = {
-                        ipp: @json($ippChartRows),
+                        ippPenuh: @json($ippPenuhChartRows),
+                        ippTeknis: @json($ippTeknisChartRows),
                         regions: @json($regionComparisonRows),
                         devices: @json($devicePerformanceRows)
                     };

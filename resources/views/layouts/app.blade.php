@@ -5,7 +5,11 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ isset($title) ? $title.' | ' : '' }}DEAPU: Dasbor Evaluasi Aksesibilitas, Performa, dan Usability</title>
+        @isset($title)
+            <title>{{ $title }} | DEAPU</title>
+        @else
+            <title>DEAPU: Dasbor Evaluasi Aksesibilitas, Performa, dan Usability</title>
+        @endisset
 
 
         @include('partials.kurangi-gerak-head')
@@ -44,7 +48,7 @@
                 <footer class="bg-paper border-t border-hairline py-4 mt-10">
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-sm text-mid-gray flex flex-col sm:flex-row justify-between gap-2">
                         <span>DEAPU: Evaluasi Portal Layanan Publik Kawasan Penyangga IKN</span>
-                        <span>Standar Aksesibilitas WCAG 2.1 Level AA</span>
+                        <span>Dirancang mengacu pada WCAG 2.1 Level AA</span>
                     </div>
                 </footer>
             </div>

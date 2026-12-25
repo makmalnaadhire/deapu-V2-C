@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\IndexSnapshot;
 use App\Models\Region;
 use App\Models\Website;
+use App\Support\SnapshotWarningFormatter;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -32,6 +33,7 @@ class PriorityController extends Controller
 
         if ($activeSnapshot) {
             $allScores = $activeSnapshot->websiteScores()
+                ->hanyaDiperingkat()
                 ->with('website.institution.region')
                 ->orderBy('peringkat')
                 ->get()
@@ -68,6 +70,7 @@ class PriorityController extends Controller
             'portalUtamaScores' => $portalUtamaScores,
             'perangkatDaerahScores' => $perangkatDaerahScores,
             'failedWebsites' => $failedWebsites,
+            'pesanTidakDiperingkat' => SnapshotWarningFormatter::pesanTidakDiperingkat($activeSnapshot?->catatan_peringatan),
         ]);
     }
 }

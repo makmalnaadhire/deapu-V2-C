@@ -3,6 +3,8 @@
 @endphp
 
 <x-app-layout>
+    <x-slot name="title">Peringkat Prioritas</x-slot>
+
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
@@ -205,6 +207,8 @@
                     </div>
                 </section>
             </div>
+
+            <x-situs-tidak-diperingkat :pesan="$pesanTidakDiperingkat" />
 
             @if ($failedWebsites->isNotEmpty())
                 <section aria-label="Daftar situs gagal dimuat" class="bg-white border border-red-200 rounded-lg shadow-sm overflow-hidden">

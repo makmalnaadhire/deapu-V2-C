@@ -21,9 +21,9 @@ class SnapshotController extends Controller
         $snapshots = IndexSnapshot::query()
             ->with('pembuat')
             ->withCount([
-                'websiteScores',
-                'websiteScores as penuh_count' => fn ($q) => $q->where('jenis_ipp', 'penuh'),
-                'websiteScores as teknis_count' => fn ($q) => $q->where('jenis_ipp', 'teknis'),
+                'websiteScores' => fn ($q) => $q->hanyaDiperingkat(),
+                'websiteScores as penuh_count' => fn ($q) => $q->hanyaDiperingkat()->where('jenis_ipp', 'penuh'),
+                'websiteScores as teknis_count' => fn ($q) => $q->hanyaDiperingkat()->where('jenis_ipp', 'teknis'),
             ])
             ->latest('id')
             ->get();
@@ -50,10 +50,12 @@ class SnapshotController extends Controller
         if ($latestSnapshot) {
             $latestSnapshot->load('websiteScores.website.institution.region');
             $latestPenuh = $latestSnapshot->websiteScores
+                ->whereNotNull('peringkat')
                 ->where('jenis_ipp', 'penuh')
                 ->sortBy('peringkat')
                 ->values();
             $latestTeknis = $latestSnapshot->websiteScores
+                ->whereNotNull('peringkat')
                 ->where('jenis_ipp', 'teknis')
                 ->sortBy('peringkat')
                 ->values();
@@ -91,7 +93,7 @@ class SnapshotController extends Controller
 
         return redirect()
             ->route('snapshot.index')
-            ->with('status', "Snapshot \"{$snapshot->nama}\" berhasil dihitung dan disimpan ({$totalScored} situs aktif dinilai; situs gagal dimuat dikecualikan).");
+            ->with('status', "Snapshot \"{$snapshot->nama}\" berhasil dihitung dan disimpan ({$totalScored} situs diperingkat; situs gagal dimuat dan situs berdata belum lengkap dikecualikan).");
     }
 
     public function destroy(IndexSnapshot $snapshot): RedirectResponse

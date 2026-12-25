@@ -358,6 +358,8 @@ class StatisticsService
                 'rho' => null,
                 't_stat' => null,
                 'p_value' => null,
+                'p_minimum' => null,
+                'metode_p' => null,
                 'alpha' => $alpha,
                 'signifikan' => false,
                 'peringatan_sampel_kecil' => $smallSampleWarning,
@@ -377,6 +379,8 @@ class StatisticsService
                 'rho' => null,
                 't_stat' => null,
                 'p_value' => null,
+                'p_minimum' => null,
+                'metode_p' => null,
                 'alpha' => $alpha,
                 'signifikan' => false,
                 'peringatan_sampel_kecil' => $smallSampleWarning,
@@ -385,30 +389,109 @@ class StatisticsService
         }
 
         $df = $n - 2;
-        if (abs($rho) >= 1.0 - self::EPSILON) {
-            $tStat = $rho > 0 ? INF : -INF;
+        $tStat = abs($rho) >= 1.0 - self::EPSILON
+            ? null
+            : $rho * sqrt($df / (1.0 - ($rho ** 2)));
+
+        $pMinimum = null;
+        if ($n < self::SMALL_SAMPLE_THRESHOLD) {
+            // Pendekatan t tidak sahih untuk n kecil (mis. n = 4 & rho = 1 memberi p = 0), jadi p dihitung eksak.
+            ['p_value' => $pValue, 'p_minimum' => $pMinimum] = $this->exactSpearmanPValue($rx, $ry);
+        } elseif ($tStat === null) {
             $pValue = 0.0;
         } else {
-            $tStat = $rho * sqrt($df / (1.0 - ($rho ** 2)));
             $studentT = new StudentT((float) $df);
             $pValue = min(1.0, max(0.0, 2.0 * (1.0 - $studentT->cdf(abs($tStat)))));
         }
 
         $signifikan = $pValue < $alpha;
 
+        if ($pMinimum !== null && $pMinimum >= $alpha) {
+            $keputusan = "Tidak dapat disimpulkan (dengan n = {$n}, uji ini tidak mungkin mencapai signifikansi pada α = 0,05).";
+        } elseif ($signifikan) {
+            $keputusan = 'Tolak H0 (Terdapat hubungan monotonik signifikan pada α = 0,05).';
+        } else {
+            $keputusan = 'Gagal Tolak H0 (Tidak terdapat hubungan monotonik signifikan pada α = 0,05).';
+        }
+
         return [
             'insufficient_data' => false,
             'n' => $n,
             'df' => $df,
             'rho' => $rho,
-            't_stat' => is_finite($tStat) ? $tStat : null,
+            't_stat' => $tStat,
             'p_value' => $pValue,
+            'p_minimum' => $pMinimum,
+            'metode_p' => $pMinimum !== null ? 'eksak' : 'aproksimasi_t',
             'alpha' => $alpha,
             'signifikan' => $signifikan,
             'peringatan_sampel_kecil' => $smallSampleWarning,
-            'keputusan' => $signifikan
-                ? 'Tolak H0 (Terdapat hubungan monotonik signifikan pada α = 0,05).'
-                : 'Gagal Tolak H0 (Tidak terdapat hubungan monotonik signifikan pada α = 0,05).',
+            'keputusan' => $keputusan,
+        ];
+    }
+
+    /**
+     * P-value eksak dua sisi Spearman lewat seluruh n! permutasi peringkat Y (algoritma Heap):
+     * proporsi permutasi dengan |rho| >= |rho teramati|. Berlaku juga saat ada nilai seri.
+     *
+     * Rata-rata dan simpangan peringkat tidak berubah oleh permutasi, sehingga membandingkan |rho|
+     * setara dengan membandingkan |sum(rx * ry) - n * rerata_x * rerata_y|. Jumlah itu diperbarui
+     * per pertukaran, tanpa menyimpan daftar permutasi.
+     *
+     * @param  list<float>  $rx
+     * @param  list<float>  $ry
+     * @return array{p_value: float, p_minimum: float} p_minimum = p terkecil yang mungkin dicapai data ini
+     */
+    private function exactSpearmanPValue(array $rx, array $ry): array
+    {
+        $tolerance = 1e-9;
+        $n = count($rx);
+        $center = array_sum($rx) * array_sum($ry) / $n;
+
+        $sum = 0.0;
+        for ($i = 0; $i < $n; $i++) {
+            $sum += $rx[$i] * $ry[$i];
+        }
+
+        $observed = abs($sum - $center);
+        $total = 1;
+        $asExtreme = 1;
+        $maxDeviation = $observed;
+        $maxCount = 1;
+
+        $counters = array_fill(0, $n, 0);
+        $i = 1;
+        while ($i < $n) {
+            if ($counters[$i] >= $i) {
+                $counters[$i] = 0;
+                $i++;
+
+                continue;
+            }
+
+            $j = $i % 2 === 0 ? 0 : $counters[$i];
+            $sum += ($rx[$i] - $rx[$j]) * ($ry[$j] - $ry[$i]);
+            [$ry[$i], $ry[$j]] = [$ry[$j], $ry[$i]];
+
+            $deviation = abs($sum - $center);
+            $total++;
+            if ($deviation >= $observed - $tolerance) {
+                $asExtreme++;
+            }
+            if ($deviation > $maxDeviation + $tolerance) {
+                $maxDeviation = $deviation;
+                $maxCount = 1;
+            } elseif ($deviation >= $maxDeviation - $tolerance) {
+                $maxCount++;
+            }
+
+            $counters[$i]++;
+            $i = 1;
+        }
+
+        return [
+            'p_value' => $asExtreme / $total,
+            'p_minimum' => $maxCount / $total,
         ];
     }
 

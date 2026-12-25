@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -34,6 +35,18 @@ class WebsiteScore extends Model
             'peringkat' => 'integer',
             'tingkatan' => 'integer',
         ];
+    }
+
+    /**
+     * Hanya situs yang benar-benar diperingkat. Snapshot lama masih menyimpan baris
+     * berperingkat null untuk situs gagal dimuat atau berdata belum lengkap; baris itu
+     * tidak boleh ikut rata-rata, grafik, laporan peringkat, maupun uji statistik.
+     *
+     * @param  Builder<WebsiteScore>  $query
+     */
+    public function scopeHanyaDiperingkat(Builder $query): void
+    {
+        $query->whereNotNull('peringkat');
     }
 
     public function snapshot(): BelongsTo

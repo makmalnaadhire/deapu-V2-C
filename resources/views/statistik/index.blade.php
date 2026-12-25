@@ -4,6 +4,8 @@
 @endphp
 
 <x-app-layout>
+    <x-slot name="title">Statistik</x-slot>
+
     <x-slot name="header">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
@@ -164,7 +166,11 @@
                                     <td class="px-4 py-3 text-right text-slate-800">{{ $sp['n'] }}</td>
                                     <td class="px-4 py-3 text-right font-semibold text-slate-900">{{ $fmtStat($sp['rho'], 3) }}</td>
                                     <td class="px-4 py-3 text-right text-slate-800">{{ $fmtStat($sp['t_stat'], 3) }}</td>
-                                    <td class="px-4 py-3 text-right font-bold text-blue-900">{{ $fmtP($sp['p_value']) }}</td>
+                                    <td class="px-4 py-3 text-right font-bold text-blue-900">{{ $fmtP($sp['p_value']) }}
+                                        @if ($sp['metode_p'])
+                                            <span class="block text-xs font-normal text-mid-gray">{{ $sp['metode_p'] === 'eksak' ? 'eksak' : 'pendekatan t' }}</span>
+                                        @endif
+                                    </td>
                                     <td class="px-4 py-3 text-slate-800">{{ $sp['keputusan'] }}</td>
                                 </tr>
                             @endforeach

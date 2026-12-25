@@ -21,6 +21,7 @@ class SimulationController extends Controller
 
         if ($activeSnapshot) {
             $scores = $activeSnapshot->websiteScores()
+                ->hanyaDiperingkat()
                 ->with('website.institution.region')
                 ->orderBy('peringkat')
                 ->get();

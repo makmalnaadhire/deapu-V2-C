@@ -1,4 +1,6 @@
 <x-app-layout>
+    <x-slot name="title">Metodologi</x-slot>
+
     <x-slot name="header">
         <div>
             <h1 class="font-bold text-xl text-slate-900 leading-tight">Metodologi &amp; Dokumentasi Rumus DEAPU</h1>

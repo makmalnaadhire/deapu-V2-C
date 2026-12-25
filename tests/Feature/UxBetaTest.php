@@ -7,10 +7,12 @@ use App\Models\Website;
 use App\Services\PriorityService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\MengisiMetrikSintetis;
 use Tests\TestCase;
 
 class UxBetaTest extends TestCase
 {
+    use MengisiMetrikSintetis;
     use RefreshDatabase;
 
     public function test_saklar_kurangi_animasi_ada_di_semua_layout_dengan_skrip_kelas_di_head(): void
@@ -69,6 +71,7 @@ class UxBetaTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
         $peneliti = User::where('email', 'peneliti@deapu.id')->firstOrFail();
+        $this->isiMetrikSemuaSitusAktif();
         app(PriorityService::class)->createSnapshot('Snapshot Simulasi', $peneliti->id);
         $html = (string) $this->actingAs($peneliti)->get('/simulasi')->assertOk()->getContent();
 
@@ -95,6 +98,7 @@ class UxBetaTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
         $peneliti = User::where('email', 'peneliti@deapu.id')->firstOrFail();
+        $this->isiMetrikSemuaSitusAktif();
         app(PriorityService::class)->createSnapshot('Snapshot Tabel', $peneliti->id);
         $this->actingAs($peneliti);
 

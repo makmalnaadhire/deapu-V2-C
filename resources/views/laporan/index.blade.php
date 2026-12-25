@@ -3,6 +3,8 @@
 @endphp
 
 <x-app-layout>
+    <x-slot name="title">Laporan</x-slot>
+
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
@@ -85,6 +87,7 @@
                             <h2 class="text-base font-bold text-slate-900">Pratinjau Data Terolah: {{ $activeSnapshot->nama }}</h2>
                             <p class="text-xs text-slate-700">
                                 Situs Aktif: {{ $payload['active_count'] }} |
+                                Situs Diperingkat: {{ $payload['ranked_count'] }} |
                                 Gagal Dimuat (Dikecualikan): {{ $payload['failed_websites']->count() }} |
                                 Rata-rata IA: {{ NumberFormatter::format($payload['avg_ia']) }} |
                                 Rata-rata IP: {{ NumberFormatter::format($payload['avg_ip']) }} |
@@ -95,7 +98,7 @@
 
                     <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-laporan-index-1">
                         <table class="min-w-full divide-y divide-slate-200 text-sm">
-                            <caption id="tabel-laporan-index-1" class="sr-only">Pratinjau seluruh situs aktif terolah pada snapshot terpilih</caption>
+                            <caption id="tabel-laporan-index-1" class="sr-only">Pratinjau seluruh situs diperingkat pada snapshot terpilih, Portal Utama lebih dulu</caption>
                             <thead class="bg-slate-50">
                                 <tr>
                                     <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Kelompok</th>
@@ -128,6 +131,8 @@
                         </table>
                     </div>
                 </section>
+
+                <x-situs-tidak-diperingkat :pesan="array_column($payload['unranked_sites'], 'pesan')" />
             @endif
         </div>
     </div>

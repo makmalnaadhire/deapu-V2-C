@@ -7,6 +7,7 @@ use App\Models\SurveyResponse;
 use App\Models\Website;
 use App\Support\NumberFormatter;
 use App\Support\SimpleXlsxBuilder;
+use App\Support\SnapshotWarningFormatter;
 use Barryvdh\DomPDF\Facade\Pdf;
 use League\Csv\Writer;
 
@@ -33,7 +34,7 @@ class ReportService
             'websiteScores.website.pages.uniqueIssues',
         ]);
 
-        $scores = $snapshot->websiteScores;
+        $scores = $snapshot->websiteScores->whereNotNull('peringkat')->values();
         $penuhScores = $scores->where('jenis_ipp', 'penuh')->sortBy('peringkat')->values();
         $teknisScores = $scores->where('jenis_ipp', 'teknis')->sortBy('peringkat')->values();
 
@@ -50,7 +51,7 @@ class ReportService
 
         // Rincian per situs
         $siteDetails = [];
-        foreach ($scores->sortBy('jenis_ipp')->sortBy('peringkat') as $score) {
+        foreach ($penuhScores->concat($teknisScores) as $score) {
             $site = $score->website;
             $mobileMedians = [];
             $desktopMedians = [];
@@ -140,7 +141,9 @@ class ReportService
 
         return [
             'snapshot' => $snapshot,
-            'active_count' => $scores->count(),
+            'active_count' => Website::query()->where('status', 'aktif')->count(),
+            'ranked_count' => $scores->count(),
+            'unranked_sites' => $this->unrankedSites($snapshot),
             'failed_websites' => $failedWebsites,
             'avg_ia' => $avgIA,
             'avg_ip' => $avgIP,
@@ -155,6 +158,34 @@ class ReportService
             'site_details' => $siteDetails,
             'simulations' => $simulations,
         ];
+    }
+
+    /**
+     * Situs aktif yang tidak diperingkat menurut catatan peringatan snapshot, dilengkapi data
+     * situsnya bila URL dalam pesan masih terdaftar.
+     *
+     * @return list<array{wilayah: string, instansi: string, url: string, status: string, jumlah_halaman: ?int, pesan: string}>
+     */
+    private function unrankedSites(IndexSnapshot $snapshot): array
+    {
+        $rows = [];
+        foreach (SnapshotWarningFormatter::pesanTidakDiperingkat($snapshot->catatan_peringatan) as $pesan) {
+            $url = preg_match('/\((https?:\/\/[^\s)]+)\)/i', $pesan, $match) === 1 ? $match[1] : '';
+            $site = $url !== ''
+                ? Website::query()->with('institution.region')->withCount('pages')->where('url', $url)->first()
+                : null;
+
+            $rows[] = [
+                'wilayah' => $site?->institution->region->kode ?? '-',
+                'instansi' => $site?->institution->nama ?? '-',
+                'url' => $url !== '' ? $url : '-',
+                'status' => $site?->status ?? '',
+                'jumlah_halaman' => $site?->pages_count,
+                'pesan' => $pesan,
+            ];
+        }
+
+        return $rows;
     }
 
     /**
@@ -262,6 +293,13 @@ class ReportService
         }
         $builder->addSheet('Situs Gagal Dimuat', $sheet4);
 
+        // Sheet 5: Situs aktif yang tidak diperingkat karena data belum lengkap
+        $sheet5 = [['Wilayah', 'Instansi', 'URL Situs', 'Keterangan']];
+        foreach ($payload['unranked_sites'] as $unranked) {
+            $sheet5[] = [$unranked['wilayah'], $unranked['instansi'], $unranked['url'], $unranked['pesan']];
+        }
+        $builder->addSheet('Situs Tidak Diperingkat', $sheet5);
+
         return $builder->toBinary();
     }
 
@@ -313,6 +351,28 @@ class ReportService
                 $detail['tingkatan'],
                 $detail['label_tingkatan'],
                 '',
+            ]);
+        }
+
+        foreach ($payload['unranked_sites'] as $unranked) {
+            $csv->insertOne([
+                'Dikecualikan',
+                '',
+                $unranked['wilayah'],
+                $unranked['instansi'],
+                $unranked['url'],
+                $unranked['status'],
+                $unranked['jumlah_halaman'] ?? '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                'Tidak Diperingkat',
+                $unranked['pesan'],
             ]);
         }
 

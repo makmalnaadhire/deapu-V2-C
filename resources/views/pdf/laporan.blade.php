@@ -28,7 +28,8 @@
 
     <div class="summary-box">
         <strong>1. Ringkasan Dasbor Evaluasi</strong><br>
-        Situs Aktif Dinilai: <strong>{{ $active_count }}</strong> |
+        Situs Aktif: <strong>{{ $active_count }}</strong> |
+        Situs Diperingkat: <strong>{{ $ranked_count }}</strong> |
         Situs Gagal Dimuat (Dikecualikan): <strong>{{ $failed_websites->count() }}</strong> |
         Rata-rata IA: <strong>{{ NumberFormatter::format($avg_ia) }}</strong> |
         Rata-rata IP: <strong>{{ NumberFormatter::format($avg_ip) }}</strong> |
@@ -122,6 +123,26 @@
                         <td>{{ $failed->institution->nama }}</td>
                         <td>{{ $failed->url }}</td>
                         <td>{{ $failed->alasan_status ?? '-' }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
+
+    @if ($unranked_sites !== [])
+        <h2>{{ $failed_websites->isNotEmpty() ? '2D' : '2C' }}. Daftar Situs Tidak Diperingkat (Data Belum Lengkap)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Wilayah</th>
+                    <th>Keterangan</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($unranked_sites as $unranked)
+                    <tr>
+                        <td>{{ $unranked['wilayah'] }}</td>
+                        <td>{{ $unranked['pesan'] }}</td>
                     </tr>
                 @endforeach
             </tbody>

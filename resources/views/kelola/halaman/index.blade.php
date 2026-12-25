@@ -1,4 +1,6 @@
 <x-app-layout>
+    <x-slot name="title">Kelola Halaman Uji</x-slot>
+
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>

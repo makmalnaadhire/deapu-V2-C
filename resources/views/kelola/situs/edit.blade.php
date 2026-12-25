@@ -1,4 +1,6 @@
 <x-app-layout>
+    <x-slot name="title">Ubah Situs</x-slot>
+
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <h1 class="font-bold text-xl text-slate-900 leading-tight">Ubah Situs Layanan Publik</h1>

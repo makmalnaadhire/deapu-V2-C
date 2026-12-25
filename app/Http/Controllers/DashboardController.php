@@ -8,6 +8,7 @@ use App\Models\Website;
 use App\Services\IndexCalculator;
 use App\Support\NumberFormatter;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -42,6 +43,7 @@ class DashboardController extends Controller
         $scores = collect();
         if ($activeSnapshot) {
             $scores = $activeSnapshot->websiteScores()
+                ->hanyaDiperingkat()
                 ->with(['website.institution.region', 'website.pages.lighthouseRuns'])
                 ->get()
                 ->filter(function ($score) use ($filterRegionId, $filterJenis, $filterTingkatan): bool {
@@ -73,8 +75,8 @@ class DashboardController extends Controller
             3 => $scores->where('tingkatan', 3)->count(),
         ];
 
-        // Data Grafik 1: Peringkat IPP
-        $ippChartRows = $scores->map(fn ($score): array => [
+        // Data Grafik 1: Peringkat IPP per kelompok (rumus IPP Penuh dan IPP Teknis tidak boleh dicampur)
+        $toIppRows = fn (Collection $rows): array => $rows->map(fn ($score): array => [
             'website_id' => $score->website_id,
             'label' => $score->website->institution->nama,
             'short_label' => '['.$score->website->institution->region->kode.'] '.parse_url($score->website->url, PHP_URL_HOST),
@@ -86,6 +88,8 @@ class DashboardController extends Controller
             'ipp_rounded' => NumberFormatter::round1((float) $score->ipp),
             'ipp_formatted' => NumberFormatter::format((float) $score->ipp),
         ])->values()->all();
+        $ippPenuhChartRows = $toIppRows($scores->where('jenis_ipp', 'penuh'));
+        $ippTeknisChartRows = $toIppRows($scores->where('jenis_ipp', 'teknis'));
 
         // Data Grafik 2: Perbandingan per 4 Wilayah
         $regionComparisonRows = $regions->map(function (Region $region) use ($scores): array {
@@ -101,10 +105,10 @@ class DashboardController extends Controller
                 'kode' => $region->kode,
                 'nama' => $region->nama,
                 'jumlah_situs' => $regionScores->count(),
-                'ia_rounded' => $ia !== null ? NumberFormatter::round1($ia) : 0.0,
-                'ip_rounded' => $ip !== null ? NumberFormatter::round1($ip) : 0.0,
-                'iu_rounded' => $iu !== null ? NumberFormatter::round1($iu) : 0.0,
-                'ipp_rounded' => $ipp !== null ? NumberFormatter::round1($ipp) : 0.0,
+                'ia_rounded' => $ia !== null ? NumberFormatter::round1($ia) : null,
+                'ip_rounded' => $ip !== null ? NumberFormatter::round1($ip) : null,
+                'iu_rounded' => $iu !== null ? NumberFormatter::round1($iu) : null,
+                'ipp_rounded' => $ipp !== null ? NumberFormatter::round1($ipp) : null,
                 'ia_formatted' => NumberFormatter::format($ia),
                 'ip_formatted' => NumberFormatter::format($ip),
                 'iu_formatted' => NumberFormatter::format($iu),
@@ -156,7 +160,8 @@ class DashboardController extends Controller
             'avgIP' => $avgIP,
             'avgIU' => $avgIU,
             'tierDistribution' => $tierDistribution,
-            'ippChartRows' => $ippChartRows,
+            'ippPenuhChartRows' => $ippPenuhChartRows,
+            'ippTeknisChartRows' => $ippTeknisChartRows,
             'regionComparisonRows' => $regionComparisonRows,
             'devicePerformanceRows' => $devicePerformanceRows,
         ]);

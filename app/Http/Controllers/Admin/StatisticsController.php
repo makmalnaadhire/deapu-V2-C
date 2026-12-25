@@ -97,7 +97,7 @@ class StatisticsController extends Controller
         $spearmanIU = [];
 
         if ($activeSnapshot) {
-            $scores = $activeSnapshot->websiteScores()->with('website.institution.region')->get();
+            $scores = $activeSnapshot->websiteScores()->hanyaDiperingkat()->with('website.institution.region')->get();
             foreach ($scores as $sc) {
                 $kode = $sc->website->institution->region->kode;
                 $kwGroupsIA[$kode][] = (float) $sc->ia;

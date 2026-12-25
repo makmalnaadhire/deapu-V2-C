@@ -102,7 +102,9 @@ class StatisticsServiceTest extends TestCase
      * x = [10, 20, 30, 40, 50] (rank 1,2,3,4,5)
      * y = [15, 25, 20, 45, 55] (rank 1,3,2,4,5) -> sum(d^2) = 0 + 1 + 1 + 0 + 0 = 2
      * rho = 1 - (6 * 2) / (5 * 24) = 1 - 12/120 = 0.9
-     * t = 0.9 * sqrt(3 / (1 - 0.81)) = 0.9 * sqrt(3 / 0.19) = 3.576237..., df = 3, p ≈ 0.037386.
+     * t = 0.9 * sqrt(3 / (1 - 0.81)) = 0.9 * sqrt(3 / 0.19) = 3.576237..., df = 3.
+     * n < 10 -> p eksak: 10 dari 5! = 120 permutasi punya |rho| >= 0.9, sehingga p = 10/120 = 0.083333.
+     * (Pendekatan t memberi 0.037386, terlalu kecil untuk n = 5.)
      */
     public function test_spearman_correlation_dan_peringatan_sampel_kecil_cocok_manual(): void
     {
@@ -116,8 +118,49 @@ class StatisticsServiceTest extends TestCase
         $this->assertNotNull($result['peringatan_sampel_kecil']);
         $this->assertEqualsWithDelta(0.9, $result['rho'], 1e-12);
         $this->assertEqualsWithDelta(3.576237364, $result['t_stat'], 1e-6);
-        $this->assertEqualsWithDelta(0.037386, $result['p_value'], 1e-4);
-        $this->assertTrue($result['signifikan']);
+        $this->assertEqualsWithDelta(10 / 120, $result['p_value'], 1e-12);
+        $this->assertSame('eksak', $result['metode_p']);
+        $this->assertFalse($result['signifikan']);
+        $this->assertStringStartsWith('Gagal Tolak H0', $result['keputusan']);
+    }
+
+    public function test_spearman_n_4_tidak_mungkin_signifikan_walau_rho_sempurna(): void
+    {
+        $sempurna = $this->stats->spearmanCorrelation([1, 2, 3, 4], [10, 20, 30, 40]);
+        $this->assertEqualsWithDelta(1.0, $sempurna['rho'], 1e-12);
+        $this->assertEqualsWithDelta(2 / 24, $sempurna['p_value'], 1e-12);
+        $this->assertEqualsWithDelta(2 / 24, $sempurna['p_minimum'], 1e-12);
+        $this->assertFalse($sempurna['signifikan']);
+        $this->assertSame(
+            'Tidak dapat disimpulkan (dengan n = 4, uji ini tidak mungkin mencapai signifikansi pada α = 0,05).',
+            $sempurna['keputusan']
+        );
+
+        // rho = 0,8 dan rho = -0,8 -> 8 dari 24 permutasi
+        foreach ([[1, 2, 4, 3], [4, 3, 1, 2]] as $y) {
+            $this->assertEqualsWithDelta(8 / 24, $this->stats->spearmanCorrelation([1, 2, 3, 4], $y)['p_value'], 1e-12);
+        }
+    }
+
+    public function test_spearman_eksak_n_5_seri_dan_n_9_serta_pendekatan_t_untuk_n_10(): void
+    {
+        $lima = $this->stats->spearmanCorrelation([1, 2, 3, 4, 5], [1, 2, 3, 4, 5]);
+        $this->assertEqualsWithDelta(2 / 120, $lima['p_value'], 1e-12);
+        $this->assertTrue($lima['signifikan']);
+
+        // Nilai seri: y = [1,1,2,3] -> permutasi dihitung atas peringkat 1,5; 1,5; 3; 4
+        $seri = $this->stats->spearmanCorrelation([1, 2, 3, 4], [1, 1, 2, 3]);
+        $this->assertEqualsWithDelta(4 / 24, $seri['p_value'], 1e-12);
+
+        $sembilan = $this->stats->spearmanCorrelation(range(1, 9), range(1, 9));
+        $this->assertEqualsWithDelta(2 / 362880, $sembilan['p_value'], 1e-15);
+
+        // n = 10: tukar satu pasang bersebelahan -> rho = 1 - 12/990, memakai pendekatan t
+        $sepuluh = $this->stats->spearmanCorrelation(range(1, 10), [2, 1, 3, 4, 5, 6, 7, 8, 9, 10]);
+        $this->assertSame('aproksimasi_t', $sepuluh['metode_p']);
+        $this->assertNull($sepuluh['p_minimum']);
+        $this->assertNull($sepuluh['peringatan_sampel_kecil']);
+        $this->assertTrue($sepuluh['signifikan']);
     }
 
     /**

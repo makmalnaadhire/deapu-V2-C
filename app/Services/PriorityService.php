@@ -100,19 +100,25 @@ class PriorityService
      * Evaluasi IA, IPP Penuh / IPP Teknis, pisahkan peringkat menjadi 2 kelompok (PRD Bagian 1.2),
      * serta kecualikan situs berstatus gagal_dimuat dari min-max dan peringkat.
      *
+     * Situs aktif yang IP-nya null, atau disurvei tetapi IU-nya null, belum punya data lengkap.
+     * Situs itu tetap ikut min-max IA (PRD Bagian 4.3: seluruh situs aktif) namun tidak diperingkat,
+     * karena data kosong tidak sama dengan skor 0.
+     *
      * @param  list<array{
      *     website_id: int,
      *     status?: string,
      *     disurvei: bool,
      *     nilai_akses_mentah: float|int,
-     *     ip: float|int,
+     *     ip: float|int|null,
      *     iu?: float|int|null,
-     *     url?: string
+     *     url?: string,
+     *     nama?: string
      * }>  $siteInputs
      * @return array{
      *     penuh: list<array<string, mixed>>,
      *     teknis: list<array<string, mixed>>,
      *     excluded: list<array<string, mixed>>,
+     *     incomplete: list<array<string, mixed>>,
      *     min_x: float,
      *     max_x: float,
      *     warnings: list<string>
@@ -143,6 +149,7 @@ class PriorityService
                 'penuh' => [],
                 'teknis' => [],
                 'excluded' => $excludedSites,
+                'incomplete' => [],
                 'min_x' => 0.0,
                 'max_x' => 0.0,
                 'warnings' => $warnings,
@@ -161,11 +168,27 @@ class PriorityService
 
         $groupPenuh = [];
         $groupTeknis = [];
+        $incompleteSites = [];
 
         foreach ($activeSites as $index => $site) {
             $ia = $iaBatch['scores'][$index];
-            $ip = (float) $site['ip'];
             $disurvei = (bool) $site['disurvei'];
+
+            $missing = [];
+            if (! isset($site['ip'])) {
+                $missing[] = 'IP';
+            }
+            if ($disurvei && ! isset($site['iu'])) {
+                $missing[] = 'IU';
+            }
+            if ($missing !== []) {
+                $warnings[] = $this->siteLabel($site).': Data belum lengkap ('.implode(', ', $missing).'); situs tidak diperingkat.';
+                $incompleteSites[] = $site;
+
+                continue;
+            }
+
+            $ip = (float) $site['ip'];
             $rawX = (float) $site['nilai_akses_mentah'];
 
             $evaluated = array_merge($site, [
@@ -175,13 +198,7 @@ class PriorityService
             ]);
 
             if ($disurvei) {
-                $iu = isset($site['iu']) ? (float) $site['iu'] : null;
-                if ($iu === null) {
-                    $labelSitus = (string) ($site['url'] ?? "ID #{$site['website_id']}");
-                    $warnings[] = "Portal utama {$labelSitus} bertanda disurvei namun belum memiliki data responden valid; IU ditetapkan 0,0 sementara.";
-                    $iu = 0.0;
-                }
-
+                $iu = (float) $site['iu'];
                 $evaluated['iu'] = $iu;
                 $evaluated['jenis_ipp'] = 'penuh';
                 $evaluated['ipp'] = $this->indexCalculator->calculateIPP($ia, $ip, $iu, $wA, $wP, $wU);
@@ -198,10 +215,23 @@ class PriorityService
             'penuh' => $this->rankGroup($groupPenuh),
             'teknis' => $this->rankGroup($groupTeknis),
             'excluded' => $excludedSites,
+            'incomplete' => $incompleteSites,
             'min_x' => $iaBatch['min'],
             'max_x' => $iaBatch['max'],
             'warnings' => $warnings,
         ];
+    }
+
+    /**
+     * Label situs untuk pesan peringatan: "Nama Instansi (URL)".
+     *
+     * @param  array<string, mixed>  $site
+     */
+    private function siteLabel(array $site): string
+    {
+        $url = (string) ($site['url'] ?? "ID #{$site['website_id']}");
+
+        return isset($site['nama']) ? "{$site['nama']} ({$url})" : $url;
     }
 
     /**
@@ -217,6 +247,8 @@ class PriorityService
         return DB::transaction(function () use ($nama, $userId, $wA, $wP, $wU): IndexSnapshot {
             $websites = Website::query()
                 ->with([
+                    'institution',
+                    'pages' => fn ($query) => $query->withCount('rawFindings'),
                     'pages.uniqueIssues',
                     'pages.lighthouseRuns',
                     'surveyResponses' => fn ($query) => $query->where('is_valid', true)->with('answers'),
@@ -247,6 +279,10 @@ class PriorityService
 
                 if ($pageCount < 5) {
                     $warnings[] = "Situs aktif {$website->url} baru memiliki {$pageCount} dari 5 halaman standar evaluasi.";
+                }
+
+                if ($pages->sum('raw_findings_count') === 0 && $pages->every(fn ($page): bool => $page->uniqueIssues->isEmpty())) {
+                    $warnings[] = "{$website->institution->nama} ({$website->url}): Data belum lengkap; tidak ada temuan audit, pastikan CSV audit sudah diimpor.";
                 }
 
                 $issueCounts = [];
@@ -291,9 +327,11 @@ class PriorityService
 
                 $rawAccessibility = $this->indexCalculator->calculateRawAccessibility($issueCounts);
 
-                $sSeluler = $mobileMedians !== [] ? array_sum($mobileMedians) / count($mobileMedians) : 0.0;
-                $sKomputer = $desktopMedians !== [] ? array_sum($desktopMedians) / count($desktopMedians) : 0.0;
-                $ip = $this->indexCalculator->calculateIP($sSeluler, $sKomputer);
+                $sSeluler = $mobileMedians !== [] ? array_sum($mobileMedians) / count($mobileMedians) : null;
+                $sKomputer = $desktopMedians !== [] ? array_sum($desktopMedians) / count($desktopMedians) : null;
+                $ip = $sSeluler !== null && $sKomputer !== null
+                    ? $this->indexCalculator->calculateIP($sSeluler, $sKomputer)
+                    : null;
 
                 $iu = null;
                 if ($website->disurvei && $website->surveyResponses->isNotEmpty()) {
@@ -325,6 +363,7 @@ class PriorityService
 
                 $siteInputs[] = [
                     'website_id' => $website->id,
+                    'nama' => $website->institution->nama,
                     'url' => $website->url,
                     'status' => $website->status,
                     'disurvei' => $website->disurvei,

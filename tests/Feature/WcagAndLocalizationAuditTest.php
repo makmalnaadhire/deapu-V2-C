@@ -8,10 +8,12 @@ use App\Models\Website;
 use App\Services\PriorityService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\MengisiMetrikSintetis;
 use Tests\TestCase;
 
 class WcagAndLocalizationAuditTest extends TestCase
 {
+    use MengisiMetrikSintetis;
     use RefreshDatabase;
 
     public function test_seluruh_halaman_utama_memenuhi_aturan_wcag_21_aa_dan_bahasa_indonesia(): void
@@ -22,6 +24,7 @@ class WcagAndLocalizationAuditTest extends TestCase
         $portalUtama = Website::where('disurvei', true)->firstOrFail();
 
         // Buat 1 snapshot agar /dashboard, /prioritas, /simulasi, /laporan merender grafik & tabel lengkap
+        $this->isiMetrikSemuaSitusAktif();
         app(PriorityService::class)->createSnapshot('Snapshot Audit WCAG', $peneliti->id);
 
         $completedScan = $this->makeScan();
@@ -62,16 +65,22 @@ class WcagAndLocalizationAuditTest extends TestCase
             $this->assertWcagInvariants($route, $html);
         }
 
+        $judul = [];
         foreach ($authenticatedRoutes as $route) {
             $html = (string) $this->actingAs($peneliti)->get($route)->assertOk()->getContent();
             $this->assertWcagInvariants($route, $html);
+
+            // Judul tab wajib menjelaskan halamannya dan unik (WCAG 2.4.2, PRD 8.1)
+            $this->assertSame(1, preg_match('/<title>\s*(\S.*?)\s*\| DEAPU<\/title>/s', $html, $cocok), "Rute {$route} belum punya judul halaman sendiri.");
+            $judul[$route] = $cocok[1];
         }
+        $this->assertSame($judul, array_unique($judul), 'Judul halaman tidak boleh kembar.');
 
         // Pastikan setiap <canvas> Chart.js pada /dashboard memiliki tabel data alternatif ber-caption & scope="col"
         $dashboardHtml = (string) $this->actingAs($peneliti)->get('/dashboard')->assertOk()->getContent();
         $canvasCount = substr_count($dashboardHtml, '<canvas');
-        $this->assertSame(3, $canvasCount);
-        $this->assertGreaterThanOrEqual(3, substr_count($dashboardHtml, '<caption'));
+        $this->assertSame(4, $canvasCount); // IPP Penuh, IPP Teknis, wilayah, perangkat
+        $this->assertGreaterThanOrEqual(4, substr_count($dashboardHtml, '<caption'));
         $this->assertGreaterThanOrEqual(3, substr_count($dashboardHtml, 'scope="col"'));
     }
 
@@ -176,6 +185,7 @@ class WcagAndLocalizationAuditTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
         $peneliti = User::where('email', 'peneliti@deapu.id')->firstOrFail();
+        $this->isiMetrikSemuaSitusAktif();
         $snapshot = app(PriorityService::class)->createSnapshot('Snapshot Simulasi', $peneliti->id);
 
         $html = (string) $this->actingAs($peneliti)->get('/simulasi')->assertOk()->getContent();
@@ -201,6 +211,7 @@ class WcagAndLocalizationAuditTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
         $peneliti = User::where('email', 'peneliti@deapu.id')->firstOrFail();
+        $this->isiMetrikSemuaSitusAktif();
         app(PriorityService::class)->createSnapshot('Snapshot Tabel', $peneliti->id);
 
         $routes = ['/dashboard', '/prioritas', '/laporan', '/snapshot', '/statistik', '/verifikasi', '/pengguna', '/kelola/wilayah', '/kelola/instansi', '/kelola/situs'];
@@ -264,7 +275,7 @@ class WcagAndLocalizationAuditTest extends TestCase
 
         // Rujukan WCAG hanya sebagai teks biasa di footer, bukan label di hero
         $footer = substr($html, strpos($html, '<footer'));
-        $this->assertStringContainsString('Antarmuka mengikuti WCAG 2.1 Level AA.', $footer);
+        $this->assertStringContainsString('Dirancang mengacu pada WCAG 2.1 Level AA.', $footer);
         $this->assertSame(1, substr_count($html, 'WCAG 2.1 Level AA'));
 
         // Tiap tombol dan tautan memenuhi target sentuh 44px dan punya fokus terlihat (WCAG 2.4.7)

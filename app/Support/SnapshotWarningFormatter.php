@@ -362,6 +362,23 @@ class SnapshotWarningFormatter
     }
 
     /**
+     * Pesan untuk situs aktif yang tidak diperingkat karena datanya belum lengkap.
+     *
+     * @return list<string>
+     */
+    public static function pesanTidakDiperingkat(mixed $warnings): array
+    {
+        $pesan = [];
+        foreach (self::normalize($warnings) as $entry) {
+            if ($entry['jenis'] === 'tidak_diperingkat') {
+                $pesan[] = $entry['pesan'];
+            }
+        }
+
+        return $pesan;
+    }
+
+    /**
      * Klasifikasikan teks peringatan polos hasil generator snapshot (PriorityService)
      * menjadi kode kategori standar agar dirender dengan badge status yang seragam.
      */

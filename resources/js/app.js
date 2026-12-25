@@ -607,10 +607,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const formatId = (val) => Number(val).toFixed(1).replace('.', ',');
 
-    // 1. Grafik Batang Peringkat IPP
-    const ippCanvas = document.getElementById('chart-ipp-ranking');
-    if (ippCanvas && Array.isArray(payload.ipp) && payload.ipp.length > 0) {
-        const tierColors = payload.ipp.map((item) => {
+    // 1. Grafik Batang Peringkat IPP, satu per kelompok (IPP Penuh dan IPP Teknis)
+    const renderIppChart = (canvasId, rows) => {
+        const ippCanvas = document.getElementById(canvasId);
+        if (!ippCanvas || !Array.isArray(rows) || rows.length === 0) return;
+
+        const tierColors = rows.map((item) => {
             if (item.tingkatan === 1) return tokens.fail;
             if (item.tingkatan === 2) return tokens.warning;
             return tokens.pass;
@@ -619,10 +621,10 @@ document.addEventListener('DOMContentLoaded', () => {
         new Chart(ippCanvas, {
             type: 'bar',
             data: {
-                labels: payload.ipp.map((item) => `${item.short_label} (T${item.tingkatan})`),
+                labels: rows.map((item) => `${item.short_label} (T${item.tingkatan})`),
                 datasets: [{
                     label: 'Skor IPP',
-                    data: payload.ipp.map((item) => item.ipp_rounded),
+                    data: rows.map((item) => item.ipp_rounded),
                     backgroundColor: tierColors,
                     borderRadius: 4,
                 }],
@@ -662,7 +664,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 },
             },
         });
-    }
+    };
+    renderIppChart('chart-ipp-ranking', payload.ippPenuh);
+    renderIppChart('chart-ipp-ranking-teknis', payload.ippTeknis);
 
     // 2. Grafik Perbandingan per 4 Wilayah
     const regionCanvas = document.getElementById('chart-wilayah');

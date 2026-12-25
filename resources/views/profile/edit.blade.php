@@ -14,6 +14,8 @@
 @endphp
 
 <x-app-layout>
+    <x-slot name="title">Profil Saya</x-slot>
+
     <x-slot name="header">
         <h1 class="text-xl font-semibold tracking-tight text-ink">
             Profil Saya

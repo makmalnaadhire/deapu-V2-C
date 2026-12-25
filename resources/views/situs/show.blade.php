@@ -3,6 +3,8 @@
 @endphp
 
 <x-app-layout>
+    <x-slot name="title">Rincian {{ $website->institution->nama }}</x-slot>
+
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
@@ -86,12 +88,18 @@
                         </div>
                         <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
                             <p class="text-xs font-semibold text-slate-700">Peringkat &amp; Tingkatan</p>
-                            <p class="mt-1 text-lg font-bold text-slate-900">#{{ $score->peringkat }}</p>
-                            <div class="mt-1"><x-badge-tier :tingkatan="$score->tingkatan" /></div>
+                            @if ($score->peringkat !== null)
+                                <p class="mt-1 text-lg font-bold text-slate-900">#{{ $score->peringkat }}</p>
+                                <div class="mt-1"><x-badge-tier :tingkatan="$score->tingkatan" /></div>
+                            @else
+                                <p class="mt-1 text-sm font-semibold text-ink">Tidak diperingkat</p>
+                            @endif
                         </div>
                     </div>
+                @elseif (! $activeSnapshot)
+                    <p class="text-sm text-slate-700">Belum ada snapshot penilaian.</p>
                 @else
-                    <p class="text-sm text-slate-700">Belum ada nilai snapshot untuk situs ini.</p>
+                    <p class="text-sm text-slate-700">Tidak diperingkat: situs ini tidak punya nilai pada snapshot terpilih. Pastikan data Lighthouse dan survei (untuk Portal Utama) sudah lengkap, lalu buat snapshot baru.</p>
                 @endif
             </section>
 

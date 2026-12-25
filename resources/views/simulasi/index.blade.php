@@ -1,4 +1,6 @@
 <x-app-layout>
+    <x-slot name="title">Simulasi Bobot</x-slot>
+
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
