@@ -1,0 +1,179 @@
+HASIL AKHIR: FITUR UX BETA DEAPU
+================================
+
+Branch      : feat/ux-beta (dibuat dari feat/redesain-beranda, belum di-push)
+Tanggal     : 18 Desember 2026
+Status tes  : php artisan test 88 lulus (1486 asersi)
+              npm test 5/5 lulus
+              npm run build sukses
+
+Commit (satu per fitur):
+  b2166cc  Tambah saklar Kurangi animasi di semua layout
+  f9c6ca1  Sorot perubahan peringkat dan tambah saringan di halaman simulasi
+  8daf8da  Tempelkan kolom nama pada tabel prioritas dan snapshot
+  c55c5fc  Tambah penghitung butir dan validasi butir kosong pada survei publik
+
+Catatan basis branch:
+  - Branch dibuat dari feat/redesain-beranda (bukan main), sesuai pilihan
+    Anda, karena main tertinggal 12 commit dan belum memuat /cek, layout
+    pemindai publik, region tabel, maupun ringkasan galat.
+  - Branch ini ikut memuat commit 2c6cb90 (profil dan menu akun) yang
+    sudah ada di feat/redesain-beranda.
+  - Berkas docs/pr-aksesibilitas-beta.md sudah dihapus.
+
+
+FITUR 1: SAKLAR "KURANGI ANIMASI" (WCAG 2.3.3)
+----------------------------------------------
+Berkas:
+  resources/views/partials/kurangi-gerak-head.blade.php (baru)
+  resources/views/components/saklar-gerak.blade.php (baru)
+  resources/views/layouts/app.blade.php
+  resources/views/layouts/guest.blade.php
+  resources/views/layouts/public-survey.blade.php
+  resources/views/components/public-scanner-layout.blade.php
+  resources/views/welcome.blade.php
+  resources/css/app.css
+  resources/js/app.js
+
+Isi perubahan:
+  - Saklar ada di header layout aplikasi, layout tamu, /cek, dan beranda.
+    Layout survei tidak diberi saklar (tidak ada di daftar), tetapi tetap
+    mengikuti pilihan yang tersimpan.
+  - Wujud: tombol role="switch" dengan aria-checked, label teks terlihat
+    "Kurangi animasi", tinggi 44px, fokus terlihat.
+  - Skrip kecil di <head>, sebelum CSS, memasang kelas html.kurangi-gerak
+    agar tidak ada kedipan animasi saat halaman dibuka.
+  - Nilai awal mengikuti pengaturan animasi sistem operasi
+    (prefers-reduced-motion) selama pengguna belum memilih. Pilihan
+    pengguna disimpan di localStorage (dibungkus try/catch).
+  - Aturan CSS html.kurangi-gerak setara dengan blok media query yang
+    sudah ada. Blok media query tidak dihapus.
+  - Animasi Chart.js ikut mati atau hidup tanpa muat ulang halaman.
+  - Perubahan diumumkan lewat role="status": "Animasi dikurangi" atau
+    "Animasi diaktifkan".
+  - Di beranda pada lebar 360px, header dirapikan menjadi dua baris.
+
+Keterbatasan yang perlu diputuskan:
+  Karena blok @media (prefers-reduced-motion) dipertahankan, bila animasi
+  Windows dimatikan lalu pengguna mematikan saklar, hanya animasi grafik
+  yang hidup kembali. Transisi CSS tetap mati. Bila pilihan pengguna harus
+  menang penuh, selektor blok media itu perlu diubah.
+
+
+FITUR 2: SOROT PERBEDAAN DI /simulasi
+-------------------------------------
+Berkas:
+  resources/views/simulasi/index.blade.php
+  resources/js/app.js
+
+Isi perubahan:
+  - Kolom "Perubahan" menulis "Naik N" atau "Turun N" dengan ikon panah,
+    atau "Tetap". Perubahan tidak lagi hanya ditandai warna.
+  - Baris yang naik berlatar warning-bg, yang turun berlatar pass-bg.
+  - Kotak centang "Hanya tampilkan yang berubah" menyaring baris, disertai
+    ringkasan jumlah baris dan pesan bila tidak ada yang berubah.
+  - resources/js/ipp.js dan rumus tidak diubah. Tidak ada animasi angka.
+
+Catatan uji:
+  Data seed membuat peringkat tidak pernah berubah (IP dan IU semuanya 0).
+  Penanda diuji dengan mengubah data contoh sementara lewat konsol browser,
+  bukan di basis data.
+
+
+FITUR 3: KOLOM NAMA MENEMPEL (/prioritas DAN /snapshot)
+-------------------------------------------------------
+Berkas:
+  resources/views/prioritas/index.blade.php
+  resources/views/snapshot/index.blade.php
+
+Isi perubahan:
+  - Kolom nama situs (dan nama snapshot) menempel di kiri saat tabel
+    digulir mendatar, berlatar bg-paper dengan garis kanan hairline.
+  - Garis kanan dibuat dengan bayangan inset karena border biasa tidak ikut
+    menempel pada tabel.
+  - Di /prioritas, kolom Peringkat berada di kiri kolom nama sehingga
+    tergulir ke balik kolom nama.
+  - Nama snapshot kini menjadi judul baris (th scope="row").
+  - Region tabel yang dapat difokus dan digulir dengan keyboard tetap ada.
+  - Dicek di lebar 360px dan 683px (setara zoom 200%), termasuk menggulir
+    dengan tombol panah.
+
+
+FITUR 4: PENGHITUNG DAN VALIDASI BUTIR SURVEI (/survei/{token})
+--------------------------------------------------------------
+Berkas:
+  resources/views/survei/publik.blade.php
+  resources/js/app.js
+  resources/css/app.css
+
+Isi perubahan:
+  - Bilah yang menempel di bawah layar berisi "N dari 28 butir terjawab"
+    dan tombol kirim. Bilah hanya tampil selama bagian kuesioner terlihat.
+  - Penghitung berupa teks biasa, tidak diumumkan ke pembaca layar setiap
+    kali jawaban berubah.
+  - Ruang gulir bawah (scroll-padding-bottom) menjaga butir yang difokus
+    tetap di atas bilah. Dicek dengan Tab di lebar 360px.
+  - Bila dikirim dengan butir kosong: pengiriman dicegah di klien, fokus
+    pindah ke ringkasan galat berisi tautan seperti "N7 belum dijawab",
+    dan tautan itu memindahkan fokus ke butir terkait.
+  - Fieldset butir kosong diberi aria-invalid dan teks "Belum dijawab".
+    Tanda hilang begitu butir dijawab.
+  - Kode butir memakai "N7" dan "SUS1" agar sama dengan label legenda yang
+    sudah ada (bukan "N07" atau "S01").
+  - Redaksi butir N1 sampai N18 dan SUS1 sampai SUS10, nama field, dan
+    logika penyimpanan tidak berubah. Validasi server tetap berjalan.
+  - Label kedua tombol kirim disamakan menjadi "Kirim Jawaban" dengan warna
+    token ink.
+
+
+TES BARU
+--------
+tests/Feature/UxBetaTest.php (4 tes):
+  - Saklar role="switch" berlabel di semua layout dan skrip kelas di <head>
+    sebelum CSS.
+  - Penanda Naik/Turun/Tetap dan saringan di /simulasi.
+  - Kolom nama menempel di /prioritas dan /snapshot.
+  - Penghitung, ringkasan galat, dan penanda butir di /survei/{token},
+    serta validasi server yang tetap berlaku.
+
+
+PEMERIKSAAN BATASAN KERAS
+-------------------------
+  - app/Services, resources/js/ipp.js, rute, migrasi, dan .env tidak diubah.
+  - Tidak ada x-html, {!! !!}, window.confirm(), em dash, gradien, glow,
+    maupun blur pada baris yang ditambahkan.
+  - Tidak ada animasi baru.
+
+
+WAJIB DIUJI MANUAL
+------------------
+1. Keyboard
+   - Pindah ke saklar dengan Tab, nyalakan dan matikan dengan Spasi/Enter.
+   - Di /simulasi, ubah kotak centang saringan dengan Spasi.
+   - Di /prioritas, fokuskan tabel lalu gulir dengan panah kiri dan kanan.
+   - Di survei, ikuti tautan ringkasan galat dengan Enter.
+
+2. NVDA
+   - Saklar dibacakan "Kurangi animasi, tombol alih, aktif/tidak aktif",
+     lalu pengumumannya.
+   - Penghitung survei tidak dibacakan setiap kali jawaban berubah.
+   - Ringkasan galat dibacakan saat menerima fokus.
+   - Fieldset butir kosong dibacakan tidak valid dengan keterangan
+     "Belum dijawab".
+
+3. Pengaturan animasi Windows
+   (Pengaturan > Aksesibilitas > Efek visual > Efek animasi)
+   - Efek mati dan localStorage kosong: saklar langsung aktif.
+   - Efek hidup: saklar nonaktif.
+   - Ubah pengaturan Windows saat halaman terbuka: saklar ikut berubah
+     selama Anda belum pernah memilih sendiri.
+   - Perhatikan keterbatasan pada Fitur 1.
+
+4. Survei di lebar 360px
+   - Isi dari awal sampai kirim di ponsel sungguhan atau mode perangkat.
+   - Pastikan bilah bawah tidak menutupi butir yang sedang diisi.
+
+Catatan: pada uji pertama di browser, fokus terlihat tidak pindah ke
+ringkasan galat. Penyebabnya pengecekan terlalu cepat, karena pewaktu di
+panel browser tersembunyi diperlambat. Pada pemuatan baru dengan jeda 2
+detik, fokus pindah dengan benar. Uji NVDA di atas akan memastikannya.
