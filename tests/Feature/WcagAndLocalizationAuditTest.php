@@ -267,10 +267,13 @@ class WcagAndLocalizationAuditTest extends TestCase
         $this->assertStringContainsString('Apa yang Dinilai', $html);
         $this->assertStringContainsString('Wilayah Cakupan', $html);
 
-        // Tamu: tautan pindai publik (header dan hero) serta tombol masuk
-        $this->assertSame(2, substr_count($html, 'href="'.route('cek.index').'"'));
-        $this->assertStringContainsString('>Masuk ke Sistem</a>', $html);
-        $this->assertStringContainsString('>Pindai Situs Tanpa Login</a>', $html);
+        // Tamu: formulir pindai di hero, tautan pindai di header, dan tombol masuk dengan nama yang seragam (WCAG 3.2.4)
+        $this->assertSame(1, substr_count($html, 'href="'.route('cek.index').'"'));
+        $this->assertStringContainsString('<form method="GET" action="'.route('cek.index').'"', $html);
+        $this->assertStringContainsString('<label for="url-beranda"', $html);
+        $this->assertMatchesRegularExpression('/<a href="[^"]*\/login"[^>]*>Masuk<\/a>/', $html);
+        $this->assertMatchesRegularExpression('/<button type="submit"[^>]*>Pindai URL<\/button>/', $html);
+        $this->assertStringContainsString('Dasbor Evaluasi Aksesibilitas, Performa, dan Usability', substr($html, strpos($html, '<main')));
         $this->assertStringNotContainsString('href="'.route('dashboard').'"', $html);
 
         // Rujukan WCAG hanya sebagai teks biasa di footer, bukan label di hero
@@ -290,8 +293,26 @@ class WcagAndLocalizationAuditTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $peneliti = User::where('email', 'peneliti@deapu.id')->firstOrFail();
         $html = (string) $this->actingAs($peneliti)->get('/')->assertOk()->getContent();
-        $this->assertSame(2, substr_count($html, 'href="'.route('dashboard').'"'));
-        $this->assertStringNotContainsString('>Masuk ke Sistem</a>', $html);
+        $this->assertSame(1, substr_count($html, 'href="'.route('dashboard').'"'));
+        $this->assertDoesNotMatchRegularExpression('/<a [^>]*>Masuk<\/a>/', $html);
+    }
+
+    public function test_tampilan_hanya_memakai_token_desain_dan_tanpa_huruf_dari_pihak_ketiga(): void
+    {
+        $berkas = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views'), \FilesystemIterator::SKIP_DOTS));
+        foreach ($berkas as $file) {
+            // PDF memakai CSS sendiri karena DomPDF tidak membaca Tailwind
+            if (! str_ends_with($file->getFilename(), '.blade.php') || str_contains(str_replace('\\', '/', $file->getPathname()), '/pdf/')) {
+                continue;
+            }
+            $isi = (string) file_get_contents($file->getPathname());
+            $this->assertDoesNotMatchRegularExpression(
+                '/\b(?:bg|text|border|ring|divide)-(?:slate|gray|zinc|blue|indigo|purple|emerald|green|red|amber|yellow)-\d+/',
+                $isi,
+                "{$file->getFilename()} memakai warna di luar token DESIGN.md."
+            );
+            $this->assertStringNotContainsString('fonts.googleapis.com', $isi, "{$file->getFilename()} memuat huruf dari pihak ketiga.");
+        }
     }
 
     private function makeScan(array $overrides = []): PublicScan

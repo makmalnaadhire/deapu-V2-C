@@ -27,7 +27,7 @@
             {{-- Kartu identitas akun --}}
             <section aria-labelledby="judul-identitas" class="lg:col-span-4 lg:sticky lg:top-6 bg-paper border border-hairline rounded-card p-5 sm:p-6">
                 <div class="flex items-center gap-4">
-                    <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-ink text-xl font-semibold text-paper" aria-hidden="true">
+                    <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand text-xl font-semibold text-paper" aria-hidden="true">
                         {{ $inisial }}
                     </div>
                     <div class="min-w-0">
@@ -55,15 +55,15 @@
 
                 <dl class="mt-5 space-y-4 border-t border-hairline pt-5 text-sm">
                     <div>
-                        <dt class="text-xs font-medium uppercase tracking-wider text-mid-gray">Hak Akses</dt>
+                        <dt class="text-xs font-medium text-mid-gray">Hak Akses</dt>
                         <dd class="mt-1 text-ink leading-relaxed">{{ $aksesPeran }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-medium uppercase tracking-wider text-mid-gray">Verifikasi Email</dt>
+                        <dt class="text-xs font-medium text-mid-gray">Verifikasi Email</dt>
                         <dd class="mt-1 text-ink">{{ $user->email_verified_at ? 'Sudah diverifikasi' : 'Belum diverifikasi' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-medium uppercase tracking-wider text-mid-gray">Terdaftar Sejak</dt>
+                        <dt class="text-xs font-medium text-mid-gray">Terdaftar Sejak</dt>
                         <dd class="mt-1 text-ink tabular-nums">{{ $user->created_at?->locale('id')->translatedFormat('j F Y') ?? '-' }}</dd>
                     </div>
                 </dl>

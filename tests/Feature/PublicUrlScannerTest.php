@@ -57,7 +57,7 @@ class PublicUrlScannerTest extends TestCase
     {
         $loginResponse = $this->get('/login');
         $loginResponse->assertOk();
-        $loginResponse->assertSee('Cek Website Tanpa Login');
+        $loginResponse->assertSee('Pindai URL');
         $loginResponse->assertSee(route('cek.index'), false);
 
         $cekResponse = $this->get('/cek');
@@ -224,7 +224,7 @@ class PublicUrlScannerTest extends TestCase
         $showResponse->assertDontSee('18/12/2026 03:15 WITA');
         $showResponse->assertDontSee('Pindai URL Lain');
         $showResponse->assertSee('Salin Tautan Hasil');
-        $showResponse->assertDontSee('Kembali ke Dasbor Utama');
+        $showResponse->assertDontSee('Buka Dasbor');
         // Ambang CWV mobile pada 5 kartu CWV.
         $showResponse->assertSee('Ideal &lt;= 2,5 dtk', false);
         $showResponse->assertSee('Ideal &lt;= 1,8 dtk', false);
@@ -232,14 +232,14 @@ class PublicUrlScannerTest extends TestCase
         $showResponse->assertSee('Ideal &lt;= 200 ms', false);
         $showResponse->assertSee('Ideal &lt;= 3,4 dtk', false);
 
-        // 5. Saat login sebagai peneliti, tautan "Kembali ke Dasbor Utama" hanya muncul satu kali di top bar.
+        // 5. Saat login sebagai peneliti, tautan "Buka Dasbor" hanya muncul satu kali di top bar.
         $peneliti = User::factory()->create([
             'role' => User::ROLE_PENELITI,
             'is_active' => true,
         ]);
 
         $penelitiHtml = (string) $this->actingAs($peneliti)->get("/cek/{$scan->uuid}")->assertOk()->getContent();
-        $this->assertSame(1, substr_count($penelitiHtml, 'Kembali ke Dasbor Utama'));
+        $this->assertSame(1, substr_count($penelitiHtml, 'Buka Dasbor'));
     }
 
     public function test_ambang_cwv_desktop_sanitasi_backtick_dan_zona_waktu_global_wita(): void

@@ -20,10 +20,21 @@ export default {
                 paper: 'var(--color-paper)',
                 'surface-alt': 'var(--color-surface-alt)',
                 ink: 'var(--color-ink)',
-                'ink-soft': 'var(--color-ink-soft)',
                 'mid-gray': 'var(--color-mid-gray)',
                 hairline: 'var(--color-hairline)',
                 control: 'var(--color-control-border)',
+                brand: {
+                    DEFAULT: 'var(--color-brand)',
+                    strong: 'var(--color-brand-strong)',
+                    soft: 'var(--color-brand-soft)',
+                    line: 'var(--color-brand-line)',
+                },
+                nav: {
+                    DEFAULT: 'var(--color-nav)',
+                    active: 'var(--color-nav-active)',
+                    ink: 'var(--color-nav-ink)',
+                    muted: 'var(--color-nav-muted)',
+                },
                 pass: {
                     DEFAULT: 'var(--color-pass)',
                     bg: 'var(--color-pass-bg)',

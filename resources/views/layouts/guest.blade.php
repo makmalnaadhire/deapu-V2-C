@@ -10,34 +10,29 @@
 
         @include('partials.kurangi-gerak-head')
 
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans text-ink antialiased bg-canvas min-h-screen flex flex-col">
-        <a href="#konten-utama" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-paper focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2">
+        <a href="#konten-utama" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-paper focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2">
             Langsung ke konten utama
         </a>
 
-        <header class="flex justify-end px-4 pt-4">
-            <x-saklar-gerak />
-        </header>
-
-        <main id="konten-utama" class="flex-1 flex flex-col sm:justify-center items-center pt-6 sm:pt-0 pb-10 px-4" tabindex="-1">
-            <div class="text-center mb-6">
-                <a href="{{ route('beranda') }}" class="text-2xl font-semibold tracking-tight text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 rounded-control px-2 py-1">
+        <header class="bg-nav text-paper">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 py-3">
+                <a href="{{ route('beranda') }}" class="-ms-2 inline-flex min-h-[44px] items-center rounded-control px-2 text-lg font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-paper focus-visible:ring-offset-2 focus-visible:ring-offset-nav justify-center">
                     DEAPU
                 </a>
-                <p class="mt-1.5 text-sm text-mid-gray">
-                    Dasbor Evaluasi Aksesibilitas, Performa, dan Usability
-                </p>
+                <x-saklar-gerak varian="gelap" />
             </div>
+        </header>
 
-            <div class="w-full sm:max-w-md px-6 py-6 bg-paper border border-hairline rounded-card">
+        <main id="konten-utama" class="flex-1 flex flex-col items-center px-4 pt-10 pb-12 sm:pt-16" tabindex="-1">
+            <div class="w-full sm:max-w-md px-6 py-7 sm:px-8 bg-paper border border-hairline rounded-card">
                 {{ $slot }}
             </div>
+            <p class="mt-6 max-w-md text-center text-sm text-mid-gray">
+                Dasbor Evaluasi Aksesibilitas, Performa, dan Usability portal layanan publik kawasan penyangga IKN
+            </p>
         </main>
     </body>
 </html>

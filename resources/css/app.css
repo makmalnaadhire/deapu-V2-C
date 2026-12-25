@@ -1,30 +1,53 @@
+/* Geist disimpan di server sendiri: aplikasi tetap tampil sama saat luring dan tidak memanggil layanan pihak ketiga. */
+@font-face {
+    font-family: 'Geist';
+    src: url('../fonts/geist-latin-wght-normal.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
     :root {
-        /* Base Refero Ui (shadcn/ui) */
-        --color-canvas: #f5f5f5;
+        /* Netral: abu-abu dingin yang senada dengan warna merek */
+        --color-canvas: #f2f6f6;
         --color-paper: #ffffff;
-        --color-surface-alt: #fafafa;
-        --color-ink: #0a0a0a;
-        --color-ink-soft: #171717;
-        --color-hairline: #e5e5e5;
+        --color-surface-alt: #f7fafa;
+        --color-ink: #13262b;
+        --color-mid-gray: #4a5d63;
+        --color-hairline: #d9e3e4;
 
-        /* Batas kontrol form (input, select, radio, checkbox): 3,45:1 di atas paper, 3,17:1 di atas canvas (WCAG 1.4.11) */
-        --color-control-border: #8a8a8a;
+        /* Batas kontrol form: 3,62:1 di atas paper, 3,32:1 di atas canvas (WCAG 1.4.11) */
+        --color-control-border: #768a90;
 
-        /* Revisi WCAG AA (digelapkan dari #737373 agar lolos 4.5:1 di atas #f5f5f5) */
-        --color-mid-gray: #525252;
+        /* Merek: petrol. Aksi utama, tautan, dan keadaan terpilih (8,42:1 di atas paper) */
+        --color-brand: #0b5563;
+        --color-brand-strong: #083f4a;
+        --color-brand-soft: #e2f0f1;
+        --color-brand-line: #b4d3d7;
 
-        /* Warna Semantik Audit (Lighthouse, WAVE, IBM EAC) */
-        --color-pass: #15803d;
-        --color-pass-bg: #f0fdf4;
-        --color-warning: #a16207;
-        --color-warning-bg: #fefce8;
-        --color-fail: #b91c1c;
-        --color-fail-bg: #fef2f2;
+        /* Bilah navigasi gelap */
+        --color-nav: #083a44;
+        --color-nav-active: #115563;
+        --color-nav-ink: #e3eff1;
+        --color-nav-muted: #a6c6cc;
+
+        /* Status audit. Selalu disertai ikon atau teks. */
+        --color-pass: #157347;
+        --color-pass-bg: #eaf6ef;
+        --color-warning: #8f5a00;
+        --color-warning-bg: #fdf5e0;
+        --color-fail: #b42318;
+        --color-fail-bg: #fdefed;
+
+        /* Seri grafik (identitas, bukan status). Lolos uji buta warna dan kontras 3:1 di atas paper. */
+        --color-seri-1: #00869c;
+        --color-seri-2: #c08400;
+        --color-seri-3: #8e4b9e;
     }
 
     body {
@@ -47,6 +70,69 @@
     :disabled,
     [aria-disabled='true'] {
         cursor: not-allowed;
+    }
+
+    /* Tinggi kontrol form disamakan dengan tombol (minimal 44px) */
+    [type='text'],
+    [type='email'],
+    [type='url'],
+    [type='password'],
+    [type='number'],
+    [type='date'],
+    [type='search'],
+    select {
+        min-height: 2.75rem;
+    }
+
+    /* Tombol sedikit mengecil saat ditekan sebagai tanda sentuhan diterima */
+    button:not(:disabled),
+    a.inline-flex {
+        transition-property: color, background-color, border-color, transform;
+        transition-duration: 150ms;
+    }
+
+    button:not(:disabled):active,
+    a.inline-flex:active {
+        transform: scale(0.98);
+    }
+
+    /* legend bawaan peramban duduk di atas garis tepi fieldset sehingga garisnya menembus teks */
+    fieldset.border-t > legend {
+        float: left;
+        width: 100%;
+    }
+
+    fieldset.border-t > legend + * {
+        clear: both;
+    }
+
+    input[type='range'] {
+        accent-color: var(--color-brand);
+    }
+}
+
+@layer components {
+    /* Muncul halus untuk status yang baru tampil setelah tindakan pengguna */
+    .muncul {
+        animation: muncul 200ms ease-out;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .penanda-buka {
+        transition: transform 150ms;
+    }
+
+    details[open] > summary .penanda-buka {
+        transform: rotate(180deg);
+    }
+}
+
+@keyframes muncul {
+    from {
+        opacity: 0;
     }
 }
 

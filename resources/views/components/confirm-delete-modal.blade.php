@@ -40,7 +40,7 @@
             </div>
 
             <div class="bg-surface-alt border border-hairline rounded-control px-3.5 py-2.5 space-y-1">
-                <p class="text-xs font-medium uppercase tracking-wider text-mid-gray">Data yang akan dihapus</p>
+                <p class="text-xs font-medium text-mid-gray">Data yang akan dihapus</p>
                 <p class="text-sm font-semibold text-ink break-all" x-text="itemName"></p>
             </div>
 

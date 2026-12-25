@@ -33,7 +33,7 @@
                     <p class="text-sm mt-2 text-ink">
                         Alamat email Anda belum terverifikasi.
 
-                        <button form="send-verification" class="underline text-sm font-medium text-ink hover:text-ink-soft rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ink">
+                        <button form="send-verification" class="underline text-sm font-medium text-ink hover:text-ink-soft rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand">
                             Klik di sini untuk mengirim ulang email verifikasi.
                         </button>
                     </p>

@@ -19,7 +19,7 @@
             </div>
             @if (Auth::user()->isPeneliti())
                 <a href="{{ route('snapshot.index') }}"
-                   class="inline-flex items-center justify-center px-4 py-2 bg-ink text-paper hover:bg-ink-soft rounded-control text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                   class="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap shrink-0 px-4 bg-brand text-paper hover:bg-brand-strong rounded-control text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                     Kelola Snapshot
                 </a>
             @endif
@@ -30,10 +30,10 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <!-- Pemilih Snapshot & Filter -->
             <section aria-label="Filter dan pemilih snapshot dasbor" class="bg-paper border border-hairline rounded-card p-5">
-                <form method="GET" action="{{ route('dashboard') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                <form method="GET" action="{{ route('dashboard') }}" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto] gap-4 items-end">
                     <div>
                         <label for="snapshot_id" class="block text-sm font-medium text-ink">Snapshot Aktif</label>
-                        <select id="snapshot_id" name="snapshot_id" class="mt-1.5 block w-full bg-paper text-ink border border-control rounded-control px-3 py-2 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                        <select id="snapshot_id" name="snapshot_id" class="min-h-[44px] mt-1.5 block w-full bg-paper text-ink border border-control rounded-control px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                             @forelse ($snapshots as $snap)
                                 <option value="{{ $snap->id }}" @selected($activeSnapshot && $activeSnapshot->id === $snap->id)>
                                     {{ $snap->nama }}
@@ -45,7 +45,7 @@
                     </div>
                     <div>
                         <label for="region_id" class="block text-sm font-medium text-ink">Wilayah</label>
-                        <select id="region_id" name="region_id" class="mt-1.5 block w-full bg-paper text-ink border border-control rounded-control px-3 py-2 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                        <select id="region_id" name="region_id" class="min-h-[44px] mt-1.5 block w-full bg-paper text-ink border border-control rounded-control px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                             <option value="">Semua 4 Wilayah</option>
                             @foreach ($regions as $region)
                                 <option value="{{ $region->id }}" @selected($filterRegionId === $region->id)>{{ $region->kode }}: {{ $region->nama }}</option>
@@ -54,7 +54,7 @@
                     </div>
                     <div>
                         <label for="jenis" class="block text-sm font-medium text-ink">Jenis Situs</label>
-                        <select id="jenis" name="jenis" class="mt-1.5 block w-full bg-paper text-ink border border-control rounded-control px-3 py-2 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                        <select id="jenis" name="jenis" class="min-h-[44px] mt-1.5 block w-full bg-paper text-ink border border-control rounded-control px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                             <option value="">Semua Jenis</option>
                             <option value="portal_utama" @selected($filterJenis === 'portal_utama')>Portal Utama (IPP Penuh)</option>
                             <option value="perangkat_daerah" @selected($filterJenis === 'perangkat_daerah')>Perangkat Daerah (IPP Teknis)</option>
@@ -62,7 +62,7 @@
                     </div>
                     <div>
                         <label for="tingkatan" class="block text-sm font-medium text-ink">Tingkatan Prioritas</label>
-                        <select id="tingkatan" name="tingkatan" class="mt-1.5 block w-full bg-paper text-ink border border-control rounded-control px-3 py-2 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                        <select id="tingkatan" name="tingkatan" class="min-h-[44px] mt-1.5 block w-full bg-paper text-ink border border-control rounded-control px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                             <option value="">Semua Tingkatan</option>
                             <option value="1" @selected($filterTingkatan === 1)>Tingkatan 1: Sangat Mendesak</option>
                             <option value="2" @selected($filterTingkatan === 2)>Tingkatan 2: Menengah</option>
@@ -70,10 +70,10 @@
                         </select>
                     </div>
                     <div class="flex gap-2">
-                        <button type="submit" class="inline-flex items-center justify-center px-4 py-2 bg-ink text-paper hover:bg-ink-soft rounded-control text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                        <button type="submit" class="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap px-4 bg-brand text-paper hover:bg-brand-strong rounded-control text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                             Terapkan
                         </button>
-                        <a href="{{ route('dashboard') }}" class="inline-flex items-center justify-center px-4 py-2 bg-paper text-ink border border-hairline hover:bg-canvas rounded-control text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                        <a href="{{ route('dashboard') }}" class="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap px-4 bg-paper text-ink border border-hairline hover:bg-canvas rounded-control text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                             Atur Ulang
                         </a>
                     </div>
@@ -81,9 +81,9 @@
             </section>
 
             <!-- Kartu Ringkas -->
-            <section aria-label="Ringkasan indikator utama" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <div class="bg-paper border border-hairline rounded-card p-5">
-                    <p class="text-xs font-medium uppercase tracking-wider text-mid-gray">Situs Aktif / Gagal Dimuat</p>
+            <section aria-label="Ringkasan indikator utama" class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="col-span-2 sm:col-span-1 bg-paper border border-hairline rounded-card p-5">
+                    <p class="text-xs font-medium text-mid-gray">Situs Aktif / Gagal Dimuat</p>
                     <p class="mt-2 flex flex-wrap items-baseline gap-2">
                         <span class="text-3xl font-semibold text-ink tracking-tight tabular-nums">{{ $activeWebsitesCount }}</span>
                         <span class="inline-flex items-center gap-1 rounded-control border px-2 py-0.5 text-xs font-medium tabular-nums {{ $failedWebsites->count() > 0 ? 'bg-fail-bg text-fail border-fail' : 'bg-pass-bg text-pass border-pass' }}">
@@ -101,22 +101,25 @@
                     </p>
                 </div>
                 <div class="bg-paper border border-hairline rounded-card p-5">
-                    <p class="text-xs font-medium uppercase tracking-wider text-mid-gray">Rata-Rata IA</p>
+                    <p class="text-xs font-medium text-mid-gray">Rata-Rata IA</p>
                     <p class="mt-2 text-3xl font-semibold text-ink tracking-tight tabular-nums">{{ NumberFormatter::format($avgIA) }}</p>
+                    <x-mistar-skor :nilai="$avgIA" class="mt-2" />
                     <p class="mt-1 text-xs text-mid-gray">Indeks Aksesibilitas</p>
                 </div>
                 <div class="bg-paper border border-hairline rounded-card p-5">
-                    <p class="text-xs font-medium uppercase tracking-wider text-mid-gray">Rata-Rata IP</p>
+                    <p class="text-xs font-medium text-mid-gray">Rata-Rata IP</p>
                     <p class="mt-2 text-3xl font-semibold text-ink tracking-tight tabular-nums">{{ NumberFormatter::format($avgIP) }}</p>
+                    <x-mistar-skor :nilai="$avgIP" class="mt-2" />
                     <p class="mt-1 text-xs text-mid-gray">Indeks Performa</p>
                 </div>
                 <div class="bg-paper border border-hairline rounded-card p-5">
-                    <p class="text-xs font-medium uppercase tracking-wider text-mid-gray">Rata-Rata IU</p>
+                    <p class="text-xs font-medium text-mid-gray">Rata-Rata IU</p>
                     <p class="mt-2 text-3xl font-semibold text-ink tracking-tight tabular-nums">{{ NumberFormatter::format($avgIU) }}</p>
+                    <x-mistar-skor :nilai="$avgIU" class="mt-2" />
                     <p class="mt-1 text-xs text-mid-gray">Portal Utama Disurvei</p>
                 </div>
                 <div class="bg-paper border border-hairline rounded-card p-5">
-                    <p class="text-xs font-medium uppercase tracking-wider text-mid-gray">Distribusi Tingkatan</p>
+                    <p class="text-xs font-medium text-mid-gray">Distribusi Tingkatan</p>
                     <div class="mt-2 flex flex-wrap gap-1.5 text-xs font-medium tabular-nums">
                         <span class="inline-flex items-center gap-1 rounded-control border border-fail bg-fail-bg text-fail px-2 py-0.5">
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
@@ -147,13 +150,13 @@
                 <div class="bg-paper border border-hairline rounded-card p-6 text-sm text-ink leading-relaxed">
                     Belum ada snapshot penilaian.
                     @if (Auth::user()->isPeneliti())
-                        Buka halaman <a href="{{ route('snapshot.index') }}" class="font-medium text-ink underline underline-offset-4 hover:text-mid-gray rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">Snapshot</a> dan klik <strong class="font-semibold">Hitung Ulang &amp; Simpan Snapshot</strong> untuk menghasilkan grafik dan peringkat.
+                        Buka halaman <a href="{{ route('snapshot.index') }}" class="font-medium text-brand underline underline-offset-4 hover:text-brand-strong rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">Snapshot</a> dan klik <strong class="font-semibold">Hitung Ulang &amp; Simpan Snapshot</strong> untuk menghasilkan grafik dan peringkat.
                     @else
                         Hubungi Peneliti untuk membuat snapshot evaluasi terlebih dahulu.
                     @endif
                 </div>
             @else
-                <x-snapshot-warnings :warnings="$activeSnapshot->catatan_peringatan" title="Catatan Snapshot" />
+                <x-snapshot-warnings :warnings="$activeSnapshot->catatan_peringatan" title="Catatan Snapshot" ringkas />
 
                 <!-- Grafik 1: Batang Peringkat IPP, terpisah per kelompok karena rumus IPP-nya berbeda (PRD 1.2) -->
                 @foreach ([
@@ -161,7 +164,7 @@
                         'id' => 'chart-ipp-ranking',
                         'kelompok' => 'Portal Utama',
                         'judul' => 'Peringkat IPP Penuh: Portal Utama',
-                        'keterangan' => 'Dihitung dari IA, IP, dan IU. Semakin tinggi nilainya, semakin mendesak perbaikannya.',
+                        'keterangan' => 'Dihitung dari IA, IP, dan IU. Semakin tinggi nilainya, semakin mendesak perbaikannya. T1 Sangat Mendesak, T2 Menengah, T3 Pemeliharaan.',
                         'tinggi' => 'h-64',
                         'baris' => $ippPenuhChartRows,
                     ],
@@ -169,8 +172,8 @@
                         'id' => 'chart-ipp-ranking-teknis',
                         'kelompok' => 'Perangkat Daerah',
                         'judul' => 'Peringkat IPP Teknis: Perangkat Daerah',
-                        'keterangan' => 'Dihitung dari IA dan IP saja, sehingga tidak sebanding langsung dengan IPP Penuh.',
-                        'tinggi' => 'h-96',
+                        'keterangan' => 'Dihitung dari IA dan IP saja, sehingga tidak sebanding langsung dengan IPP Penuh. T1 Sangat Mendesak, T2 Menengah, T3 Pemeliharaan.',
+                        'tinggi' => 'h-80',
                         'baris' => $ippTeknisChartRows,
                     ],
                 ] as $grafik)
@@ -187,7 +190,7 @@
                                 <caption class="px-4 py-2.5 text-left text-xs font-medium text-mid-gray bg-surface-alt border-b border-hairline">
                                     Tabel data alternatif Grafik Peringkat IPP {{ $grafik['kelompok'] }} ({{ $activeSnapshot->nama }})
                                 </caption>
-                                <thead class="bg-surface-alt border-b border-hairline text-xs uppercase tracking-wider text-mid-gray">
+                                <thead class="bg-surface-alt border-b border-hairline text-xs text-mid-gray">
                                     <tr>
                                         <th scope="col" class="px-4 py-2.5 text-left font-medium">Instansi / Situs</th>
                                         <th scope="col" class="px-4 py-2.5 text-left font-medium">Wilayah</th>
@@ -200,7 +203,7 @@
                                     @foreach ($grafik['baris'] as $row)
                                         <tr class="hover:bg-surface-alt transition">
                                             <th scope="row" class="px-4 py-2.5 text-left font-medium text-ink">
-                                                <a href="{{ route('situs.show', ['website' => $row['website_id'], 'snapshot_id' => $activeSnapshot->id]) }}" class="text-ink underline underline-offset-4 decoration-mid-gray hover:decoration-ink rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                                <a href="{{ route('situs.show', ['website' => $row['website_id'], 'snapshot_id' => $activeSnapshot->id]) }}" class="text-brand underline underline-offset-4 hover:text-brand-strong rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                                                     {{ $row['label'] }}
                                                 </a>
                                             </th>
@@ -216,7 +219,7 @@
                     @endif
                 @endforeach
 
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="space-y-6">
                     <!-- Grafik 2: Perbandingan per 4 Wilayah -->
                     <x-accessible-chart
                         id="chart-wilayah"
@@ -227,7 +230,7 @@
                             <caption class="px-4 py-2.5 text-left text-xs font-medium text-mid-gray bg-surface-alt border-b border-hairline">
                                 Tabel data alternatif Perbandingan Indeks per 4 Wilayah
                             </caption>
-                            <thead class="bg-surface-alt border-b border-hairline text-xs uppercase tracking-wider text-mid-gray">
+                            <thead class="bg-surface-alt border-b border-hairline text-xs text-mid-gray">
                                 <tr>
                                     <th scope="col" class="px-3 py-2.5 text-left font-medium">Wilayah</th>
                                     <th scope="col" class="px-3 py-2.5 text-right font-medium">Situs</th>
@@ -262,7 +265,7 @@
                             <caption class="px-4 py-2.5 text-left text-xs font-medium text-mid-gray bg-surface-alt border-b border-hairline">
                                 Tabel data alternatif Perbandingan Performa Seluler vs Komputer
                             </caption>
-                            <thead class="bg-surface-alt border-b border-hairline text-xs uppercase tracking-wider text-mid-gray">
+                            <thead class="bg-surface-alt border-b border-hairline text-xs text-mid-gray">
                                 <tr>
                                     <th scope="col" class="px-3 py-2.5 text-left font-medium">Instansi / Situs</th>
                                     <th scope="col" class="px-3 py-2.5 text-right font-medium">Seluler</th>
@@ -299,7 +302,7 @@
                         <ul class="mt-3 list-disc list-inside text-sm text-ink leading-relaxed space-y-1.5">
                             @foreach ($failedWebsites as $failed)
                                 <li>
-                                    <a href="{{ route('situs.show', $failed) }}" class="font-medium text-ink underline underline-offset-4 decoration-mid-gray hover:decoration-ink rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">{{ $failed->url }}</a>
+                                    <a href="{{ route('situs.show', $failed) }}" class="font-medium text-brand underline underline-offset-4 hover:text-brand-strong rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">{{ $failed->url }}</a>
                                     <span class="text-mid-gray">({{ $failed->institution->region->kode }}: {{ $failed->institution->nama }}):</span>
                                     <span class="font-medium text-fail">{{ $failed->alasan_status ?? 'Tidak dapat diakses saat pengujian.' }}</span>
                                 </li>

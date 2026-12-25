@@ -7,8 +7,8 @@
 
     <x-slot name="header">
         <div>
-            <h1 class="font-bold text-xl text-slate-900 leading-tight">Verifikasi Manual Sampel Aksesibilitas (&plusmn;10%)</h1>
-            <p class="mt-1 text-sm text-slate-700">
+            <h1 class="text-2xl font-semibold text-ink tracking-tight leading-tight">Verifikasi Manual Sampel Aksesibilitas (&plusmn;10%)</h1>
+            <p class="mt-1 text-sm text-mid-gray">
                 Sampling acak deterministik per alat (<code>Mt19937</code> berbasis <em>seed</em>), evaluasi ketepatan (<em>precision</em>), dan cakupan kriteria WCAG 2.1 Level A+AA.
             </p>
         </div>
@@ -17,13 +17,13 @@
     <div class="py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             @if (session('status'))
-                <div role="status" class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">
+                <div role="status" class="rounded-card border border-pass bg-pass-bg px-4 py-3 text-sm font-medium text-pass">
                     {{ session('status') }}
                 </div>
             @endif
 
             @if ($errors->any())
-                <div role="alert" class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900">
+                <div role="alert" class="rounded-card border border-fail bg-fail-bg px-4 py-3 text-sm font-medium text-fail">
                     <ul class="list-disc list-inside space-y-1">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -33,14 +33,14 @@
             @endif
 
             <!-- Pembangkit Sampel Deterministik -->
-            <section aria-label="Pembangkit sampel acak deterministik" class="bg-white border border-slate-200 rounded-lg shadow-sm p-6">
+            <section aria-label="Pembangkit sampel acak deterministik" class="bg-paper border border-hairline rounded-card p-6">
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                     <div class="space-y-1">
-                        <h2 class="text-base font-bold text-slate-900">Bangkitkan Sampel Acak &plusmn;10% per Alat</h2>
-                        <p class="text-xs text-slate-700">
+                        <h2 class="text-base font-semibold text-ink">Bangkitkan Sampel Acak &plusmn;10% per Alat</h2>
+                        <p class="text-xs text-mid-gray">
                             Ukuran sampel mengikuti rumus <code>max(1, ceil(n &times; 0,10))</code> untuk masing-masing alat. Memasukkan <em>seed</em> yang sama menjamin daftar sampel 100% dapat direproduksi.
                             @if ($summary['current_seed'])
-                                Seed aktif saat ini: <strong class="font-mono text-slate-900">{{ $summary['current_seed'] }}</strong>.
+                                Seed aktif saat ini: <strong class="font-mono text-ink">{{ $summary['current_seed'] }}</strong>.
                             @endif
                         </p>
                     </div>
@@ -48,7 +48,7 @@
                     <div x-data="{ seedValue: @js((string) old('seed', $summary['current_seed'] ?? '')) }"
                          class="flex flex-col sm:flex-row gap-3 items-end">
                         <div>
-                            <label for="seed" class="block text-xs font-semibold text-slate-800">Angka Seed (Opsional)</label>
+                            <label for="seed" class="block text-xs font-semibold text-ink">Angka Seed (Opsional)</label>
                             <input id="seed"
                                    name="seed"
                                    type="number"
@@ -56,11 +56,11 @@
                                    max="2000000000"
                                    x-model="seedValue"
                                    placeholder="Otomatis bila kosong"
-                                   class="mt-1 block w-48 rounded-control border border-control bg-paper text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                   class="mt-1 block w-48 rounded-control border border-control bg-paper text-sm text-ink focus:border-brand focus:ring-1 focus:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                         </div>
                         <button type="button"
                                 @click="$dispatch('open-modal', 'confirm-generate-verification')"
-                                class="min-h-[44px] inline-flex items-center justify-center px-4 py-2 bg-ink text-paper text-sm font-medium rounded-control hover:bg-ink-soft transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 whitespace-nowrap">
+                                class="inline-flex min-h-[44px] items-center justify-center px-4 bg-brand text-paper text-sm font-medium rounded-control hover:bg-brand-strong transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 whitespace-nowrap">
                             Bangkitkan Sampel &plusmn;10%
                         </button>
 
@@ -83,7 +83,7 @@
                                 </div>
 
                                 <div class="bg-surface-alt border border-hairline rounded-control px-3.5 py-2.5 space-y-1">
-                                    <p class="text-xs font-medium uppercase tracking-wider text-mid-gray">Konfigurasi Seed</p>
+                                    <p class="text-xs font-medium text-mid-gray">Konfigurasi Seed</p>
                                     <p class="text-sm font-semibold text-ink tabular-nums" x-text="seedValue ? 'Seed: ' + seedValue : 'Otomatis (acak baru)'"></p>
                                 </div>
 
@@ -112,33 +112,33 @@
 
             <!-- Ringkasan Ketepatan per Alat & Cakupan WCAG A+AA -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <section aria-label="Ringkasan ketepatan per alat" class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-                    <div class="px-5 py-4 border-b border-slate-200">
-                        <h2 class="text-base font-bold text-slate-900">Ringkasan Ketepatan (Precision) per Alat</h2>
-                        <p class="text-xs text-slate-700 mt-0.5">Ketepatan = Benar Masalah / (Benar Masalah + Positif Palsu) &times; 100%.</p>
+                <section aria-label="Ringkasan ketepatan per alat" class="bg-paper border border-hairline rounded-card overflow-hidden">
+                    <div class="px-5 py-4 border-b border-hairline">
+                        <h2 class="text-base font-semibold text-ink">Ringkasan Ketepatan (Precision) per Alat</h2>
+                        <p class="text-xs text-mid-gray mt-0.5">Ketepatan = Benar Masalah / (Benar Masalah + Positif Palsu) &times; 100%.</p>
                     </div>
-                    <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-verifikasi-index-1">
-                        <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand" tabindex="0" role="region" aria-labelledby="tabel-verifikasi-index-1">
+                        <table class="min-w-full divide-y divide-hairline text-sm">
                             <caption id="tabel-verifikasi-index-1" class="sr-only">Tabel ketepatan hasil verifikasi manual per alat audit</caption>
-                            <thead class="bg-slate-50">
+                            <thead class="bg-surface-alt">
                                 <tr>
-                                    <th scope="col" class="px-4 py-2.5 text-left font-semibold text-slate-800">Alat</th>
-                                    <th scope="col" class="px-3 py-2.5 text-right font-semibold text-slate-800">Populasi</th>
-                                    <th scope="col" class="px-3 py-2.5 text-right font-semibold text-slate-800">Sampel</th>
-                                    <th scope="col" class="px-3 py-2.5 text-right font-semibold text-slate-800">Benar</th>
-                                    <th scope="col" class="px-3 py-2.5 text-right font-semibold text-slate-800">Palsu</th>
-                                    <th scope="col" class="px-4 py-2.5 text-right font-semibold text-slate-800">Ketepatan</th>
+                                    <th scope="col" class="px-4 py-2.5 text-left font-semibold text-ink">Alat</th>
+                                    <th scope="col" class="px-3 py-2.5 text-right font-semibold text-ink">Populasi</th>
+                                    <th scope="col" class="px-3 py-2.5 text-right font-semibold text-ink">Sampel</th>
+                                    <th scope="col" class="px-3 py-2.5 text-right font-semibold text-ink">Benar</th>
+                                    <th scope="col" class="px-3 py-2.5 text-right font-semibold text-ink">Palsu</th>
+                                    <th scope="col" class="px-4 py-2.5 text-right font-semibold text-ink">Ketepatan</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-200 bg-white">
+                            <tbody class="divide-y divide-hairline bg-paper">
                                 @foreach ($summary['ketepatan_per_alat'] as $row)
                                     <tr>
-                                        <td class="px-4 py-2.5 font-semibold text-slate-900">{{ $row['label'] }}</td>
-                                        <td class="px-3 py-2.5 text-right text-slate-800">{{ $row['populasi_masalah'] }}</td>
-                                        <td class="px-3 py-2.5 text-right text-slate-800">{{ $row['total_sampel'] }}</td>
-                                        <td class="px-3 py-2.5 text-right text-emerald-800 font-semibold">{{ $row['benar_masalah'] }}</td>
-                                        <td class="px-3 py-2.5 text-right text-red-800 font-semibold">{{ $row['positif_palsu'] }}</td>
-                                        <td class="px-4 py-2.5 text-right font-bold text-blue-900">
+                                        <td class="px-4 py-2.5 font-semibold text-ink">{{ $row['label'] }}</td>
+                                        <td class="px-3 py-2.5 text-right text-ink">{{ $row['populasi_masalah'] }}</td>
+                                        <td class="px-3 py-2.5 text-right text-ink">{{ $row['total_sampel'] }}</td>
+                                        <td class="px-3 py-2.5 text-right text-pass font-semibold">{{ $row['benar_masalah'] }}</td>
+                                        <td class="px-3 py-2.5 text-right text-fail font-semibold">{{ $row['positif_palsu'] }}</td>
+                                        <td class="px-4 py-2.5 text-right font-semibold text-brand">
                                             {{ $row['ketepatan_persen'] !== null ? NumberFormatter::format($row['ketepatan_persen']).'%' : '-' }}
                                         </td>
                                     </tr>
@@ -148,35 +148,35 @@
                     </div>
                 </section>
 
-                <section aria-label="Cakupan kriteria WCAG 2.1 Level A dan AA" class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-                    <div class="px-5 py-4 border-b border-slate-200">
-                        <h2 class="text-base font-bold text-slate-900">Cakupan Kriteria WCAG 2.1 Level A + AA</h2>
-                        <p class="text-xs text-slate-700 mt-0.5">
+                <section aria-label="Cakupan kriteria WCAG 2.1 Level A dan AA" class="bg-paper border border-hairline rounded-card overflow-hidden">
+                    <div class="px-5 py-4 border-b border-hairline">
+                        <h2 class="text-base font-semibold text-ink">Cakupan Kriteria WCAG 2.1 Level A + AA</h2>
+                        <p class="text-xs text-mid-gray mt-0.5">
                             Total kriteria unik terdeteksi gabungan 3 alat: <strong>{{ $summary['cakupan_wcag']['total_kriteria_union'] }}</strong> dari {{ $summary['cakupan_wcag']['total_kriteria_standar_wcag_a_aa'] }} kriteria baku ({{ NumberFormatter::format($summary['cakupan_wcag']['cakupan_gabungan_terhadap_standar_50_persen']) }}%).
                         </p>
                     </div>
-                    <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-verifikasi-index-2">
-                        <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand" tabindex="0" role="region" aria-labelledby="tabel-verifikasi-index-2">
+                        <table class="min-w-full divide-y divide-hairline text-sm">
                             <caption id="tabel-verifikasi-index-2" class="sr-only">Tabel cakupan kriteria WCAG A dan AA per alat audit</caption>
-                            <thead class="bg-slate-50">
+                            <thead class="bg-surface-alt">
                                 <tr>
-                                    <th scope="col" class="px-4 py-2.5 text-left font-semibold text-slate-800">Alat</th>
-                                    <th scope="col" class="px-3 py-2.5 text-right font-semibold text-slate-800">Masalah Unik</th>
-                                    <th scope="col" class="px-3 py-2.5 text-right font-semibold text-slate-800">Kriteria WCAG</th>
-                                    <th scope="col" class="px-3 py-2.5 text-right font-semibold text-slate-800">% vs Union</th>
-                                    <th scope="col" class="px-4 py-2.5 text-right font-semibold text-slate-800">% vs 50 Baku</th>
+                                    <th scope="col" class="px-4 py-2.5 text-left font-semibold text-ink">Alat</th>
+                                    <th scope="col" class="px-3 py-2.5 text-right font-semibold text-ink">Masalah Unik</th>
+                                    <th scope="col" class="px-3 py-2.5 text-right font-semibold text-ink">Kriteria WCAG</th>
+                                    <th scope="col" class="px-3 py-2.5 text-right font-semibold text-ink">% vs Union</th>
+                                    <th scope="col" class="px-4 py-2.5 text-right font-semibold text-ink">% vs 50 Baku</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-200 bg-white">
+                            <tbody class="divide-y divide-hairline bg-paper">
                                 @foreach ($summary['cakupan_wcag']['per_alat'] as $cov)
                                     <tr>
-                                        <td class="px-4 py-2.5 font-semibold text-slate-900">{{ $cov['label'] }}</td>
-                                        <td class="px-3 py-2.5 text-right text-slate-800">
+                                        <td class="px-4 py-2.5 font-semibold text-ink">{{ $cov['label'] }}</td>
+                                        <td class="px-3 py-2.5 text-right text-ink">
                                             {{ $cov['jumlah_masalah_terdeteksi'] }} ({{ NumberFormatter::format($cov['proporsi_masalah_persen']) }}%)
                                         </td>
-                                        <td class="px-3 py-2.5 text-right font-semibold text-slate-900">{{ $cov['jumlah_kriteria_wcag'] }}</td>
-                                        <td class="px-3 py-2.5 text-right text-blue-900 font-semibold">{{ NumberFormatter::format($cov['cakupan_terhadap_union_persen']) }}%</td>
-                                        <td class="px-4 py-2.5 text-right text-slate-800">{{ NumberFormatter::format($cov['cakupan_terhadap_standar_50_persen']) }}%</td>
+                                        <td class="px-3 py-2.5 text-right font-semibold text-ink">{{ $cov['jumlah_kriteria_wcag'] }}</td>
+                                        <td class="px-3 py-2.5 text-right text-brand font-semibold">{{ NumberFormatter::format($cov['cakupan_terhadap_union_persen']) }}%</td>
+                                        <td class="px-4 py-2.5 text-right text-ink">{{ NumberFormatter::format($cov['cakupan_terhadap_standar_50_persen']) }}%</td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -186,11 +186,11 @@
             </div>
 
             <!-- Filter Antrean Verifikasi -->
-            <section aria-label="Filter daftar sampel verifikasi" class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
+            <section aria-label="Filter daftar sampel verifikasi" class="bg-paper border border-hairline rounded-card p-4">
                 <form method="GET" action="{{ route('verifikasi.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
                     <div>
-                        <label for="alat" class="block text-sm font-semibold text-slate-800">Filter Alat Sampel</label>
-                        <select id="alat" name="alat" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
+                        <label for="alat" class="block text-sm font-semibold text-ink">Filter Alat Sampel</label>
+                        <select id="alat" name="alat" class="mt-1 block w-full rounded-control border-control text-sm text-ink">
                             <option value="">Semua Alat</option>
                             <option value="axe" @selected(request('alat') === 'axe')>axe DevTools</option>
                             <option value="wave" @selected(request('alat') === 'wave')>WAVE</option>
@@ -198,8 +198,8 @@
                         </select>
                     </div>
                     <div>
-                        <label for="hasil" class="block text-sm font-semibold text-slate-800">Filter Status Hasil</label>
-                        <select id="hasil" name="hasil" class="mt-1 block w-full rounded-md border-control text-sm text-slate-900">
+                        <label for="hasil" class="block text-sm font-semibold text-ink">Filter Status Hasil</label>
+                        <select id="hasil" name="hasil" class="mt-1 block w-full rounded-control border-control text-sm text-ink">
                             <option value="">Semua Status</option>
                             <option value="menunggu" @selected(request('hasil') === 'menunggu')>Menunggu</option>
                             <option value="benar_masalah" @selected(request('hasil') === 'benar_masalah')>Benar Masalah</option>
@@ -207,40 +207,40 @@
                         </select>
                     </div>
                     <div class="flex gap-2">
-                        <button type="submit" class="px-4 py-2 bg-slate-800 text-white text-sm font-semibold rounded-md hover:bg-slate-900">Terapkan</button>
-                        <a href="{{ route('verifikasi.index') }}" class="px-4 py-2 border border-slate-400 text-slate-800 text-sm font-semibold rounded-md hover:bg-slate-50">Atur Ulang</a>
+                        <button type="submit" class="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap px-4 bg-brand text-paper text-sm font-semibold rounded-control hover:bg-brand-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">Terapkan</button>
+                        <a href="{{ route('verifikasi.index') }}" class="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-control border border-control bg-paper px-4 text-sm font-medium text-ink hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">Atur Ulang</a>
                     </div>
                 </form>
             </section>
 
             <!-- Tabel Penandaan Sampel -->
-            <section aria-label="Daftar sampel verifikasi manual" class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-verifikasi-index-3">
-                    <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <section aria-label="Daftar sampel verifikasi manual" class="bg-paper border border-hairline rounded-card overflow-hidden">
+                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand" tabindex="0" role="region" aria-labelledby="tabel-verifikasi-index-3">
+                    <table class="min-w-full divide-y divide-hairline text-sm">
                         <caption id="tabel-verifikasi-index-3" class="sr-only">Daftar sampel masalah unik aksesibilitas untuk verifikasi manual peneliti</caption>
-                        <thead class="bg-slate-50">
+                        <thead class="bg-surface-alt">
                             <tr>
-                                <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Alat &amp; WCAG</th>
-                                <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Halaman &amp; Selector</th>
-                                <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Penandaan Hasil &amp; Catatan</th>
+                                <th scope="col" class="px-4 py-3 text-left font-semibold text-ink">Alat &amp; WCAG</th>
+                                <th scope="col" class="px-4 py-3 text-left font-semibold text-ink">Halaman &amp; Selector</th>
+                                <th scope="col" class="px-4 py-3 text-left font-semibold text-ink">Penandaan Hasil &amp; Catatan</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-200 bg-white">
+                        <tbody class="divide-y divide-hairline bg-paper">
                             @forelse ($verifications as $ver)
-                                <tr class="align-top hover:bg-slate-50">
+                                <tr class="align-top hover:bg-surface-alt">
                                     <td class="px-4 py-3 whitespace-nowrap">
-                                        <span class="inline-flex items-center rounded bg-blue-100 px-2 py-0.5 text-xs font-bold text-blue-900">
+                                        <span class="inline-flex items-center rounded bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand">
                                             {{ $ver->alat_sampel }}
                                         </span>
-                                        <div class="mt-1 font-bold text-slate-900">WCAG {{ $ver->uniqueIssue->kriteria_wcag }}</div>
-                                        <div class="text-xs text-slate-700">Seed: {{ $ver->seed }}</div>
+                                        <div class="mt-1 font-semibold text-ink">WCAG {{ $ver->uniqueIssue->kriteria_wcag }}</div>
+                                        <div class="text-xs text-mid-gray">Seed: {{ $ver->seed }}</div>
                                     </td>
                                     <td class="px-4 py-3">
-                                        <div class="font-medium text-slate-900 break-all">{{ $ver->uniqueIssue->page->url }}</div>
-                                        <div class="text-xs text-slate-700 mt-0.5">
+                                        <div class="font-medium text-ink break-all">{{ $ver->uniqueIssue->page->url }}</div>
+                                        <div class="text-xs text-mid-gray mt-0.5">
                                             {{ $ver->uniqueIssue->page->website->institution->region->kode }}: {{ $ver->uniqueIssue->page->website->institution->nama }}
                                         </div>
-                                        <code class="mt-1.5 inline-block rounded bg-slate-100 border border-slate-300 px-2 py-1 text-xs font-mono text-slate-900 break-all">
+                                        <code class="mt-1.5 inline-block rounded bg-canvas border border-hairline px-2 py-1 text-xs font-mono text-ink break-all">
                                             {{ $ver->uniqueIssue->selector_norm }}
                                         </code>
                                     </td>
@@ -251,13 +251,13 @@
                                             <div class="flex flex-col sm:flex-row gap-2">
                                                 <div class="flex-1">
                                                     <label for="hasil-{{ $ver->id }}" class="sr-only">Hasil verifikasi sampel {{ $ver->id }}</label>
-                                                    <select id="hasil-{{ $ver->id }}" name="hasil" class="block w-full rounded-md border-control text-xs font-semibold text-slate-900">
+                                                    <select id="hasil-{{ $ver->id }}" name="hasil" class="block w-full rounded-control border-control text-xs font-semibold text-ink">
                                                         <option value="menunggu" @selected($ver->hasil === 'menunggu')>Menunggu</option>
                                                         <option value="benar_masalah" @selected($ver->hasil === 'benar_masalah')>Benar Masalah (True Positive)</option>
                                                         <option value="positif_palsu" @selected($ver->hasil === 'positif_palsu')>Positif Palsu (False Positive)</option>
                                                     </select>
                                                 </div>
-                                                <button type="submit" class="px-3 py-1.5 rounded-md bg-blue-800 text-xs font-semibold text-white hover:bg-blue-900">
+                                                <button type="submit" class="inline-flex min-h-[44px] items-center justify-center px-3 rounded-control bg-brand text-xs font-semibold text-paper hover:bg-brand-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                                                     Simpan
                                                 </button>
                                             </div>
@@ -268,14 +268,14 @@
                                                        type="text"
                                                        value="{{ $ver->catatan }}"
                                                        placeholder="Catatan pemeriksaan elemen DOM / visual..."
-                                                       class="block w-full rounded-md border-control text-xs text-slate-900">
+                                                       class="block w-full rounded-control border-control text-xs text-ink">
                                             </div>
                                         </form>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="px-4 py-6 text-center text-slate-700">
+                                    <td colspan="3" class="px-4 py-6 text-center text-mid-gray">
                                         Belum ada antrean sampel verifikasi. Klik tombol <strong>Bangkitkan Sampel &plusmn;10%</strong> di atas setelah mengimpor hasil audit.
                                     </td>
                                 </tr>
@@ -284,7 +284,7 @@
                     </table>
                 </div>
                 @if ($verifications->hasPages())
-                    <div class="px-4 py-3 border-t border-slate-200 bg-slate-50">{{ $verifications->links() }}</div>
+                    <div class="px-4 py-3 border-t border-hairline bg-surface-alt">{{ $verifications->links() }}</div>
                 @endif
             </section>
         </div>

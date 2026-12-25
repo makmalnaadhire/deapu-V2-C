@@ -2,9 +2,9 @@
 
 @php
     $isActive = (bool) $active;
-    $classes = $isActive
-        ? 'flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-ink bg-paper border border-hairline rounded-control transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2'
-        : 'flex items-center gap-2.5 px-2.5 py-2 text-sm font-normal text-mid-gray border border-transparent hover:bg-canvas hover:text-ink rounded-control transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2';
+    $classes = 'flex min-h-[44px] items-center gap-3 rounded-control px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-paper focus-visible:ring-offset-2 focus-visible:ring-offset-nav '.($isActive
+        ? 'bg-nav-active font-semibold text-paper'
+        : 'text-nav-ink hover:bg-nav-active/60 hover:text-paper');
 @endphp
 
 <a {{ $attributes->merge(['class' => $classes]) }} @if ($isActive) aria-current="page" @endif>

@@ -18,7 +18,7 @@
                 <div role="alert">
                 <div x-show="errorMessage !== ''"
                      x-cloak
-                     class="bg-fail-bg border border-fail text-fail rounded-control p-4 flex items-start gap-3">
+                     class="muncul bg-fail-bg border border-fail text-fail rounded-control p-4 flex items-start gap-3">
                     <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                     </svg>
@@ -47,7 +47,7 @@
                                placeholder="https://balikpapan.go.id"
                                :aria-invalid="errorMessage !== '' ? 'true' : null"
                                :aria-describedby="errorMessage !== '' ? 'bantuan-url-publik galat-url-publik' : 'bantuan-url-publik'"
-                               class="mt-1.5 block w-full min-h-[44px] bg-paper text-ink placeholder:text-mid-gray border border-control rounded-control px-3.5 py-2.5 text-sm focus:border-ink focus:ring-1 focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:bg-canvas disabled:text-mid-gray">
+                               class="mt-1.5 block w-full min-h-[44px] bg-paper text-ink placeholder:text-mid-gray border border-control rounded-control px-3.5 py-2.5 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:bg-canvas disabled:text-mid-gray">
                         <p id="bantuan-url-publik" class="mt-1.5 text-xs text-mid-gray">
                             Masukkan alamat lengkap berawalan <code class="font-mono text-ink">https://</code> atau <code class="font-mono text-ink">http://</code>. Alamat lokal dan jaringan privat ditolak otomatis demi keamanan.
                         </p>
@@ -59,15 +59,15 @@
                         </legend>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                             <label for="strategi-mobile"
-                                   :class="strategy === 'mobile' ? 'border-ink bg-surface-alt' : 'border-hairline bg-paper hover:bg-canvas'"
-                                   class="min-h-[44px] flex items-start gap-3 p-3.5 border rounded-control transition focus-within:ring-2 focus-within:ring-ink focus-within:ring-offset-2">
+                                   :class="strategy === 'mobile' ? 'border-brand bg-brand-soft' : 'border-hairline bg-paper hover:bg-canvas'"
+                                   class="min-h-[44px] flex items-start gap-3 p-3.5 border rounded-control transition focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2">
                                 <input id="strategi-mobile"
                                        type="radio"
                                        name="strategy"
                                        value="mobile"
                                        x-model="strategy"
                                        :disabled="isScanning"
-                                       class="mt-0.5 border-control text-ink focus:ring-ink">
+                                       class="mt-0.5 border-control text-brand focus:ring-brand">
                                 <span class="min-w-0">
                                     <span class="flex items-center gap-1.5 text-sm font-semibold text-ink">
                                         <svg class="w-4 h-4 text-mid-gray shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
@@ -82,15 +82,15 @@
                             </label>
 
                             <label for="strategi-desktop"
-                                   :class="strategy === 'desktop' ? 'border-ink bg-surface-alt' : 'border-hairline bg-paper hover:bg-canvas'"
-                                   class="min-h-[44px] flex items-start gap-3 p-3.5 border rounded-control transition focus-within:ring-2 focus-within:ring-ink focus-within:ring-offset-2">
+                                   :class="strategy === 'desktop' ? 'border-brand bg-brand-soft' : 'border-hairline bg-paper hover:bg-canvas'"
+                                   class="min-h-[44px] flex items-start gap-3 p-3.5 border rounded-control transition focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2">
                                 <input id="strategi-desktop"
                                        type="radio"
                                        name="strategy"
                                        value="desktop"
                                        x-model="strategy"
                                        :disabled="isScanning"
-                                       class="mt-0.5 border-control text-ink focus:ring-ink">
+                                       class="mt-0.5 border-control text-brand focus:ring-brand">
                                 <span class="min-w-0">
                                     <span class="flex items-center gap-1.5 text-sm font-semibold text-ink">
                                         <svg class="w-4 h-4 text-mid-gray shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
@@ -109,11 +109,11 @@
                     <div class="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <button type="submit"
                                 :disabled="isScanning"
-                                class="min-h-[44px] inline-flex items-center justify-center gap-2 bg-ink text-paper hover:bg-ink-soft rounded-control px-5 py-2.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:opacity-50">
+                                class="inline-flex min-h-[44px] items-center justify-center gap-2 bg-brand text-paper hover:bg-brand-strong rounded-control px-5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:opacity-50">
                             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                             </svg>
-                            <span x-text="isScanning ? 'Sedang Memindai Halaman...' : 'Mulai Pemindaian URL'">Mulai Pemindaian URL</span>
+                            <span x-text="isScanning ? 'Sedang memindai...' : 'Pindai URL'">Pindai URL</span>
                         </button>
 
                         <span class="text-xs text-mid-gray">
@@ -124,7 +124,7 @@
 
                 <div x-show="isScanning"
                      x-cloak
-                     class="bg-surface-alt border border-hairline rounded-card p-4 space-y-3">
+                     class="muncul bg-surface-alt border border-hairline rounded-card p-4 space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
                         <p class="text-sm font-semibold text-ink">
                             Menjalankan Audit Langsung di Google PageSpeed Insights
@@ -142,7 +142,7 @@
                          aria-valuemin="0"
                          aria-valuemax="100"
                          :aria-valuenow="progressPercent()">
-                        <div class="bg-ink h-full transition-all duration-500"
+                        <div class="bg-brand h-full transition-all duration-500"
                              :style="`width: ${progressPercent()}%`"></div>
                     </div>
                 </div>
@@ -158,21 +158,21 @@
                     Pemindai publik ini mengambil data halaman tunggal secara instan melalui Google Lighthouse untuk pengecekan cepat di lapangan:
                 </p>
                 <dl class="space-y-2.5 pt-1 text-sm">
-                    <div class="p-3 bg-surface-alt border border-hairline rounded-control">
+                    <div class="border-t border-hairline pt-3">
                         <dt class="font-semibold text-ink">Performa &amp; Core Web Vitals</dt>
-                        <dd class="mt-0.5 text-xs text-mid-gray leading-relaxed">
+                        <dd class="mt-0.5 text-sm text-mid-gray leading-relaxed">
                             Mengukur LCP, FCP, CLS, TBT, dan Speed Index beserta daftar peluang optimasi waktu muat.
                         </dd>
                     </div>
-                    <div class="p-3 bg-surface-alt border border-hairline rounded-control">
+                    <div class="border-t border-hairline pt-3">
                         <dt class="font-semibold text-ink">Aksesibilitas Teknis (axe-core)</dt>
-                        <dd class="mt-0.5 text-xs text-mid-gray leading-relaxed">
+                        <dd class="mt-0.5 text-sm text-mid-gray leading-relaxed">
                             Mendeteksi pelanggaran WCAG terprogram seperti kontras teks, label formulir, dan struktur semantik HTML.
                         </dd>
                     </div>
-                    <div class="p-3 bg-surface-alt border border-hairline rounded-control">
+                    <div class="border-t border-hairline pt-3">
                         <dt class="font-semibold text-ink">Catatan Dimensi Usability</dt>
-                        <dd class="mt-0.5 text-xs text-mid-gray leading-relaxed">
+                        <dd class="mt-0.5 text-sm text-mid-gray leading-relaxed">
                             Skor Usability tidak dapat dihitung hanya dari URL karena membutuhkan responden manusia (SUS &amp; Heuristik Nielsen). Daftar periksa mandiri tersedia di halaman hasil.
                         </dd>
                     </div>
@@ -197,10 +197,10 @@
             </div>
         @else
             <div class="bg-paper border border-hairline rounded-card overflow-hidden">
-                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-cek-index-1">
+                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand" tabindex="0" role="region" aria-labelledby="tabel-cek-index-1">
                     <table class="min-w-full divide-y divide-hairline text-sm">
                         <caption id="tabel-cek-index-1" class="sr-only">Daftar 5 pemindaian URL terakhir pada sesi peramban saat ini</caption>
-                        <thead class="bg-surface-alt border-b border-hairline text-xs uppercase tracking-wider text-mid-gray">
+                        <thead class="bg-surface-alt border-b border-hairline text-xs text-mid-gray">
                             <tr>
                                 <th scope="col" class="px-4 py-3 text-left font-medium">Alamat URL</th>
                                 <th scope="col" class="px-4 py-3 text-left font-medium">Perangkat</th>
@@ -248,7 +248,7 @@
                                     </td>
                                     <td class="px-4 py-3 text-right whitespace-nowrap">
                                         <a href="{{ route('cek.show', ['uuid' => $item->uuid]) }}"
-                                           class="min-h-[44px] inline-flex items-center px-3 py-2 rounded-control border border-hairline bg-paper text-xs font-medium text-ink hover:bg-canvas transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                           class="inline-flex min-h-[44px] items-center justify-center px-3 rounded-control border border-hairline bg-paper text-xs font-medium text-ink hover:bg-canvas transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                                             Buka Hasil
                                         </a>
                                     </td>

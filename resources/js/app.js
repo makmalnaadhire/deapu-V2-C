@@ -127,7 +127,7 @@ Alpine.data('deapuSimulation', (initialSites = []) => ({
     kelasBaris(delta) {
         if (delta > 0) return 'bg-warning-bg';
         if (delta < 0) return 'bg-pass-bg';
-        return 'bg-white';
+        return 'bg-paper';
     },
 
     weightText(key) {
@@ -243,7 +243,8 @@ Alpine.data('deapuSurvei', (usiaAwal = '', berkepentinganAwal = '', butir = []) 
 }));
 
 Alpine.data('deapuPublicScanner', (scanEndpoint, csrfToken) => ({
-    url: '',
+    // Alamat dari formulir beranda (/cek?url=...) langsung terisi; pengguna tetap menekan tombolnya sendiri.
+    url: new URLSearchParams(window.location.search).get('url') ?? '',
     strategy: 'mobile',
     isScanning: false,
     elapsedSeconds: 0,
@@ -474,18 +475,24 @@ Alpine.data('deapuPublicScanResult', (shareUrl) => ({
 Alpine.start();
 
 // Inisialisasi grafik Chart.js pada halaman Dasbor (/dashboard) dan Hasil Pindai Publik (/cek/{uuid})
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    // Lebar label dihitung dari huruf yang sudah dimuat; tanpa ini label terpanjang terpotong.
+    await document.fonts?.load("12px 'Geist'").catch(() => {});
+
     const rootStyles = getComputedStyle(document.documentElement);
     const readToken = (name, fallback) => rootStyles.getPropertyValue(name).trim() || fallback;
 
     const tokens = {
-        ink: readToken('--color-ink', '#0a0a0a'),
-        midGray: readToken('--color-mid-gray', '#525252'),
-        hairline: readToken('--color-hairline', '#e5e5e5'),
+        ink: readToken('--color-ink', '#13262b'),
+        midGray: readToken('--color-mid-gray', '#4a5d63'),
+        hairline: readToken('--color-hairline', '#d9e3e4'),
         paper: readToken('--color-paper', '#ffffff'),
-        pass: readToken('--color-pass', '#15803d'),
-        warning: readToken('--color-warning', '#a16207'),
-        fail: readToken('--color-fail', '#b91c1c'),
+        pass: readToken('--color-pass', '#157347'),
+        warning: readToken('--color-warning', '#8f5a00'),
+        fail: readToken('--color-fail', '#b42318'),
+        seri1: readToken('--color-seri-1', '#00869c'),
+        seri2: readToken('--color-seri-2', '#c08400'),
+        seri3: readToken('--color-seri-3', '#8e4b9e'),
     };
 
     const chartFont = {
@@ -556,7 +563,10 @@ document.addEventListener('DOMContentLoaded', () => {
             type: 'bar',
             data: {
                 // Status tertulis pada label sumbu agar tidak hanya disampaikan lewat warna batang (WCAG 1.4.1)
-                labels: scanPayload.map((item) => (item.status ? `${item.label} (${item.status})` : item.label)),
+                labels: scanPayload.map((item) => {
+                    if (!item.status) return item.label;
+                    return scanCanvas.parentElement.clientWidth < 520 ? [item.label, item.status] : `${item.label}: ${item.status}`;
+                }),
                 datasets: [{
                     label: 'Skor Kategori (0 sampai 100)',
                     data: scanPayload.map((item) => item.score),
@@ -607,6 +617,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const formatId = (val) => Number(val).toFixed(1).replace('.', ',');
 
+    // Label situs: satu baris di layar lebar, dua baris di layar sempit agar tidak terpotong.
+    const labelSitus = (canvas, row, keterangan = '') => {
+        const [, kode = '', host = row.short_label] = row.short_label.match(/^\[(.+?)\]\s*(.*)$/) ?? [];
+        const akhir = [kode, keterangan].filter(Boolean).join(', ');
+        return canvas.parentElement.clientWidth < 520 ? [host, akhir] : `${host} (${akhir})`;
+    };
+
+    // Tinggi mengikuti jumlah situs supaya batang dan labelnya tidak berdesakan.
+    const aturTinggi = (canvas, jumlahBaris, perBaris) => {
+        canvas.parentElement.style.height = `${jumlahBaris * perBaris + 64}px`;
+    };
+
+    const sumbuNilai = (judul) => ({
+        beginAtZero: true,
+        max: 100,
+        border: { display: false },
+        grid: { color: tokens.hairline },
+        ticks: { color: tokens.midGray, font: chartFont, stepSize: 20 },
+        title: { display: judul !== '', text: judul, color: tokens.midGray, font: chartFont },
+    });
+
+    const sumbuSitus = {
+        border: { color: tokens.hairline },
+        grid: { display: false },
+        ticks: { color: tokens.ink, font: chartFont, autoSkip: false },
+    };
+
     // 1. Grafik Batang Peringkat IPP, satu per kelompok (IPP Penuh dan IPP Teknis)
     const renderIppChart = (canvasId, rows) => {
         const ippCanvas = document.getElementById(canvasId);
@@ -618,41 +655,26 @@ document.addEventListener('DOMContentLoaded', () => {
             return tokens.pass;
         });
 
+        aturTinggi(ippCanvas, rows.length, 40);
         new Chart(ippCanvas, {
             type: 'bar',
             data: {
-                labels: rows.map((item) => `${item.short_label} (T${item.tingkatan})`),
+                // Tingkatan tertulis pada label sumbu agar tidak hanya disampaikan lewat warna (WCAG 1.4.1)
+                labels: rows.map((item) => labelSitus(ippCanvas, item, `T${item.tingkatan}`)),
                 datasets: [{
                     label: 'Skor IPP',
                     data: rows.map((item) => item.ipp_rounded),
                     backgroundColor: tierColors,
-                    borderRadius: 4,
+                    borderRadius: { topRight: 4, bottomRight: 4 },
+                    borderSkipped: false,
+                    maxBarThickness: 22,
                 }],
             },
             options: {
                 indexAxis: 'y',
                 responsive: true,
                 maintainAspectRatio: false,
-                scales: {
-                    x: {
-                        beginAtZero: true,
-                        max: 100,
-                        border: { color: tokens.hairline },
-                        grid: { color: tokens.hairline },
-                        ticks: { color: tokens.midGray, font: chartFont },
-                        title: {
-                            display: true,
-                            text: 'Nilai IPP (0 sampai 100). T1 Sangat Mendesak, T2 Menengah, T3 Pemeliharaan',
-                            color: tokens.midGray,
-                            font: chartFont,
-                        },
-                    },
-                    y: {
-                        border: { color: tokens.hairline },
-                        grid: { display: false },
-                        ticks: { color: tokens.midGray, font: chartFont },
-                    },
-                },
+                scales: { x: sumbuNilai('Nilai IPP'), y: sumbuSitus },
                 plugins: {
                     legend: { display: false },
                     tooltip: {
@@ -676,10 +698,10 @@ document.addEventListener('DOMContentLoaded', () => {
             data: {
                 labels: payload.regions.map((r) => r.kode),
                 datasets: [
-                    { label: 'IA', data: payload.regions.map((r) => r.ia_rounded), backgroundColor: tokens.ink, borderRadius: 4 },
-                    { label: 'IP', data: payload.regions.map((r) => r.ip_rounded), backgroundColor: makePattern(tokens.midGray, 'diagonal'), borderRadius: 4 },
-                    { label: 'IU', data: payload.regions.map((r) => r.iu_rounded), backgroundColor: makePattern(tokens.pass, 'dots'), borderRadius: 4 },
-                    { label: 'IPP', data: payload.regions.map((r) => r.ipp_rounded), backgroundColor: makePattern(tokens.fail, 'cross'), borderRadius: 4 },
+                    { label: 'IA', data: payload.regions.map((r) => r.ia_rounded), backgroundColor: tokens.seri1, borderRadius: 4 },
+                    { label: 'IP', data: payload.regions.map((r) => r.ip_rounded), backgroundColor: makePattern(tokens.seri2, 'diagonal'), borderRadius: 4 },
+                    { label: 'IU', data: payload.regions.map((r) => r.iu_rounded), backgroundColor: makePattern(tokens.seri3, 'dots'), borderRadius: 4 },
+                    { label: 'IPP', data: payload.regions.map((r) => r.ipp_rounded), backgroundColor: makePattern(tokens.ink, 'cross'), borderRadius: 4 },
                 ],
             },
             options: {
@@ -722,32 +744,21 @@ document.addEventListener('DOMContentLoaded', () => {
     // 3. Grafik Perbandingan Performa Seluler vs Komputer
     const deviceCanvas = document.getElementById('chart-lighthouse-device');
     if (deviceCanvas && Array.isArray(payload.devices) && payload.devices.length > 0) {
+        aturTinggi(deviceCanvas, payload.devices.length, 44);
         new Chart(deviceCanvas, {
             type: 'bar',
             data: {
-                labels: payload.devices.map((d) => d.short_label),
+                labels: payload.devices.map((d) => labelSitus(deviceCanvas, d)),
                 datasets: [
-                    { label: 'Seluler', data: payload.devices.map((d) => d.seluler_rounded), backgroundColor: tokens.ink, borderRadius: 4 },
-                    { label: 'Komputer', data: payload.devices.map((d) => d.komputer_rounded), backgroundColor: makePattern(tokens.midGray, 'diagonal'), borderRadius: 4 },
+                    { label: 'Seluler', data: payload.devices.map((d) => d.seluler_rounded), backgroundColor: tokens.seri1, borderRadius: 4, maxBarThickness: 14 },
+                    { label: 'Komputer', data: payload.devices.map((d) => d.komputer_rounded), backgroundColor: makePattern(tokens.seri2, 'diagonal'), borderRadius: 4, maxBarThickness: 14 },
                 ],
             },
             options: {
+                indexAxis: 'y',
                 responsive: true,
                 maintainAspectRatio: false,
-                scales: {
-                    x: {
-                        border: { color: tokens.hairline },
-                        grid: { display: false },
-                        ticks: { color: tokens.midGray, font: chartFont },
-                    },
-                    y: {
-                        beginAtZero: true,
-                        max: 100,
-                        border: { color: tokens.hairline },
-                        grid: { color: tokens.hairline },
-                        ticks: { color: tokens.midGray, font: chartFont },
-                    },
-                },
+                scales: { x: sumbuNilai('Skor Lighthouse'), y: sumbuSitus },
                 plugins: {
                     legend: {
                         labels: {
@@ -760,7 +771,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     tooltip: {
                         ...commonTooltip,
                         callbacks: {
-                            label: (ctx) => `${ctx.dataset.label}: ${formatId(ctx.parsed.y)}`,
+                            label: (ctx) => `${ctx.dataset.label}: ${formatId(ctx.parsed.x)}`,
                         },
                     },
                 },

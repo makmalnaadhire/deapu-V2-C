@@ -1,7 +1,7 @@
 <x-guest-layout>
-    <h1 class="text-xl font-bold text-slate-900 mb-3">Konfirmasi Kata Sandi</h1>
+    <h1 class="text-2xl font-semibold tracking-tight text-ink mb-3">Konfirmasi Kata Sandi</h1>
 
-    <p class="mb-4 text-sm text-slate-700 leading-relaxed">
+    <p class="mb-4 text-sm text-mid-gray leading-relaxed">
         Ini adalah area aman aplikasi. Harap konfirmasi kata sandi Anda sebelum melanjutkan.
     </p>
 

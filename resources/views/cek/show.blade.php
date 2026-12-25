@@ -170,7 +170,7 @@
                     <h1 id="judul-hasil-pindai"
                         x-ref="judulHasil"
                         tabindex="-1"
-                        class="text-2xl sm:text-3xl font-semibold text-ink tracking-tight rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                        class="text-2xl sm:text-3xl font-semibold text-ink tracking-tight rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                         Hasil Evaluasi Halaman Publik
                     </h1>
 
@@ -179,7 +179,7 @@
                         <a href="{{ $safeTargetHref }}"
                            target="_blank"
                            rel="noopener noreferrer"
-                           class="font-medium text-ink underline underline-offset-4 hover:text-ink-soft rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                           class="font-medium text-brand underline underline-offset-4 hover:text-brand-strong rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                             {{ $scan->url }}
                         </a>
                     </p>
@@ -188,7 +188,7 @@
                 <div class="flex flex-wrap items-center gap-2.5 shrink-0">
                     <button type="button"
                             @click="copyShareLink"
-                            class="min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-control border border-hairline bg-paper text-sm font-medium text-ink hover:bg-canvas transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                            class="inline-flex min-h-[44px] items-center justify-center gap-2 px-3.5 rounded-control border border-hairline bg-paper text-sm font-medium text-ink hover:bg-canvas transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                         <svg class="w-4 h-4 text-mid-gray shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
                         </svg>
@@ -214,7 +214,7 @@
                 </div>
                 <div>
                     <a href="{{ route('cek.index') }}"
-                       class="min-h-[44px] inline-flex items-center px-4 py-2 rounded-control bg-ink text-paper hover:bg-ink-soft text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                       class="inline-flex min-h-[44px] items-center justify-center px-4 rounded-control bg-brand text-paper hover:bg-brand-strong text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                         Coba Pindai Ulang
                     </a>
                 </div>
@@ -229,7 +229,7 @@
                     @foreach ($scoreCards as $card)
                         <div class="bg-paper border border-hairline rounded-card p-5 flex flex-col justify-between gap-4">
                             <div>
-                                <p class="text-xs font-medium uppercase tracking-wider text-mid-gray">
+                                <p class="text-xs font-medium text-mid-gray">
                                     {{ $card['label'] }}
                                 </p>
                                 <div class="mt-2 flex items-baseline gap-1.5">
@@ -244,10 +244,7 @@
 
                             <div class="space-y-2.5">
                                 @if ($card['score'] !== null)
-                                    <div class="w-full bg-canvas border border-hairline rounded-control h-2 overflow-hidden"
-                                         aria-hidden="true">
-                                        <div class="{{ $card['meta']['bar_class'] }} h-full" style="width: {{ $card['score'] }}%"></div>
-                                    </div>
+                                    <x-mistar-skor :nilai="$card['score']" :status="['bg-pass' => 'pass', 'bg-warning' => 'warning', 'bg-fail' => 'fail'][$card['meta']['bar_class']] ?? null" />
                                 @endif
 
                                 <span class="inline-flex items-center gap-1.5 rounded-control px-2.5 py-0.5 text-xs font-medium {{ $card['meta']['badge_class'] }}">
@@ -283,7 +280,7 @@
                 heightClass="h-60">
                 <table class="min-w-full divide-y divide-hairline text-sm">
                     <caption class="sr-only">Tabel alternatif skor empat kategori evaluasi Lighthouse</caption>
-                    <thead class="bg-surface-alt border-b border-hairline text-xs uppercase tracking-wider text-mid-gray">
+                    <thead class="bg-surface-alt border-b border-hairline text-xs text-mid-gray">
                         <tr>
                             <th scope="col" class="px-4 py-3 text-left font-medium">Kategori Evaluasi</th>
                             <th scope="col" class="px-4 py-3 text-right font-medium">Skor (0 sampai 100)</th>
@@ -319,11 +316,11 @@
                                 aria-controls="panel-performa"
                                 @click="selectTab('performa')"
                                 @keydown="onTabKeydown($event, 'performa')"
-                                :class="activeTab === 'performa' ? 'bg-ink text-paper border-ink' : 'bg-paper text-ink border-hairline hover:bg-canvas'"
-                                class="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-control border text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                :class="activeTab === 'performa' ? 'bg-brand text-paper border-brand' : 'bg-paper text-ink border-hairline hover:bg-canvas'"
+                                class="inline-flex min-h-[44px] items-center justify-center gap-2 px-4 rounded-control border text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                             <span>Performa</span>
                             <span class="rounded-control px-1.5 py-0.5 text-xs tabular-nums"
-                                  :class="activeTab === 'performa' ? 'bg-ink-soft text-paper border border-hairline/30' : 'bg-canvas text-mid-gray'">
+                                  :class="activeTab === 'performa' ? 'bg-brand-strong text-paper border border-hairline/30' : 'bg-canvas text-mid-gray'">
                                 {{ count($performanceAudits) }}
                             </span>
                         </button>
@@ -336,11 +333,11 @@
                                 aria-controls="panel-aksesibilitas"
                                 @click="selectTab('aksesibilitas')"
                                 @keydown="onTabKeydown($event, 'aksesibilitas')"
-                                :class="activeTab === 'aksesibilitas' ? 'bg-ink text-paper border-ink' : 'bg-paper text-ink border-hairline hover:bg-canvas'"
-                                class="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-control border text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                :class="activeTab === 'aksesibilitas' ? 'bg-brand text-paper border-brand' : 'bg-paper text-ink border-hairline hover:bg-canvas'"
+                                class="inline-flex min-h-[44px] items-center justify-center gap-2 px-4 rounded-control border text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                             <span>Aksesibilitas (WCAG / axe-core)</span>
                             <span class="rounded-control px-1.5 py-0.5 text-xs tabular-nums"
-                                  :class="activeTab === 'aksesibilitas' ? 'bg-ink-soft text-paper border border-hairline/30' : 'bg-canvas text-mid-gray'">
+                                  :class="activeTab === 'aksesibilitas' ? 'bg-brand-strong text-paper border border-hairline/30' : 'bg-canvas text-mid-gray'">
                                 {{ count($accessibilityAudits) }}
                             </span>
                         </button>
@@ -353,8 +350,8 @@
                                 aria-controls="panel-usability"
                                 @click="selectTab('usability')"
                                 @keydown="onTabKeydown($event, 'usability')"
-                                :class="activeTab === 'usability' ? 'bg-ink text-paper border-ink' : 'bg-paper text-ink border-hairline hover:bg-canvas'"
-                                class="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-control border text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                :class="activeTab === 'usability' ? 'bg-brand text-paper border-brand' : 'bg-paper text-ink border-hairline hover:bg-canvas'"
+                                class="inline-flex min-h-[44px] items-center justify-center gap-2 px-4 rounded-control border text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                             <span>Usability (SUS &amp; Heuristik)</span>
                         </button>
                     </div>
@@ -365,7 +362,7 @@
                      tabindex="0"
                      aria-labelledby="tab-btn-performa"
                      x-show="activeTab === 'performa'"
-                     class="p-5 sm:p-6 space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink">
+                     class="p-5 sm:p-6 space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
                     <div class="space-y-3">
                         <h3 class="text-base font-semibold text-ink tracking-tight">
                             Metrik Core Web Vitals dan Kecepatan Muat
@@ -410,10 +407,10 @@
                             </div>
                         @else
                             <div class="bg-paper border border-hairline rounded-card overflow-hidden">
-                                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-cek-show-1">
+                                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand" tabindex="0" role="region" aria-labelledby="tabel-cek-show-1">
                                     <table class="min-w-full divide-y divide-hairline text-sm">
                                         <caption id="tabel-cek-show-1" class="sr-only">Daftar audit performa yang memerlukan perbaikan</caption>
-                                        <thead class="bg-surface-alt border-b border-hairline text-xs uppercase tracking-wider text-mid-gray">
+                                        <thead class="bg-surface-alt border-b border-hairline text-xs text-mid-gray">
                                             <tr>
                                                 <th scope="col" class="px-4 py-3 text-left font-medium">Prioritas</th>
                                                 <th scope="col" class="px-4 py-3 text-left font-medium">Temuan Audit</th>
@@ -456,7 +453,7 @@
                      aria-labelledby="tab-btn-aksesibilitas"
                      x-show="activeTab === 'aksesibilitas'"
                      x-cloak
-                     class="p-5 sm:p-6 space-y-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink">
+                     class="p-5 sm:p-6 space-y-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
                     <div class="bg-surface-alt border border-hairline rounded-card p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div class="space-y-1">
                             <p class="text-sm font-semibold text-ink">
@@ -483,10 +480,10 @@
                             </div>
                         @else
                             <div class="bg-paper border border-hairline rounded-card overflow-hidden">
-                                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-cek-show-2">
+                                <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand" tabindex="0" role="region" aria-labelledby="tabel-cek-show-2">
                                     <table class="min-w-full divide-y divide-hairline text-sm">
                                         <caption id="tabel-cek-show-2" class="sr-only">Daftar pelanggaran aksesibilitas WCAG yang terdeteksi otomatis</caption>
-                                        <thead class="bg-surface-alt border-b border-hairline text-xs uppercase tracking-wider text-mid-gray">
+                                        <thead class="bg-surface-alt border-b border-hairline text-xs text-mid-gray">
                                             <tr>
                                                 <th scope="col" class="px-4 py-3 text-left font-medium">Dampak</th>
                                                 <th scope="col" class="px-4 py-3 text-left font-medium">Judul Pelanggaran</th>
@@ -535,7 +532,7 @@
                      aria-labelledby="tab-btn-usability"
                      x-show="activeTab === 'usability'"
                      x-cloak
-                     class="p-5 sm:p-6 space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink">
+                     class="p-5 sm:p-6 space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
                     <div class="bg-surface-alt border border-hairline rounded-card p-5 space-y-2.5">
                         <h3 class="text-base font-semibold text-ink tracking-tight">
                             Mengapa Usability Tidak Dapat Dinilai Otomatis Hanya dari URL?
@@ -565,7 +562,7 @@
                                 </span>
                                 <button type="button"
                                         @click="resetChecklist"
-                                        class="min-h-[44px] inline-flex items-center px-3 py-2 rounded-control border border-hairline bg-paper text-xs font-medium text-ink hover:bg-canvas transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                        class="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap px-3 rounded-control border border-hairline bg-paper text-xs font-medium text-ink hover:bg-canvas transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                                     Atur Ulang
                                 </button>
                             </div>
@@ -574,14 +571,14 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <template x-for="item in checklist" :key="item.id">
                                 <label :for="`cek-mandiri-${item.id}`"
-                                       :class="item.checked ? 'border-ink bg-surface-alt' : 'border-hairline bg-paper hover:bg-canvas'"
-                                       class="min-h-[44px] flex items-start gap-3 p-4 border rounded-card transition focus-within:ring-2 focus-within:ring-ink focus-within:ring-offset-2">
+                                       :class="item.checked ? 'border-brand bg-surface-alt' : 'border-hairline bg-paper hover:bg-canvas'"
+                                       class="min-h-[44px] flex items-start gap-3 p-4 border rounded-card transition focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2">
                                     <input :id="`cek-mandiri-${item.id}`"
                                            type="checkbox"
                                            x-model="item.checked"
-                                           class="mt-0.5 rounded-control border-control text-ink focus:ring-ink">
+                                           class="mt-0.5 rounded border-control text-brand focus:ring-brand">
                                     <span class="min-w-0 space-y-1">
-                                        <span class="block text-xs font-medium uppercase tracking-wider text-mid-gray" x-text="item.heuristic"></span>
+                                        <span class="block text-xs font-medium text-mid-gray" x-text="item.heuristic"></span>
                                         <span class="block text-sm text-ink leading-relaxed" x-text="item.label"></span>
                                     </span>
                                 </label>

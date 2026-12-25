@@ -4,20 +4,20 @@
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-                <h1 class="font-bold text-xl text-slate-900 leading-tight">Simulasi Sensitivitas Bobot IPP</h1>
-                <p class="mt-1 text-sm text-slate-700">
+                <h1 class="text-2xl font-semibold text-ink tracking-tight leading-tight">Simulasi Sensitivitas Bobot IPP</h1>
+                <p class="mt-1 text-sm text-mid-gray">
                     Uji sensitivitas peringkat Portal Utama (IPP Penuh 3 dimensi) secara langsung di peramban tanpa menyimpan perubahan ke basis data.
                 </p>
             </div>
             @if ($snapshots->isNotEmpty())
-                <form method="GET" action="{{ route('simulasi.index') }}" class="flex flex-wrap items-center gap-2">
-                    <label for="snapshot_id" class="text-xs font-semibold text-slate-800">Snapshot Dasar:</label>
-                    <select id="snapshot_id" name="snapshot_id" class="rounded-md border-control text-sm text-slate-900">
+                <form method="GET" action="{{ route('simulasi.index') }}" class="flex flex-wrap sm:flex-nowrap sm:shrink-0 items-center gap-2">
+                    <label for="snapshot_id" class="text-xs font-semibold text-ink">Snapshot Dasar:</label>
+                    <select id="snapshot_id" name="snapshot_id" class="rounded-control border-control text-sm text-ink">
                         @foreach ($snapshots as $snap)
                             <option value="{{ $snap->id }}" @selected($activeSnapshot && $activeSnapshot->id === $snap->id)>{{ $snap->nama }}</option>
                         @endforeach
                     </select>
-                    <button type="submit" class="inline-flex items-center rounded-control bg-ink text-paper hover:bg-ink-soft text-sm px-3 py-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">Tampilkan</button>
+                    <button type="submit" class="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-control bg-brand text-paper hover:bg-brand-strong text-sm px-3 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">Tampilkan</button>
                 </form>
             @endif
         </div>
@@ -26,24 +26,24 @@
     <div class="py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             @if (! $activeSnapshot || count($portalUtamaData) === 0)
-                <div class="bg-white border border-slate-200 rounded-lg p-6 text-sm text-slate-800">
+                <div class="bg-paper border border-hairline rounded-card p-6 text-sm text-ink">
                     Belum ada data Portal Utama (IPP Penuh) pada snapshot aktif untuk disimulasikan.
                     @if (Auth::user()->isPeneliti())
-                        Buat snapshot terlebih dahulu melalui halaman <a href="{{ route('snapshot.index') }}" class="font-semibold text-blue-800 underline">Snapshot</a>.
+                        Buat snapshot terlebih dahulu melalui halaman <a href="{{ route('snapshot.index') }}" class="font-semibold text-brand underline underline-offset-4">Snapshot</a>.
                     @endif
                 </div>
             @else
                 <div x-data="deapuSimulation(@js($portalUtamaData))" class="space-y-6">
                     <!-- Kontrol Preset & 3 Slider Auto-Balance -->
-                    <section aria-label="Pengaturan bobot simulasi IPP" class="bg-white border border-slate-200 rounded-lg shadow-sm p-6 space-y-6">
-                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                    <section aria-label="Pengaturan bobot simulasi IPP" class="bg-paper border border-hairline rounded-card p-6 space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
                             <div>
-                                <h2 class="text-base font-bold text-slate-900">Pilih Skenario Preset atau Geser Bobot (Langkah 5%)</h2>
-                                <p class="text-xs text-slate-700 mt-0.5">
+                                <h2 class="text-base font-semibold text-ink">Pilih Skenario Preset atau Geser Bobot (Langkah 5%)</h2>
+                                <p class="text-xs text-mid-gray mt-0.5">
                                     Total ketiga bobot selalu terkunci tepat <strong>100%</strong>. Simulasi ini berjalan sepenuhnya di peramban Anda dan tidak mengubah snapshot tersimpan.
                                 </p>
                             </div>
-                            <span class="inline-flex items-center rounded-control px-3 py-1 text-xs font-bold bg-blue-100 text-blue-900"
+                            <span class="inline-flex items-center rounded-control px-3 py-1 text-xs font-semibold bg-brand-soft text-brand"
                                   x-text="isExactEqual ? 'Mode: Setara Eksak (1/3 : 1/3 : 1/3)' : 'Total Bobot: ' + (sliders.wA + sliders.wP + sliders.wU) + '%'">
                             </span>
                         </div>
@@ -52,26 +52,26 @@
                         <div class="flex flex-wrap gap-2" role="group" aria-label="Preset skenario pembobotan">
                             <button type="button" @click="applyPreset('setara')"
                                     :aria-pressed="(activePreset === 'setara').toString()"
-                                    :class="activePreset === 'setara' ? 'bg-blue-800 text-white border-blue-800' : 'bg-white text-slate-800 border-slate-400 hover:bg-slate-50'"
-                                    class="px-3.5 py-2 rounded-md border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
+                                    :class="activePreset === 'setara' ? 'bg-brand text-paper border-brand' : 'bg-paper text-ink border-control hover:bg-surface-alt'"
+                                    class="inline-flex min-h-[44px] items-center justify-center px-3.5 rounded-control border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                                 Setara (1/3 : 1/3 : 1/3)
                             </button>
                             <button type="button" @click="applyPreset('dominan_aksesibilitas')"
                                     :aria-pressed="(activePreset === 'dominan_aksesibilitas').toString()"
-                                    :class="activePreset === 'dominan_aksesibilitas' ? 'bg-blue-800 text-white border-blue-800' : 'bg-white text-slate-800 border-slate-400 hover:bg-slate-50'"
-                                    class="px-3.5 py-2 rounded-md border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
+                                    :class="activePreset === 'dominan_aksesibilitas' ? 'bg-brand text-paper border-brand' : 'bg-paper text-ink border-control hover:bg-surface-alt'"
+                                    class="inline-flex min-h-[44px] items-center justify-center px-3.5 rounded-control border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                                 Dominan Aksesibilitas (60 / 20 / 20)
                             </button>
                             <button type="button" @click="applyPreset('dominan_performa')"
                                     :aria-pressed="(activePreset === 'dominan_performa').toString()"
-                                    :class="activePreset === 'dominan_performa' ? 'bg-blue-800 text-white border-blue-800' : 'bg-white text-slate-800 border-slate-400 hover:bg-slate-50'"
-                                    class="px-3.5 py-2 rounded-md border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
+                                    :class="activePreset === 'dominan_performa' ? 'bg-brand text-paper border-brand' : 'bg-paper text-ink border-control hover:bg-surface-alt'"
+                                    class="inline-flex min-h-[44px] items-center justify-center px-3.5 rounded-control border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                                 Dominan Performa (20 / 60 / 20)
                             </button>
                             <button type="button" @click="applyPreset('dominan_usability')"
                                     :aria-pressed="(activePreset === 'dominan_usability').toString()"
-                                    :class="activePreset === 'dominan_usability' ? 'bg-blue-800 text-white border-blue-800' : 'bg-white text-slate-800 border-slate-400 hover:bg-slate-50'"
-                                    class="px-3.5 py-2 rounded-md border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
+                                    :class="activePreset === 'dominan_usability' ? 'bg-brand text-paper border-brand' : 'bg-paper text-ink border-control hover:bg-surface-alt'"
+                                    class="inline-flex min-h-[44px] items-center justify-center px-3.5 rounded-control border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                                 Dominan Usability (20 / 20 / 60)
                             </button>
                         </div>
@@ -80,8 +80,8 @@
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <div class="space-y-2">
                                 <div class="flex justify-between items-center">
-                                    <label for="slider-wa" class="text-sm font-semibold text-slate-900">Bobot Aksesibilitas (wA)</label>
-                                    <span class="text-sm font-bold text-blue-900" x-text="isExactEqual ? '33,3% (1/3)' : sliders.wA + '%'"></span>
+                                    <label for="slider-wa" class="text-sm font-semibold text-ink">Bobot Aksesibilitas (wA)</label>
+                                    <span class="text-sm font-semibold text-brand" x-text="isExactEqual ? '33,3% (1/3)' : sliders.wA + '%'"></span>
                                 </div>
                                 <input id="slider-wa"
                                        type="range"
@@ -91,13 +91,13 @@
                                        :aria-valuetext="weightText('wA')"
                                        :value="sliders.wA"
                                        @input="onSlide('wA', $event.target.value)"
-                                       class="w-full accent-blue-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
+                                       class="w-full accent-brand cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                             </div>
 
                             <div class="space-y-2">
                                 <div class="flex justify-between items-center">
-                                    <label for="slider-wp" class="text-sm font-semibold text-slate-900">Bobot Performa (wP)</label>
-                                    <span class="text-sm font-bold text-blue-900" x-text="isExactEqual ? '33,3% (1/3)' : sliders.wP + '%'"></span>
+                                    <label for="slider-wp" class="text-sm font-semibold text-ink">Bobot Performa (wP)</label>
+                                    <span class="text-sm font-semibold text-brand" x-text="isExactEqual ? '33,3% (1/3)' : sliders.wP + '%'"></span>
                                 </div>
                                 <input id="slider-wp"
                                        type="range"
@@ -107,13 +107,13 @@
                                        :aria-valuetext="weightText('wP')"
                                        :value="sliders.wP"
                                        @input="onSlide('wP', $event.target.value)"
-                                       class="w-full accent-blue-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
+                                       class="w-full accent-brand cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                             </div>
 
                             <div class="space-y-2">
                                 <div class="flex justify-between items-center">
-                                    <label for="slider-wu" class="text-sm font-semibold text-slate-900">Bobot Usability (wU)</label>
-                                    <span class="text-sm font-bold text-blue-900" x-text="isExactEqual ? '33,3% (1/3)' : sliders.wU + '%'"></span>
+                                    <label for="slider-wu" class="text-sm font-semibold text-ink">Bobot Usability (wU)</label>
+                                    <span class="text-sm font-semibold text-brand" x-text="isExactEqual ? '33,3% (1/3)' : sliders.wU + '%'"></span>
                                 </div>
                                 <input id="slider-wu"
                                        type="range"
@@ -123,7 +123,7 @@
                                        :aria-valuetext="weightText('wU')"
                                        :value="sliders.wU"
                                        @input="onSlide('wU', $event.target.value)"
-                                       class="w-full accent-blue-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
+                                       class="w-full accent-brand cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                             </div>
                         </div>
 
@@ -131,45 +131,45 @@
                     </section>
 
                     <!-- Tabel Pergeseran Peringkat Langsung -->
-                    <section aria-label="Tabel hasil simulasi pergeseran peringkat" class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-                        <div class="px-6 py-4 border-b border-slate-200 space-y-3">
+                    <section aria-label="Tabel hasil simulasi pergeseran peringkat" class="bg-paper border border-hairline rounded-card overflow-hidden">
+                        <div class="px-6 py-4 border-b border-hairline space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h2 class="text-base font-bold text-slate-900">Hasil Simulasi Peringkat Portal Utama (Tanpa Muat Ulang)</h2>
-                                <p class="text-xs text-slate-700">Perubahan dihitung dari peringkat awal ke peringkat simulasi. Naik berarti prioritas perbaikan makin tinggi.</p>
+                                <h2 class="text-base font-semibold text-ink">Hasil Simulasi Peringkat Portal Utama (Tanpa Muat Ulang)</h2>
+                                <p class="text-xs text-mid-gray">Perubahan dihitung dari peringkat awal ke peringkat simulasi. Naik berarti prioritas perbaikan makin tinggi.</p>
                             </div>
                             <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                                 <label for="saring-berubah" class="inline-flex min-h-[44px] items-center gap-2.5 text-sm font-medium text-ink">
                                     <input id="saring-berubah"
                                            type="checkbox"
                                            x-model="hanyaBerubah"
-                                           class="h-4 w-4 rounded-control border-control text-ink focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                                           class="h-4 w-4 rounded border-control text-brand focus:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                                     Hanya tampilkan yang berubah
                                 </label>
-                                <p class="text-xs text-slate-700 tabular-nums" x-text="ringkasanSaring()"></p>
+                                <p class="text-xs text-mid-gray tabular-nums" x-text="ringkasanSaring()"></p>
                             </div>
                         </div>
-                        <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" tabindex="0" role="region" aria-labelledby="tabel-simulasi-index-1">
-                            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                        <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand" tabindex="0" role="region" aria-labelledby="tabel-simulasi-index-1">
+                            <table class="min-w-full divide-y divide-hairline text-sm">
                                 <caption id="tabel-simulasi-index-1" class="sr-only">Tabel hasil simulasi bobot IPP dan pergeseran peringkat portal utama</caption>
-                                <thead class="bg-slate-50">
+                                <thead class="bg-surface-alt">
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-center font-semibold text-slate-800">Peringkat Simulasi</th>
-                                        <th scope="col" class="px-4 py-3 text-center font-semibold text-slate-800">Awal</th>
-                                        <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Perubahan</th>
-                                        <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Portal Utama</th>
-                                        <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">IA</th>
-                                        <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">IP</th>
-                                        <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">IU</th>
-                                        <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">IPP Awal</th>
-                                        <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-800">IPP Simulasi</th>
-                                        <th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Tingkatan Simulasi</th>
+                                        <th scope="col" class="px-4 py-3 text-center font-semibold text-ink">Peringkat Simulasi</th>
+                                        <th scope="col" class="px-4 py-3 text-center font-semibold text-ink">Awal</th>
+                                        <th scope="col" class="px-4 py-3 text-left font-semibold text-ink">Perubahan</th>
+                                        <th scope="col" class="px-4 py-3 text-left font-semibold text-ink">Portal Utama</th>
+                                        <th scope="col" class="px-4 py-3 text-right font-semibold text-ink">IA</th>
+                                        <th scope="col" class="px-4 py-3 text-right font-semibold text-ink">IP</th>
+                                        <th scope="col" class="px-4 py-3 text-right font-semibold text-ink">IU</th>
+                                        <th scope="col" class="px-4 py-3 text-right font-semibold text-ink">IPP Awal</th>
+                                        <th scope="col" class="px-4 py-3 text-right font-semibold text-ink">IPP Simulasi</th>
+                                        <th scope="col" class="px-4 py-3 text-left font-semibold text-ink">Tingkatan Simulasi</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-slate-200 bg-white">
+                                <tbody class="divide-y divide-hairline bg-paper">
                                     <template x-for="row in barisTampil" :key="row.website_id">
                                         <tr :class="kelasBaris(row.delta_peringkat)">
-                                            <td class="px-4 py-3 text-center font-bold text-blue-900" x-text="'#' + row.peringkat_simulasi"></td>
-                                            <td class="px-4 py-3 text-center text-slate-700" x-text="'#' + row.peringkat_awal"></td>
+                                            <td class="px-4 py-3 text-center font-semibold text-brand" x-text="'#' + row.peringkat_simulasi"></td>
+                                            <td class="px-4 py-3 text-center text-mid-gray" x-text="'#' + row.peringkat_awal"></td>
                                             <td class="px-4 py-3 whitespace-nowrap">
                                                 <span class="inline-flex items-center gap-1 rounded-control border bg-paper px-2 py-0.5 text-xs font-semibold tabular-nums"
                                                       :class="row.delta_peringkat > 0 ? 'text-warning border-warning' : (row.delta_peringkat < 0 ? 'text-pass border-pass' : 'text-mid-gray border-hairline')">
@@ -179,14 +179,14 @@
                                                 </span>
                                             </td>
                                             <td class="px-4 py-3">
-                                                <a :href="row.detail_url" class="font-semibold text-blue-800 underline hover:text-blue-950" x-text="row.nama"></a>
-                                                <div class="text-xs text-slate-700" x-text="row.wilayah + ', ' + row.url"></div>
+                                                <a :href="row.detail_url" class="font-semibold text-brand underline underline-offset-4 hover:text-brand-strong" x-text="row.nama"></a>
+                                                <div class="text-xs text-mid-gray" x-text="row.wilayah + ', ' + row.url"></div>
                                             </td>
-                                            <td class="px-4 py-3 text-right text-slate-800" x-text="format(row.ia)"></td>
-                                            <td class="px-4 py-3 text-right text-slate-800" x-text="format(row.ip)"></td>
-                                            <td class="px-4 py-3 text-right text-slate-800" x-text="format(row.iu)"></td>
-                                            <td class="px-4 py-3 text-right text-slate-700" x-text="format(row.ipp_awal)"></td>
-                                            <td class="px-4 py-3 text-right font-bold text-slate-900" x-text="row.ipp_simulasi_formatted"></td>
+                                            <td class="px-4 py-3 text-right text-ink" x-text="format(row.ia)"></td>
+                                            <td class="px-4 py-3 text-right text-ink" x-text="format(row.ip)"></td>
+                                            <td class="px-4 py-3 text-right text-ink" x-text="format(row.iu)"></td>
+                                            <td class="px-4 py-3 text-right text-mid-gray" x-text="format(row.ipp_awal)"></td>
+                                            <td class="px-4 py-3 text-right font-semibold text-ink" x-text="row.ipp_simulasi_formatted"></td>
                                             <td class="px-4 py-3">
                                                 <span class="inline-flex items-center rounded-control border px-2.5 py-0.5 text-xs font-semibold"
                                                       :class="tierClass(row.tingkatan_simulasi)"
@@ -196,7 +196,7 @@
                                         </tr>
                                     </template>
                                     <tr x-show="barisTampil.length === 0" x-cloak>
-                                        <td colspan="10" class="px-4 py-6 text-center text-sm text-slate-700">Tidak ada portal yang berubah peringkat pada bobot ini.</td>
+                                        <td colspan="10" class="px-4 py-6 text-center text-sm text-mid-gray">Tidak ada portal yang berubah peringkat pada bobot ini.</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -204,7 +204,7 @@
                     </section>
 
                     @if ($perangkatDaerahCount > 0)
-                        <p class="text-xs text-slate-700">
+                        <p class="text-xs text-mid-gray">
                             Catatan: Sebanyak <strong>{{ $perangkatDaerahCount }}</strong> situs Perangkat Daerah menggunakan rumus <strong>IPP Teknis (0,5 Aksesibilitas + 0,5 Performa)</strong> tanpa dimensi Usability sehingga tidak termasuk pada simulasi 3 bobot di atas.
                         </p>
                     @endif

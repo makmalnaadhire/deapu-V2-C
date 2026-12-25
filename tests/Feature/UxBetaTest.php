@@ -82,7 +82,7 @@ class UxBetaTest extends TestCase
         $this->assertStringContainsString('Tidak ada portal yang berubah peringkat pada bobot ini.', $html);
 
         // Penanda tidak hanya warna: teks terlihat (Naik/Turun/Tetap) dan ikon panah, ditambah latar baris
-        $this->assertStringContainsString('<th scope="col" class="px-4 py-3 text-left font-semibold text-slate-800">Perubahan</th>', $html);
+        $this->assertStringContainsString('<th scope="col" class="px-4 py-3 text-left font-semibold text-ink">Perubahan</th>', $html);
         $this->assertStringContainsString('<span x-text="deltaText(row.delta_peringkat)"></span>', $html);
         $this->assertSame(2, substr_count($html, '<svg x-show="row.delta_peringkat'));
         $this->assertStringContainsString(':class="kelasBaris(row.delta_peringkat)"', $html);
@@ -103,7 +103,7 @@ class UxBetaTest extends TestCase
         $this->actingAs($peneliti);
 
         $sel = 'sticky left-0 z-10 bg-paper shadow-[inset_-1px_0_0_var(--color-hairline)]';
-        $judul = 'sticky left-0 z-10 bg-slate-50 shadow-[inset_-1px_0_0_var(--color-hairline)]';
+        $judul = 'sticky left-0 z-10 bg-surface-alt shadow-[inset_-1px_0_0_var(--color-hairline)]';
 
         foreach (['/prioritas', '/snapshot'] as $url) {
             $html = (string) $this->get($url)->assertOk()->getContent();

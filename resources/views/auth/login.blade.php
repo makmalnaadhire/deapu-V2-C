@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <h1 class="text-xl font-semibold tracking-tight text-ink mb-5">Masuk ke Akun DEAPU</h1>
+    <h1 class="text-2xl font-semibold tracking-tight text-ink mb-6">Masuk ke DEAPU</h1>
 
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
@@ -13,7 +13,7 @@
                 name="email"
                 type="email"
                 :value="old('email')"
-                placeholder="nama@instansi.go.id / .com"
+                placeholder="nama@instansi.go.id"
                 required
                 autofocus
                 autocomplete="username"
@@ -47,34 +47,34 @@
                 <input id="remember_me"
                        type="checkbox"
                        name="remember"
-                       class="rounded-control border-control text-ink focus:ring-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                       class="rounded border-control text-brand focus:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                 <span class="ms-2 text-sm text-mid-gray">Ingat saya di perangkat ini</span>
             </label>
         </div>
 
-        <div class="flex items-center justify-between gap-4 mt-6 pt-4 border-t border-hairline">
+        <div class="mt-6 flex flex-col gap-3">
+            <x-primary-button class="w-full">
+                Masuk
+            </x-primary-button>
+
             @if (Route::has('password.request'))
-                <a class="underline underline-offset-4 text-sm font-medium text-mid-gray hover:text-ink rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2" href="{{ route('password.request') }}">
+                <a class="self-center inline-flex min-h-[44px] items-center px-2 underline underline-offset-4 text-sm font-medium text-mid-gray hover:text-ink rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 justify-center" href="{{ route('password.request') }}">
                     Lupa kata sandi?
                 </a>
             @endif
-
-            <x-primary-button>
-                Masuk
-            </x-primary-button>
         </div>
     </form>
 
     <div class="mt-5 pt-5 border-t border-hairline">
-        <p class="text-xs text-mid-gray mb-2.5">
-            Ingin mengevaluasi halaman situs secara cepat menggunakan Google PageSpeed Insights?
+        <p class="text-sm text-mid-gray mb-3">
+            Tidak punya akun? Anda tetap bisa memindai satu halaman situs.
         </p>
         <a href="{{ route('cek.index') }}"
-           class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-canvas text-ink border border-hairline hover:bg-surface-alt rounded-control px-4 py-2.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+           class="inline-flex min-h-[44px] items-center justify-center w-full gap-2 bg-canvas text-ink border border-hairline hover:bg-surface-alt rounded-control px-4 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
             <svg class="w-4 h-4 text-mid-gray shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
             </svg>
-            <span>Cek Website Tanpa Login</span>
+            <span>Pindai URL</span>
         </a>
     </div>
 </x-guest-layout>

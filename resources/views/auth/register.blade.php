@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <h1 class="text-xl font-bold text-slate-900 mb-4">Pendaftaran Akun DEAPU</h1>
+    <h1 class="text-2xl font-semibold tracking-tight text-ink mb-4">Pendaftaran Akun DEAPU</h1>
 
     <form method="POST" action="{{ route('register') }}">
         @csrf
@@ -29,7 +29,7 @@
         </div>
 
         <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm font-medium text-blue-800 hover:text-blue-950 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2" href="{{ route('login') }}">
+            <a class="underline text-sm font-medium text-brand hover:text-brand-strong rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2" href="{{ route('login') }}">
                 Sudah punya akun?
             </a>
 

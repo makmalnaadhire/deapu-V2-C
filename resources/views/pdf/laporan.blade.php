@@ -8,17 +8,17 @@
     <meta charset="utf-8">
     <title>Laporan Evaluasi DEAPU: {{ $snapshot->nama }}</title>
     <style>
-        body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #0f172a; line-height: 1.4; }
-        h1 { font-size: 16px; margin: 0 0 4px 0; color: #1e3a8a; }
-        h2 { font-size: 12px; margin: 16px 0 6px 0; padding-bottom: 3px; border-bottom: 1px solid #cbd5e1; color: #1e3a8a; }
-        h3 { font-size: 11px; margin: 10px 0 4px 0; color: #0f172a; }
+        body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #13262b; line-height: 1.4; }
+        h1 { font-size: 16px; margin: 0 0 4px 0; color: #0b5563; }
+        h2 { font-size: 12px; margin: 16px 0 6px 0; padding-bottom: 3px; border-bottom: 1px solid #d9e3e4; color: #0b5563; }
+        h3 { font-size: 11px; margin: 10px 0 4px 0; color: #13262b; }
         p { margin: 3px 0; }
         table { width: 100%; border-collapse: collapse; margin-top: 6px; margin-bottom: 10px; }
-        th, td { border: 1px solid #94a3b8; padding: 4px 6px; text-align: left; vertical-align: top; }
-        th { background-color: #f1f5f9; font-weight: bold; }
+        th, td { border: 1px solid #b4c4c7; padding: 4px 6px; text-align: left; vertical-align: top; }
+        th { background-color: #e2f0f1; font-weight: bold; }
         .num { text-align: right; }
         .center { text-align: center; }
-        .summary-box { background-color: #f8fafc; border: 1px solid #cbd5e1; padding: 8px; margin-top: 8px; }
+        .summary-box { background-color: #f2f6f6; border: 1px solid #d9e3e4; padding: 8px; margin-top: 8px; }
         .page-break { page-break-before: always; }
     </style>
 </head>
