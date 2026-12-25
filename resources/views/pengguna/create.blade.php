@@ -65,13 +65,15 @@
 
                     <div>
                         <label for="password" class="block text-sm font-semibold text-slate-800">Kata Sandi</label>
-                        <input id="password"
-                               name="password"
-                               type="password"
-                               required
-                               autocomplete="new-password"
-                               @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
-                               class="mt-1 block w-full rounded-md border-control text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
+                        <x-password-input
+                            id="password"
+                            name="password"
+                            required
+                            autocomplete="new-password"
+                            :aria-invalid="$errors->has('password') ? 'true' : null"
+                            :aria-describedby="$errors->has('password') ? 'password-error' : null"
+                            class="mt-1"
+                        />
                         <p class="mt-1 text-xs text-slate-700">Minimal 8 karakter.</p>
                         @error('password')
                             <p id="password-error" class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p>
@@ -80,12 +82,13 @@
 
                     <div>
                         <label for="password_confirmation" class="block text-sm font-semibold text-slate-800">Konfirmasi Kata Sandi</label>
-                        <input id="password_confirmation"
-                               name="password_confirmation"
-                               type="password"
-                               required
-                               autocomplete="new-password"
-                               class="mt-1 block w-full rounded-md border-control text-slate-900 shadow-sm focus:border-blue-700 focus:ring-2 focus:ring-blue-700">
+                        <x-password-input
+                            id="password_confirmation"
+                            name="password_confirmation"
+                            required
+                            autocomplete="new-password"
+                            class="mt-1"
+                        />
                     </div>
 
                     <div>

@@ -111,4 +111,36 @@ class UserManagementTest extends TestCase
             $this->assertSame(4, $website->pages()->where('tipe', 'layanan')->count());
         });
     }
+
+    public function test_form_kata_sandi_baru_punya_tombol_tampilkan_kata_sandi(): void
+    {
+        $peneliti = User::factory()->peneliti()->create();
+        $pengelola = User::factory()->pengelola()->create();
+
+        $halaman = [
+            'reset' => (string) $this->get(route('password.reset', ['token' => 'uji']))->assertOk()->getContent(),
+            'tambah' => (string) $this->actingAs($peneliti)->get(route('pengguna.create'))->assertOk()->getContent(),
+            'ubah' => (string) $this->actingAs($peneliti)->get(route('pengguna.edit', $pengelola))->assertOk()->getContent(),
+        ];
+
+        foreach ($halaman as $nama => $html) {
+            foreach (['password', 'password_confirmation'] as $kolom) {
+                $this->assertMatchesRegularExpression('/<input[^>]*type="password"[^>]*\bid="'.$kolom.'"|<input[^>]*\bid="'.$kolom.'"[^>]*type="password"/', $html, "Kolom {$kolom} hilang di {$nama}.");
+                $this->assertStringContainsString('name="'.$kolom.'"', $html);
+                $this->assertStringContainsString('aria-controls="'.$kolom.'"', $html, "Tombol mata {$kolom} hilang di {$nama}.");
+            }
+        }
+
+        // Kosong = kata sandi tidak diganti, jadi hanya form Tambah yang wajib diisi
+        $this->assertSame(0, preg_match('/<input[^>]*name="password"[^>]*required/', $halaman['ubah']));
+
+        // Pesan galat tetap terhubung ke kolomnya (WCAG 3.3.1)
+        $html = (string) $this->actingAs($peneliti)
+            ->from(route('pengguna.edit', $pengelola))
+            ->followingRedirects()
+            ->put(route('pengguna.update', $pengelola), ['name' => 'A', 'email' => $pengelola->email, 'role' => 'pengelola', 'password' => 'pendek', 'password_confirmation' => 'beda'])
+            ->getContent();
+        $this->assertStringContainsString('aria-describedby="password-error"', $html);
+        $this->assertStringContainsString('id="password-error"', $html);
+    }
 }
